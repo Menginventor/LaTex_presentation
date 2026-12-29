@@ -16,13 +16,13 @@
 
 \begin{slide}[id=s2, title={Random Experiment}, bg=#ffffff]
   \text[id=s2-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1. Random Experiment \& Probability Space}
-  \text[id=s2-def, x=6, y=20, w=88, h=15, size=21, color=#1e293b]{\textbf{Random Experiment:} A repeatable procedure with a well-defined set of possible outcomes whose exact result cannot be predicted with certainty beforehand.}
-  \eq[id=s2-space, x=16, y=38, w=68, h=14, size=30, color=#1d4ed8]{(\Omega, \; \mathcal{F}, \; \mathbf{P})}
-  \text[id=s2-items, x=6, y=55, w=88, h=35, size=20, color=#334155, bg=#f8fafc]{\textbf{Sample Space $\Omega$:} The set of all elementary outcomes $\omega \in \Omega$ (e.g., $\Omega = \{1,2,3,4,5,6\}$).\\ \textbf{Event Space $\mathcal{F}$:} A $\sigma$-algebra of measurable subsets (events) $A \subseteq \Omega$.\\ \textbf{Probability Measure $\mathbf{P}: \mathcal{F} \to [0,1]$:} Assigns likelihoods with $\mathbf{P}(\Omega) = 1$ and $\mathbf{P}\!\left(\bigsqcup_{k=1}^\infty A_k\right) = \sum_{k=1}^\infty \mathbf{P}(A_k)$.}
+  \text[id=s2-def, x=6, y=21, w=88, h=14, size=22, color=#1e293b]{\textbf{Random Experiment:} A repeatable procedure with well-defined possible outcomes whose exact result is uncertain beforehand.}
+  \eq[id=s2-space, x=16, y=39, w=68, h=15, size=34, color=#1d4ed8]{(\Omega, \; \mathcal{F}, \; \mathbf{P})}
+  \text[id=s2-items, x=14, y=58, w=72, h=26, size=22, color=#334155, bg=#f8fafc]{\textbf{$\Omega$} — Sample Space (all possible outcomes)\\ \textbf{$\mathcal{F}$} — Event Space (subsets of outcomes)\\ \textbf{$\mathbf{P}$} — Probability Measure (likelihood of each event)}
 
   \begin{animations}
     \anim[id=a1, target=s2-space, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s2-items, effect=fade-in, trigger=on-click, duration=550]
+    \anim[id=a2, target=s2-items, effect=fade-in, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
@@ -172,23 +172,53 @@
 
 \begin{slide}[id=s7a, title={Why Expand Around u = 0?}, bg=#ffffff]
   \text[id=s7a-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5.1 Why Expand $\varphi_Y(u)$ Around $u = 0$?}
-  \text[id=s7a-r1, x=6, y=19, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 1 — Argument Shrinks to Zero:} For any fixed $t \in \mathbb{R}$, as $n \to \infty$ the input $u = \frac{t}{\sqrt{n}} \longrightarrow 0$. Therefore, only the local behavior of $\varphi_Y(u)$ near $u = 0$ matters!}
-  \text[id=s7a-r2, x=6, y=38, w=88, h=14, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 2 — Derivatives at $u = 0$ Reveal the Moments:} Setting $u = 0$ turns $e^{iuY} = 1$, leaving the exact moments $\mathbf{E}[Y]$ and $\mathbf{E}[Y^2]$:}
-  \eq[id=s7a-eq, x=4, y=54, w=92, h=17, size=26, color=#1d4ed8]{\varphi_Y^{(k)}(0) = \left.\frac{d^k}{du^k}\mathbf{E}\!\left[e^{iuY}\right]\right|_{u=0} = \left.\mathbf{E}\!\left[(iY)^k e^{iuY}\right]\right|_{u=0} = i^k\,\mathbf{E}\!\left[Y^k\right]}
-  \text[id=s7a-insight, x=6, y=74, w=88, h=16, size=19, color=#065f46, bg=#ecfdf5]{\textbf{Key Insight:} Higher moments ($k \ge 3$) vanish faster than $1/n$ as $u = t/\sqrt{n} \to 0$ — which is why \textbf{only mean and variance} survive in the limit, regardless of the original shape of $X_i$!}
+  \text[id=s7a-r1, x=6, y=19, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 1 — Argument Shrinks to Zero:} For any fixed $t \in \mathbb{R}$, as $n \to \infty$ the input $u = \frac{t}{\sqrt{n}} \longrightarrow 0$. Therefore, only the local behavior of $\varphi_Y(u)$ near $u = 0$ matters.}
+  \text[id=s7a-r2, x=6, y=38, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 2 — Derivatives at $u = 0$ Reveal the Moments:} Provided $\mathbf{E}[|Y|^k] < \infty$, differentiating $\varphi_Y(u)$ and setting $u = 0$ turns $e^{iuY} = 1$, extracting the $k$-th moment:}
+  \eq[id=s7a-eq, x=4, y=57, w=92, h=18, size=26, color=#1d4ed8]{\varphi_Y^{(k)}(0) = \left.\frac{d^k}{du^k}\mathbf{E}\!\left[e^{iuY}\right]\right|_{u=0} = \left.\mathbf{E}\!\left[(iY)^k e^{iuY}\right]\right|_{u=0} = i^k\,\mathbf{E}\!\left[Y^k\right]}
+  \text[id=s7a-note, x=6, y=78, w=88, h=11, size=18, color=#475569, align=center]{For $k = 1, 2$, finite variance ($\mathbf{E}[Y^2] = 1 < \infty$) guarantees $\varphi_Y$ is twice continuously differentiable at $u = 0$.}
 
   \begin{animations}
     \anim[id=a1, target=s7a-r1, effect=fade-in, trigger=on-click, duration=500]
     \anim[id=a2, target=s7a-r2, effect=fade-in, trigger=on-click, duration=500]
     \anim[id=a3, target=s7a-eq, effect=fade-in-up, trigger=after-previous, duration=550]
-    \anim[id=a4, target=s7a-insight, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a4, target=s7a-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s7b, title={Why 2nd-Order Term Dominates}, bg=#ffffff]
+  \text[id=s7b-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{5.2 Key Insight: Why the 2nd-Order Term Dominates}
+  \text[id=s7b-scale-t, x=6, y=16, w=88, h=9, size=19, color=#1e293b]{Under $u = t/\sqrt{n}$, the $k$-th Taylor term scales as $u^k = O(n^{-k/2})$. Multiplying $n$ characteristic functions scales its total contribution as:}
+  \eq[id=s7b-scale-eq, x=14, y=26, w=72, h=12, size=27, color=#1d4ed8]{n \cdot u^k \;=\; O\!\left(n^{1 - k/2}\right)}
+  \text[id=s7b-cases, x=6, y=40, w=88, h=26, size=19, color=#1e293b, bg=#f8fafc]{\textbf{$k = 1$:} Vanishes because $Y$ is centered, $\mathbf{E}[Y] = 0$.\\ \textbf{$k = 2$:} Survives because $n^{1 - 2/2} = 1$.\\ \textbf{$k > 2$:} Higher-order contributions vanish ($n^{1 - k/2} \to 0$), provided those moments exist.}
+  \eq[id=s7b-box, x=24, y=68, w=52, h=13, size=26, color=#065f46]{\boxed{\varphi_Z(t) = e^{-t^2/2}}}
+  \text[id=s7b-note, x=6, y=82, w=88, h=10, size=17, color=#b45309, bg=#fffbeb, align=center]{\textbf{Note:} The rigorous CLT requires \textit{only finite variance} ($\mathbf{E}[Y^2] < \infty$); higher moments ($k \ge 3$) are not required.}
+
+  \begin{animations}
+    \anim[id=a1, target=s7b-scale-eq, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s7b-cases, effect=fade-in, trigger=on-click, duration=550]
+    \anim[id=a3, target=s7b-box, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s7b-note, effect=fade-in, trigger=after-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s7c, title={Deriving Derivatives at u = 0}, bg=#ffffff]
+  \text[id=s7c-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5.3 Deriving $\varphi_Y(0)$, $\varphi_Y'(0)$, and $\varphi_Y''(0)$}
+  \text[id=s7c-intro, x=6, y=17, w=88, h=9, size=19, color=#1e293b]{Recall $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ where $Y$ is standardized: $\mathbf{E}[Y] = 0$ and $\mathbf{E}[Y^2] = \operatorname{Var}(Y) = 1$.}
+  \eq[id=s7c-d0, x=6, y=28, w=88, h=15, size=25, color=#0f172a, bg=#f8fafc]{\varphi_Y(0) = \mathbf{E}\!\left[e^{i \cdot 0 \cdot Y}\right] = \mathbf{E}[1] = 1}
+  \eq[id=s7c-d1, x=6, y=46, w=88, h=17, size=25, color=#1d4ed8, bg=#f8fafc]{\varphi_Y'(u) = \mathbf{E}\!\left[iY\,e^{iuY}\right] \;\implies\; \varphi_Y'(0) = i\,\mathbf{E}\!\left[Y \cdot 1\right] = i\,\mathbf{E}[Y] = 0}
+  \eq[id=s7c-d2, x=6, y=66, w=88, h=18, size=25, color=#065f46, bg=#ecfdf5]{\varphi_Y''(u) = \mathbf{E}\!\left[(iY)^2 e^{iuY}\right] = -\mathbf{E}\!\left[Y^2 e^{iuY}\right] \;\implies\; \varphi_Y''(0) = -\mathbf{E}[Y^2] = -1}
+
+  \begin{animations}
+    \anim[id=a1, target=s7c-d0, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s7c-d1, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s7c-d2, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
 \begin{slide}[id=s7, title={Step 2: Taylor Expansion}, bg=#ffffff]
-  \text[id=s7-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{5.2 Step 2: Second-Order Taylor Expansion}
-  \text[id=s7-deriv-t, x=6, y=20, w=88, h=10, size=20, color=#1e293b]{Since $\mathbf{E}[Y^2] = 1 < \infty$, $\varphi_Y(u)$ is twice continuously differentiable at $u = 0$:}
-  \eq[id=s7-deriv-eq, x=4, y=30, w=92, h=17, size=26, color=#334155]{\varphi_Y(0) = 1, \qquad \varphi_Y'(0) = i\,\mathbf{E}[Y] = 0, \qquad \varphi_Y''(0) = i^2\,\mathbf{E}[Y^2] = -1}
+  \text[id=s7-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{5.4 Step 2: Second-Order Taylor Expansion}
+  \text[id=s7-deriv-t, x=6, y=20, w=88, h=10, size=20, color=#1e293b]{Substituting $\varphi_Y(0) = 1$, $\varphi_Y'(0) = 0$, and $\varphi_Y''(0) = -1$ into Taylor's theorem at $u = 0$:}
+  \eq[id=s7-deriv-eq, x=4, y=30, w=92, h=17, size=26, color=#334155]{\varphi_Y(u) = \varphi_Y(0) + \varphi_Y'(0)\,u + \frac{\varphi_Y''(0)}{2!}\,u^2 + o(u^2)}
   \eq[id=s7-taylor1, x=8, y=52, w=84, h=18, size=30, color=#0f172a]{\varphi_Y(u) = 1 + 0 \cdot u - \frac{u^2}{2} + o(u^2) \qquad \text{as } u \to 0}
   \eq[id=s7-taylor2, x=8, y=52, w=84, h=18, size=30, color=#1d4ed8]{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right) = 1 - \frac{t^2}{2n} + o\!\left(\frac{1}{n}\right) \qquad \text{as } n \to \infty}
   \text[id=s7-sub-note, x=12, y=76, w=76, h=11, size=19, color=#475569, align=center]{Substituting $u = t/\sqrt{n}$ for any fixed $t \in \mathbb{R}$ gives the $O(1/n)$ expansion.}
@@ -202,8 +232,24 @@
   \end{animations}
 \end{slide}
 
+\begin{slide}[id=s8a, title={Proof: Complex Exponential Limit}, bg=#ffffff]
+  \text[id=s8a-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{6.1 Lemma: Proof of the Complex Exponential Limit}
+  \text[id=s8a-stmt, x=6, y=16, w=88, h=11, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Claim:} If $c_n \in \mathbb{C}$ with $c_n \to c$, then $\left(1 + \frac{c_n}{n}\right)^n \to e^c$. \textit{(Needed since $\varphi_Y(t/\sqrt{n}) \in \mathbb{C}$.)}}
+  \text[id=s8a-p1, x=6, y=29, w=88, h=8, size=19, color=#334155]{For large $n$, $|c_n/n| < \frac{1}{2}$, so the principal logarithm $\operatorname{Log}(1+z) = z + O(|z|^2)$ applies:}
+  \eq[id=s8a-eq1, x=4, y=38, w=92, h=16, size=25, color=#0f172a]{\left(1 + \frac{c_n}{n}\right)^n = \exp\!\left(n\,\operatorname{Log}\!\left(1 + \frac{c_n}{n}\right)\right)}
+  \eq[id=s8a-eq2, x=4, y=56, w=92, h=16, size=25, color=#1d4ed8]{n\,\operatorname{Log}\!\left(1 + \frac{c_n}{n}\right) = n\left(\frac{c_n}{n} + O\!\left(\frac{|c_n|^2}{n^2}\right)\right) = c_n + O\!\left(\frac{1}{n}\right) \longrightarrow c}
+  \text[id=s8a-done, x=6, y=75, w=88, h=14, size=20, color=#065f46, bg=#ecfdf5, align=center]{By continuity of $\exp(\cdot)$ on $\mathbb{C}$: $\quad \displaystyle\lim_{n \to \infty} \left(1 + \frac{c_n}{n}\right)^n = \exp(c) = e^c$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s8a-p1, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a2, target=s8a-eq1, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a3, target=s8a-eq2, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a4, target=s8a-done, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
 \begin{slide}[id=s8, title={Step 3: Taking the Limit}, bg=#ffffff]
-  \text[id=s8-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{6. Step 3: Limit as $n \to \infty$}
+  \text[id=s8-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{6.2 Step 3: Limit as $n \to \infty$}
   \text[id=s8-t1, x=6, y=19, w=88, h=9, size=20, color=#1e293b]{Raise the expansion to the $n$-th power:}
   \eq[id=s8-eq1, x=6, y=28, w=88, h=18, size=27, color=#0f172a]{\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n = \left(1 - \frac{t^2}{2n} + o\!\left(\frac{1}{n}\right)\right)^n}
   \text[id=s8-lemma, x=8, y=49, w=84, h=12, size=19, color=#334155, bg=#f1f5f9, align=center]{\textbf{Complex Exponential Limit:} If $c_n \to c \in \mathbb{C}$ as $n \to \infty$, then $\left(1 + \dfrac{c_n}{n}\right)^n \longrightarrow e^c$.}
