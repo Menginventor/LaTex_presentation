@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="380" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="2"/>
+
+  <!-- Grid lines -->
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="60" y1="80" x2="590" y2="80"/>
+    <line x1="60" y1="135" x2="590" y2="135"/>
+    <line x1="60" y1="245" x2="590" y2="245"/>
+    <line x1="60" y1="300" x2="590" y2="300"/>
+    <line x1="190" y1="50" x2="190" y2="330"/>
+    <line x1="320" y1="50" x2="320" y2="330"/>
+    <line x1="450" y1="50" x2="450" y2="330"/>
+  </g>
+
+  <!-- Axes -->
+  <line x1="60" y1="190" x2="595" y2="190" stroke="#64748b" stroke-width="2"/>
+  <line x1="60" y1="45" x2="60" y2="335" stroke="#64748b" stroke-width="2"/>
+  <text x="585" y="212" fill="#94a3b8" font-family="sans-serif" font-size="14">x</text>
+  <text x="42" y="58" fill="#94a3b8" font-family="sans-serif" font-size="14">y</text>
+
+  <!-- Wave 1 (cyan) -->
+  <path d="M 60 190 Q 125 90, 190 190 T 320 190 T 450 190 T 580 190"
+        fill="none" stroke="#38bdf8" stroke-width="3" opacity="0.85"/>
+
+  <!-- Wave 2 (indigo dashed) -->
+  <path d="M 60 190 Q 92.5 130, 125 190 T 190 190 T 255 190 T 320 190 T 385 190 T 450 190 T 515 190 T 580 190"
+        fill="none" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="6 5" opacity="0.85"/>
+
+  <!-- Superposition Wave (emerald) -->
+  <path d="M 60 190 C 85 95, 110 85, 130 135 C 150 185, 170 215, 190 190 C 210 165, 230 285, 260 285 C 290 285, 305 220, 320 190 C 345 140, 370 95, 395 145 C 420 195, 435 210, 450 190 C 475 160, 495 290, 525 275 C 555 260, 565 215, 580 190"
+        fill="none" stroke="#34d399" stroke-width="3.5"/>
+
+  <!-- Legend -->
+  <g font-family="sans-serif" font-size="13" fill="#e2e8f0">
+    <line x1="90" y1="355" x2="115" y2="355" stroke="#38bdf8" stroke-width="3"/>
+    <text x="122" y="359">Wave 1</text>
+
+    <line x1="215" y1="355" x2="240" y2="355" stroke="#818cf8" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <text x="247" y="359">Wave 2</text>
+
+    <line x1="340" y1="355" x2="365" y2="355" stroke="#34d399" stroke-width="3.5"/>
+    <text x="372" y="359">Superposition</text>
+  </g>
+</svg>

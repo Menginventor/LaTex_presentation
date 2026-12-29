@@ -1,0 +1,232 @@
+% LaTeX Presentation Deck
+% Edit visually in the web studio or directly in this .tex file.
+\title{Mathematical Proof of Central Limit Theorem}
+\theme{light}
+\begin{slide}[id=s1, title={Title Slide}, bg=#ffffff]
+  \text[id=s1-kicker, x=10, y=14, w=80, h=8, size=16, color=#2563eb, align=center, bold=true]{PROBABILITY THEORY \& MATHEMATICAL STATISTICS}
+  \text[id=s1-title, x=6, y=24, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
+  \text[id=s1-sub, x=10, y=45, w=80, h=10, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
+  \eq[id=s1-eq, x=16, y=61, w=68, h=20, size=34, color=#1d4ed8]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}
+
+  \begin{animations}
+    \anim[id=a1, target=s1-sub, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s1-eq, effect=fade-in-up, trigger=on-click, duration=600]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s2, title={Random Experiment}, bg=#ffffff]
+  \text[id=s2-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1. Random Experiment \& Probability Space}
+  \text[id=s2-def, x=6, y=20, w=88, h=15, size=21, color=#1e293b]{\textbf{Random Experiment:} A repeatable procedure with a well-defined set of possible outcomes whose exact result cannot be predicted with certainty beforehand.}
+  \eq[id=s2-space, x=16, y=38, w=68, h=14, size=30, color=#1d4ed8]{(\Omega, \; \mathcal{F}, \; \mathbf{P})}
+  \text[id=s2-items, x=6, y=55, w=88, h=35, size=20, color=#334155, bg=#f8fafc]{\textbf{Sample Space $\Omega$:} The set of all elementary outcomes $\omega \in \Omega$ (e.g., $\Omega = \{1,2,3,4,5,6\}$).\\ \textbf{Event Space $\mathcal{F}$:} A $\sigma$-algebra of measurable subsets (events) $A \subseteq \Omega$.\\ \textbf{Probability Measure $\mathbf{P}: \mathcal{F} \to [0,1]$:} Assigns likelihoods with $\mathbf{P}(\Omega) = 1$ and $\mathbf{P}\!\left(\bigsqcup_{k=1}^\infty A_k\right) = \sum_{k=1}^\infty \mathbf{P}(A_k)$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s2-space, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s2-items, effect=fade-in, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s5, title={Sample Space}, bg=#ffffff]
+  \text[id=s5-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.1 Sample Space ($\Omega$) — 2 Coin Tosses}
+  \text[id=s5-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{\textbf{Example:} Toss a fair coin twice. Each elementary outcome $\omega$ is an ordered pair $(\text{1st toss}, \text{2nd toss})$:}
+  \eq[id=s5-omega, x=10, y=35, w=80, h=18, size=32, color=#1d4ed8]{\Omega = \{HH, \; HT, \; TH, \; TT\}, \qquad |\Omega| = 4}
+  \text[id=s5-notes, x=6, y=58, w=88, h=30, size=20, color=#334155, bg=#f8fafc]{\textbf{Mutually Exclusive:} Only one outcome $\omega \in \Omega$ occurs in a single trial.\\ \textbf{Collectively Exhaustive:} Every possible result of the 2 tosses is listed in $\Omega$.\\ \textbf{Order Matters:} $HT$ (Head then Tail) and $TH$ (Tail then Head) are distinct outcomes.}
+
+  \begin{animations}
+    \anim[id=a1, target=s5-omega, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s5-notes, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s10, title={Event Space}, bg=#ffffff]
+  \text[id=s10-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.2 Event Space ($\mathcal{F}$) — 2 Coin Tosses}
+  \text[id=s10-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{An \textbf{event} is any subset $A \subseteq \Omega$. For a finite sample space, we use the power set $\mathcal{F} = 2^\Omega$ ($2^4 = 16$ events):}
+  \text[id=s10-ex, x=6, y=35, w=88, h=30, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Event $A$ ("at least one Head"):} $\; A = \{HH, HT, TH\} \in \mathcal{F}$\\ \textbf{Event $B$ ("exactly one Head"):} $\; B = \{HT, TH\} \in \mathcal{F}$\\ \textbf{Trivial Events:} $\; \emptyset$ (impossible event) and $\Omega$ (certain event) are always in $\mathcal{F}$.}
+  \text[id=s10-sigma, x=6, y=70, w=88, h=19, size=19, color=#065f46, bg=#ecfdf5]{
+    \textbf{$\sigma$-Algebra Properties:} $\mathcal{F}$ is closed under complements ($A^c = \{TT\} \in \mathcal{F}$) and unions 
+    ($A \cup B \in \mathcal{F}$), ensuring every logical combination of events has a well-defined probability.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s10-ex, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s10-sigma, effect=fade-in-up, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s11, title={Probability Measure}, bg=#ffffff]
+  \text[id=s11-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.3 Probability Measure ($\mathbf{P}$) — 2 Coin Tosses}
+  \text[id=s11-def, x=6, y=19, w=88, h=10, size=21, color=#1e293b]{For a \textbf{fair} coin, all $4$ outcomes are equally likely ($\mathbf{P}(\{\omega\}) = \frac{1}{4}$), giving:}
+  \eq[id=s11-eq, x=14, y=29, w=72, h=16, size=30, color=#1d4ed8]{\mathbf{P}(A) = \frac{|A|}{|\Omega|} = \frac{|A|}{4} \qquad \forall\, A \in \mathcal{F}}
+  \text[id=s11-calc, x=6, y=49, w=88, h=24, size=20, color=#334155, bg=#f8fafc]{$\mathbf{P}(A) = \mathbf{P}(\{HH, HT, TH\}) = \frac{3}{4}$ — at least one Head\\ $\mathbf{P}(B) = \mathbf{P}(\{HT, TH\}) = \frac{2}{4} = \frac{1}{2}$ — exactly one Head\\ $\mathbf{P}(\emptyset) = 0, \qquad \mathbf{P}(\Omega) = \frac{4}{4} = 1$}
+  \text[id=s11-add, x=6, y=77, w=88, h=13, size=19, color=#b45309, bg=#fffbeb, align=center]{\textbf{Additivity Check:} $\{HH\} \cap \{HT, TH\} = \emptyset \;\implies\; \mathbf{P}(\{HH, HT, TH\}) = \frac{1}{4} + \frac{2}{4} = \frac{3}{4}$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s11-eq, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s11-calc, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s11-add, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3, title={Random Variable}, bg=#ffffff]
+  \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{2.1 Random Variable \& $\mathbf{P}(\cdot)$ Shorthand}
+  \text[id=s3-def, x=6, y=17, w=88, h=13, size=19, color=#1e293b]{\textbf{Random Variable:} Maps abstract outcomes in $\Omega$ to \textbf{real numbers} $\mathbb{R}$ — enabling \textbf{numerical operations} (sums, averages, scaling) and allowing us to define \textbf{mean} and \textbf{variance}:}
+  \eq[id=s3-map, x=14, y=31, w=72, h=11, size=27, color=#1d4ed8]{X : \Omega \longrightarrow \mathbb{R}, \qquad \omega \longmapsto X(\omega)}
+  \text[id=s3-rule, x=6, y=44, w=88, h=12, size=19, color=#b45309, bg=#fffbeb]{\textbf{Key Rule:} $\mathbf{P}(\cdot)$ only accepts an \textbf{event} $A \subseteq \Omega$. Writing a random variable inside $\mathbf{P}(\cdot)$ is \textbf{shorthand} for the corresponding event:}
+  \eq[id=s3-short, x=6, y=58, w=88, h=15, size=25, color=#0f172a]{\mathbf{P}(X \ge c) \;\equiv\; \mathbf{P}\!\left(\{\omega \in \Omega : X(\omega) \ge c\}\right), \qquad \mathbf{P}(X = x) \;\equiv\; \mathbf{P}\!\left(\{\omega \in \Omega : X(\omega) = x\}\right)}
+  \text[id=s3-ex, x=6, y=75, w=88, h=16, size=19, color=#065f46, bg=#ecfdf5]{\textbf{2 Coin Tosses ($X =$ number of Heads):} $\{X \ge 1\} = \{HH, HT, TH\} \subseteq \Omega \;\implies\; \mathbf{P}(X \ge 1) = \mathbf{P}(\{HH, HT, TH\}) = \frac{3}{4}$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3-map, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3-rule, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3-short, effect=fade-in-up, trigger=after-previous, duration=550]
+    \anim[id=a4, target=s3-ex, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b, title={PMF, PDF, Mean & Variance}, bg=#ffffff]
+  \text[id=s3b-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{2.2 Distribution (PMF / PDF), Mean \& Variance}
+  \text[id=s3b-pmf, x=6, y=21, w=88, h=18, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Discrete — PMF:} $\; p_X(x) = \mathbf{P}(X = x)$\\ \textit{2 Coin Tosses ($X =$ number of Heads):} $\; p_X(0) = \frac{1}{4}, \quad p_X(1) = \frac{1}{2}, \quad p_X(2) = \frac{1}{4}$.}
+  \text[id=s3b-pdf, x=6, y=42, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Continuous — PDF:} $\; \mathbf{P}(a \le X \le b) = \int_a^b f_X(x)\,dx$\\ \textit{Example:} Standard Normal density $\; \phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}$.}
+  \text[id=s3b-mom-lbl, x=6, y=62, w=88, h=8, size=20, color=#1e293b]{\textbf{Expectation (Mean)} and \textbf{Variance} measure center and spread:}
+  \eq[id=s3b-mom-eq, x=6, y=71, w=88, h=18, size=27, color=#065f46, bg=#ecfdf5]{\mu = \mathbf{E}[X] = \int_{\Omega} X\,d\mathbf{P}, \qquad \sigma^2 = \operatorname{Var}(X) = \mathbf{E}\!\left[(X - \mu)^2\right]}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b-pmf, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b-pdf, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s3b-mom-lbl, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a4, target=s3b-mom-eq, effect=fade-in-up, trigger=after-previous, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3c, title={Proof: Sum of Two RVs}, bg=#ffffff]
+  \text[id=s3c-title, x=6, y=6, w=88, h=11, size=34, color=#0f172a, bold=true]{2.3 Proof: Distribution of $X + Y$}
+  \text[id=s3c-d1, x=6, y=18, w=88, h=10, size=19, color=#1e293b]{\textbf{Discrete Case:} Partition the event $\{X + Y = z\}$ over all values $x$, then apply \textbf{independence} of $X$ and $Y$:}
+  \eq[id=s3c-deq, x=4, y=28, w=92, h=19, size=24, color=#1d4ed8]{\mathbf{P}(X + Y = z) = \sum_{x} \mathbf{P}(X = x, \; Y = z - x) = \sum_{x} \mathbf{P}(X = x)\,\mathbf{P}(Y = z - x) = \sum_{x} p_X(x)\,p_Y(z - x)}
+  \text[id=s3c-c1, x=6, y=50, w=88, h=10, size=19, color=#1e293b]{\textbf{Continuous Case:} By independence, the joint density factors as $f_{X,Y}(x,y) = f_X(x)\,f_Y(y)$. Integrate over $x + y \le z$ and differentiate in $z$:}
+  \eq[id=s3c-ceq, x=4, y=62, w=92, h=22, size=24, color=#065f46, bg=#ecfdf5]{\mathbf{P}(X + Y \le z) = \int_{-\infty}^{\infty}\!\int_{-\infty}^{z-x} f_X(x)\,f_Y(y)\,dy\,dx \;\xrightarrow{\;\frac{d}{dz}\;}\; f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}
+
+  \begin{animations}
+    \anim[id=a1, target=s3c-deq, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s3c-c1, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3c-ceq, effect=fade-in-up, trigger=after-previous, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3d, title={Convolution & Bridge to CLT}, bg=#ffffff]
+  \text[id=s3d-title, x=6, y=6, w=88, h=11, size=34, color=#0f172a, bold=true]{2.4 Convolution Formula \& Bridge to CLT}
+  \text[id=s3d-intro, x=6, y=18, w=88, h=9, size=20, color=#1e293b]{For \textbf{independent} random variables $X$ and $Y$, the sum $S = X + Y$ satisfies:}
+  \eq[id=s3d-mom, x=6, y=28, w=88, h=14, size=25, color=#1d4ed8]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
+  \text[id=s3d-conv, x=6, y=45, w=88, h=23, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Discrete Convolution (PMF):} $\; p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$\\ \textbf{Continuous Convolution (PDF):} $\; f_{X+Y}(z) = (f_X * f_Y)(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$}
+  \text[id=s3d-bridge, x=6, y=72, w=88, h=18, size=19, color=#b45309, bg=#fffbeb]{\textbf{Bridge to CLT:} Computing the distribution of $S_n = X_1 + \dots + X_n$ directly requires an \textbf{$n$-fold convolution} $f_X * f_X * \dots * f_X$. Instead, characteristic functions turn convolution into simple \textbf{multiplication}!}
+
+  \begin{animations}
+    \anim[id=a1, target=s3d-mom, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3d-conv, effect=fade-in, trigger=on-click, duration=550]
+    \anim[id=a3, target=s3d-bridge, effect=fade-in-up, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s4, title={Theorem & Standardization}, bg=#ffffff]
+  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{3. CLT Statement \& Standardization}
+  \text[id=s4-hyp, x=6, y=21, w=88, h=15, size=21, color=#1e293b]{\textbf{Setup:} Repeat the experiment independently $n$ times to obtain i.i.d. random variables $X_1, X_2, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$.}
+  \text[id=s4-std-lbl, x=6, y=39, w=88, h=8, size=20, color=#334155]{Standardize each variable so it has mean $0$ and variance $1$, and form the normalized sum $Z_n$:}
+  \eq[id=s4-std-eq, x=4, y=48, w=92, h=20, size=26, color=#1d4ed8]{Y_i = \frac{X_i - \mu}{\sigma}, \qquad \mathbf{E}[Y_i] = 0, \quad \operatorname{Var}(Y_i) = 1, \qquad Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} Y_i}
+  \text[id=s4-claim, x=8, y=73, w=84, h=16, size=22, color=#065f46, bg=#ecfdf5, align=center, bold=true]{Goal: Prove that as $n \to \infty$, $\quad Z_n \xrightarrow{\;d\;} Z \sim \mathcal{N}(0, 1)$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s4-std-lbl, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a2, target=s4-std-eq, effect=fade-in-up, trigger=with-previous, duration=550, delay=100]
+    \anim[id=a3, target=s4-claim, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6, title={Characteristic Function (Fourier)}, bg=#ffffff]
+  \text[id=s6-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{4.1 Characteristic Function as Fourier Transform}
+  \text[id=s6-def-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} exists for all $t \in \mathbb{R}$ since $|e^{itX}| = 1$:}
+  \eq[id=s6-def-eq, x=4, y=28, w=92, h=17, size=27, color=#1d4ed8]{\varphi_X(t) = \mathbf{E}\!\left[e^{itX}\right] = \int_{-\infty}^{\infty} e^{itx}\,f_X(x)\,dx}
+  \text[id=s6-ft-note, x=6, y=47, w=88, h=15, size=19, color=#334155, bg=#f8fafc]{\textbf{Fourier Transform View:} $\varphi_X(t)$ is the \textbf{Fourier transform} of the density $f_X(x)$ (or $\sum_x e^{itx} p_X(x)$ in the discrete case), uniquely encoding the entire distribution.}
+  \eq[id=s6-conv-thm, x=4, y=66, w=92, h=18, size=25, color=#065f46, bg=#ecfdf5]{f_{X+Y} = f_X * f_Y \quad \Longleftrightarrow \quad \varphi_{X+Y}(t) = \mathbf{E}\!\left[e^{itX}e^{itY}\right] = \varphi_X(t)\,\varphi_Y(t)}
+
+  \begin{animations}
+    \anim[id=a1, target=s6-def-eq, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s6-ft-note, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a3, target=s6-conv-thm, effect=fade-in-up, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6b, title={Step 1: CF of Normalized Sum}, bg=#ffffff]
+  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{4.2 Step 1: Characteristic Function of $Z_n$}
+  \text[id=s6b-ind-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{Apply the product property to $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k$, where $Y_1, \dots, Y_n$ are \textbf{i.i.d.}:}
+  \eq[id=s6b-ind-eq, x=4, y=29, w=92, h=21, size=26, color=#1d4ed8]{\varphi_{Z_n}(t) = \mathbf{E}\!\left[\prod_{k=1}^{n} e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \prod_{k=1}^{n} \mathbf{E}\!\left[e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}
+  \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Fourier transform (characteristic function) of $Z \sim \mathcal{N}(0,1)$:}
+  \eq[id=s6b-norm-eq, x=8, y=62, w=84, h=15, size=26, color=#0f172a]{\varphi_Z(t) = \int_{-\infty}^{\infty} e^{itz}\,\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,dz = e^{-t^2/2}}
+  \text[id=s6b-goal, x=10, y=79, w=80, h=11, size=19, color=#b45309, bg=#fffbeb, align=center]{\textbf{Next Step:} Prove that $\left[\varphi_Y\!\left(t/\sqrt{n}\right)\right]^n \longrightarrow e^{-t^2/2}$ as $n \to \infty$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s6b-ind-eq, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s6b-norm-t, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a3, target=s6b-norm-eq, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a4, target=s6b-goal, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s7a, title={Why Expand Around u = 0?}, bg=#ffffff]
+  \text[id=s7a-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5.1 Why Expand $\varphi_Y(u)$ Around $u = 0$?}
+  \text[id=s7a-r1, x=6, y=19, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 1 — Argument Shrinks to Zero:} For any fixed $t \in \mathbb{R}$, as $n \to \infty$ the input $u = \frac{t}{\sqrt{n}} \longrightarrow 0$. Therefore, only the local behavior of $\varphi_Y(u)$ near $u = 0$ matters!}
+  \text[id=s7a-r2, x=6, y=38, w=88, h=14, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Reason 2 — Derivatives at $u = 0$ Reveal the Moments:} Setting $u = 0$ turns $e^{iuY} = 1$, leaving the exact moments $\mathbf{E}[Y]$ and $\mathbf{E}[Y^2]$:}
+  \eq[id=s7a-eq, x=4, y=54, w=92, h=17, size=26, color=#1d4ed8]{\varphi_Y^{(k)}(0) = \left.\frac{d^k}{du^k}\mathbf{E}\!\left[e^{iuY}\right]\right|_{u=0} = \left.\mathbf{E}\!\left[(iY)^k e^{iuY}\right]\right|_{u=0} = i^k\,\mathbf{E}\!\left[Y^k\right]}
+  \text[id=s7a-insight, x=6, y=74, w=88, h=16, size=19, color=#065f46, bg=#ecfdf5]{\textbf{Key Insight:} Higher moments ($k \ge 3$) vanish faster than $1/n$ as $u = t/\sqrt{n} \to 0$ — which is why \textbf{only mean and variance} survive in the limit, regardless of the original shape of $X_i$!}
+
+  \begin{animations}
+    \anim[id=a1, target=s7a-r1, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s7a-r2, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s7a-eq, effect=fade-in-up, trigger=after-previous, duration=550]
+    \anim[id=a4, target=s7a-insight, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s7, title={Step 2: Taylor Expansion}, bg=#ffffff]
+  \text[id=s7-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{5.2 Step 2: Second-Order Taylor Expansion}
+  \text[id=s7-deriv-t, x=6, y=20, w=88, h=10, size=20, color=#1e293b]{Since $\mathbf{E}[Y^2] = 1 < \infty$, $\varphi_Y(u)$ is twice continuously differentiable at $u = 0$:}
+  \eq[id=s7-deriv-eq, x=4, y=30, w=92, h=17, size=26, color=#334155]{\varphi_Y(0) = 1, \qquad \varphi_Y'(0) = i\,\mathbf{E}[Y] = 0, \qquad \varphi_Y''(0) = i^2\,\mathbf{E}[Y^2] = -1}
+  \eq[id=s7-taylor1, x=8, y=52, w=84, h=18, size=30, color=#0f172a]{\varphi_Y(u) = 1 + 0 \cdot u - \frac{u^2}{2} + o(u^2) \qquad \text{as } u \to 0}
+  \eq[id=s7-taylor2, x=8, y=52, w=84, h=18, size=30, color=#1d4ed8]{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right) = 1 - \frac{t^2}{2n} + o\!\left(\frac{1}{n}\right) \qquad \text{as } n \to \infty}
+  \text[id=s7-sub-note, x=12, y=76, w=76, h=11, size=19, color=#475569, align=center]{Substituting $u = t/\sqrt{n}$ for any fixed $t \in \mathbb{R}$ gives the $O(1/n)$ expansion.}
+
+  \begin{animations}
+    \anim[id=a1, target=s7-deriv-eq, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s7-taylor1, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s7-taylor1, effect=fade-out, trigger=on-click, duration=400]
+    \anim[id=a4, target=s7-taylor2, effect=fade-in, trigger=with-previous, duration=500, delay=150]
+    \anim[id=a5, target=s7-sub-note, effect=fade-in, trigger=after-previous, duration=400]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s8, title={Step 3: Taking the Limit}, bg=#ffffff]
+  \text[id=s8-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{6. Step 3: Limit as $n \to \infty$}
+  \text[id=s8-t1, x=6, y=19, w=88, h=9, size=20, color=#1e293b]{Raise the expansion to the $n$-th power:}
+  \eq[id=s8-eq1, x=6, y=28, w=88, h=18, size=27, color=#0f172a]{\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n = \left(1 - \frac{t^2}{2n} + o\!\left(\frac{1}{n}\right)\right)^n}
+  \text[id=s8-lemma, x=8, y=49, w=84, h=12, size=19, color=#334155, bg=#f1f5f9, align=center]{\textbf{Complex Exponential Limit:} If $c_n \to c \in \mathbb{C}$ as $n \to \infty$, then $\left(1 + \dfrac{c_n}{n}\right)^n \longrightarrow e^c$.}
+  \text[id=s8-t2, x=6, y=64, w=88, h=9, size=20, color=#1e293b]{With $c_n = -\frac{t^2}{2} + n \cdot o\!\left(\frac{1}{n}\right) \longrightarrow -\frac{t^2}{2}$, we obtain for every $t \in \mathbb{R}$:}
+  \eq[id=s8-eq2, x=14, y=74, w=72, h=16, size=32, color=#1d4ed8]{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2} = \varphi_Z(t)}
+
+  \begin{animations}
+    \anim[id=a1, target=s8-eq1, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s8-lemma, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s8-t2, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a4, target=s8-eq2, effect=fade-in-up, trigger=after-previous, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s9, title={Step 4: Lévy's Continuity & Q.E.D.}, bg=#ffffff]
+  \text[id=s9-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{7. Step 4: Lévy's Continuity Theorem \& Q.E.D.}
+  \text[id=s9-levy, x=6, y=21, w=88, h=22, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem:} If $\varphi_{Z_n}(t) \to \varphi(t)$ pointwise for all $t \in \mathbb{R}$ and $\varphi(t)$ is continuous at $t = 0$, then $\varphi$ is the characteristic function of a random variable $Z$ and $Z_n \xrightarrow{d} Z$.}
+  \text[id=s9-check, x=6, y=47, w=88, h=15, size=20, color=#334155]{1. $\varphi(t) = e^{-t^2/2}$ is continuous everywhere (in particular at $t = 0$).\\2. By uniqueness of characteristic functions, $\varphi(t) = e^{-t^2/2}$ uniquely identifies $Z \sim \mathcal{N}(0, 1)$.}
+  \eq[id=s9-qed, x=14, y=68, w=72, h=19, size=32, color=#065f46, bg=#ecfdf5]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad}
+
+  \begin{animations}
+    \anim[id=a1, target=s9-levy, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s9-check, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s9-qed, effect=fade-in-up, trigger=on-click, duration=600]
+  \end{animations}
+\end{slide}
