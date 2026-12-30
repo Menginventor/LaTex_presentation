@@ -444,22 +444,38 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18b, title={7.2 Repeated Experiments & CLT}, bg=#ffffff, layout=flow]
-  \text[id=s18b-title, size=30, color=#0f172a, bold=true]{7.2 Repeated Experiments \& The Role of the CLT}
-  \vspace[id=s18b-v1, h=2]
-  \text[id=s18b-p4, size=20, color=#1e293b, bg=#f8fafc]{\textbf{4. Sample Means Vary:} Repeating the same $n$-measurement experiment produces a \textbf{different sample mean $\bar{X}_n$} each time — so $\bar{X}_n$ is itself a random variable.}
-  \vspace[id=s18b-v2, h=2]
-  \text[id=s18b-p5, size=20, color=#1e293b]{\textbf{5. The CLT Predicts the Distribution of $\bar{X}_n$:} Even when individual measurement errors are \textit{not} Gaussian, the CLT guarantees:}
-  \eq[id=s18b-eq, size=26, color=#1d4ed8, bg=#eff6ff]{\bar{X}_n \;\approx\; \mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{n}\right), \qquad \operatorname{SE}(\bar{X}_n) = \frac{\sigma}{\sqrt{n}}}
-  \vspace[id=s18b-v3, h=2]
-  \text[id=s18b-note, size=18, color=#b45309, bg=#fffbeb, align=center]{\textbf{The $\sqrt{n}$ Law:} Uncertainty shrinks as $1/\sqrt{n}$ — cutting estimation error in half requires \textbf{$4\times$ as many measurements}.}
+\begin{slide}[id=s18b, title={7.2 From CLT to Sample Mean}, bg=#ffffff, layout=flow]
+  \text[id=s18b-title, size=29, color=#0f172a, bold=true]{7.2 From the CLT to the Distribution of the Sample Mean}
+  \vspace[id=s18b-v1, h=1]
+  \begin{columns}[id=s18b-row1, gap=2]
+    \begin{column}[w=49]
+      \text[id=s18b-c1, size=16, color=#1e293b, bg=#f8fafc]{\textbf{1. The sample mean is a random variable}\\ Repeating an experiment with $n$ measurements produces a different sample mean:\\ $$\bar{X}_n = \frac{1}{n}\sum_{i=1}^{n} X_i$$ Therefore, $\bar{X}_n$ is itself a random variable.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s18b-c2, size=16, color=#1e293b, bg=#eff6ff]{\textbf{2. Apply the Central Limit Theorem}\\ Starting from $\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{d} \mathcal{N}(0,1)$ and substituting $S_n = n\bar{X}_n$:\\ $$\boxed{\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}$$}
+    \end{column}
+  \end{columns}
+  \vspace[id=s18b-v2, h=1.5]
+  \begin{columns}[id=s18b-row2, gap=2]
+    \begin{column}[w=49]
+      \text[id=s18b-c3, size=16, color=#065f46, bg=#ecfdf5]{\textbf{3. Distribution of the sample mean}\\ Consequently, for sufficiently large $n$:\\ $$\boxed{\bar{X}_n \approx \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right)}$$}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s18b-c4, size=16, color=#b45309, bg=#fffbeb]{\textbf{4. More measurements, less uncertainty}\\ $$\boxed{\operatorname{SE}(\bar{X}_n) = \frac{\sigma}{\sqrt{n}}}$$ Uncertainty decreases proportionally to $1/\sqrt{n}$.}
+    \end{column}
+  \end{columns}
 
   \begin{animations}
-    \anim[id=a1, target=s18b-p4, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s18b-p5, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a3, target=s18b-eq, effect=fade-in-up, trigger=after-previous, duration=550]
-    \anim[id=a4, target=s18b-note, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a1, target=s18b-c1, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s18b-c2, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s18b-c3, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s18b-c4, effect=fade-in-up, trigger=on-click, duration=450]
   \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18bw, title={7.2b Interactive: Sample Mean Simulation}, bg=#ffffff]
+  \text[id=s18bw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{7.2b Interactive: Skewed Double-Hump — Calculated vs. Simulated $\bar{X}_n$}
+  \widget[id=s18bw-widget, x=4, y=14, w=92, h=82]{widget/sample-mean-simulator.html}
 \end{slide}
 
 \begin{slide}[id=s18c, title={7.3 Uncertainty & Sample Size}, bg=#ffffff, layout=flow]
