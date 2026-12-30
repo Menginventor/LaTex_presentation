@@ -426,28 +426,53 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18, title={Real-World Applications of CLT}, bg=#ffffff, layout=flow]
-  \text[id=s18-title, size=31, color=#0f172a, bold=true]{Real-World Applications \& Use Cases of the CLT}
-  \text[id=s18-sub, size=18, color=#475569]{Because sums and averages of independent variables converge to $\mathcal{N}(\mu, \sigma^2/n)$ regardless of the underlying shape, the CLT powers everyday engineering, science, and decision-making:}
-  \vspace[id=s18-v1, h=1]
-  \begin{columns}[id=s18-cols, gap=2]
-    \begin{column}[w=33]
-      \text[id=s18-c1, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Polling \& A/B Testing}\\ Each user click or vote is binary ($0$ or $1$, completely non-normal). Yet the sample proportion $\hat{p}_n = \frac{1}{n}\sum X_i$ is approximately Gaussian — enabling $95\%$ confidence intervals ($\pm 1.96\sqrt{\hat{p}(1-\hat{p})/n}$) and $p$-values in clinical trials and web experiments.}
-    \end{column}
-    \begin{column}[w=33]
-      \text[id=s18-c2, size=16, color=#1e293b, bg=#ecfdf5]{\textbf{2. Manufacturing \& Quality Control}\\ Individual part measurements (bottle fills, chip voltages) often follow skewed distributions. Averaging batches of $n \ge 30$ items makes $\bar{X}_n \approx \mathcal{N}(\mu, \sigma^2/n)$, letting factories set reliable $3\sigma$ control limits to catch machine drift early.}
-    \end{column}
-    \begin{column}[w=33]
-      \text[id=s18-c3, size=16, color=#1e293b, bg=#fffbeb]{\textbf{3. Sensor Noise \& Insurance Risk}\\ Thermal noise in circuits sums billions of independent electron collisions into Gaussian white noise (basis of Kalman filters \& wireless receivers). Similarly, total claims across thousands of independent policies approximate a Gaussian, guiding reserve sizing and risk pricing.}
-    \end{column}
-  \end{columns}
-  \vspace[id=s18-v2, h=2]
-  \text[id=s18-takeaway, size=18, color=#065f46, bg=#f8fafc, align=center]{\textbf{Key Takeaway:} Whenever a macro-level outcome is the \textbf{sum or average of many independent micro-effects} with finite variance, the Gaussian bell curve emerges automatically.}
+\begin{slide}[id=s18a, title={7.1 The Engineering Problem}, bg=#ffffff, layout=flow]
+  \text[id=s18a-title, size=30, color=#0f172a, bold=true]{7.1 Engineering Problem: How Many Measurements Are Enough?}
+  \vspace[id=s18a-v1, h=1]
+  \text[id=s18a-q, size=19, color=#1d4ed8, bg=#eff6ff, align=center, bold=true]{Core Question: How many measurements are enough to estimate an unknown physical quantity's mean $\mu$ and spread $\sigma$?}
+  \vspace[id=s18a-v2, h=1]
+  \text[id=s18a-p1, size=18, color=#1e293b, bg=#f8fafc]{\textbf{1. Random Observations:} Every physical experiment produces noisy, random measurements $X_1, X_2, \dots, X_n$ (sensor noise, thermal drift, material variation).}
+  \text[id=s18a-p2, size=18, color=#1e293b, bg=#f8fafc]{\textbf{2. Unobservable Population:} We cannot observe the entire population of all possible trials — measurements cost time, money, or destroy test units.}
+  \text[id=s18a-p3, size=18, color=#1e293b, bg=#f8fafc]{\textbf{3. Finite Sample Estimates:} From a finite sample of size $n$, we estimate both the population mean $\mu$ and standard deviation $\sigma$:}
+  \eq[id=s18a-eq, size=22, color=#1d4ed8]{\hat{\mu} = \bar{X}_n = \frac{1}{n}\sum_{i=1}^{n} X_i, \qquad \hat{\sigma} = s_n = \sqrt{\frac{1}{n-1}\sum_{i=1}^{n} (X_i - \bar{X}_n)^2}}
 
   \begin{animations}
-    \anim[id=a1, target=s18-c1, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s18-c2, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s18-c3, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a4, target=s18-takeaway, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a1, target=s18a-p1, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s18a-p2, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s18a-p3, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s18a-eq, effect=fade-in-up, trigger=after-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18b, title={7.2 Repeated Experiments & CLT}, bg=#ffffff, layout=flow]
+  \text[id=s18b-title, size=30, color=#0f172a, bold=true]{7.2 Repeated Experiments \& The Role of the CLT}
+  \vspace[id=s18b-v1, h=2]
+  \text[id=s18b-p4, size=20, color=#1e293b, bg=#f8fafc]{\textbf{4. Sample Means Vary:} Repeating the same $n$-measurement experiment produces a \textbf{different sample mean $\bar{X}_n$} each time — so $\bar{X}_n$ is itself a random variable.}
+  \vspace[id=s18b-v2, h=2]
+  \text[id=s18b-p5, size=20, color=#1e293b]{\textbf{5. The CLT Predicts the Distribution of $\bar{X}_n$:} Even when individual measurement errors are \textit{not} Gaussian, the CLT guarantees:}
+  \eq[id=s18b-eq, size=26, color=#1d4ed8, bg=#eff6ff]{\bar{X}_n \;\approx\; \mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{n}\right), \qquad \operatorname{SE}(\bar{X}_n) = \frac{\sigma}{\sqrt{n}}}
+  \vspace[id=s18b-v3, h=2]
+  \text[id=s18b-note, size=18, color=#b45309, bg=#fffbeb, align=center]{\textbf{The $\sqrt{n}$ Law:} Uncertainty shrinks as $1/\sqrt{n}$ — cutting estimation error in half requires \textbf{$4\times$ as many measurements}.}
+
+  \begin{animations}
+    \anim[id=a1, target=s18b-p4, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s18b-p5, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a3, target=s18b-eq, effect=fade-in-up, trigger=after-previous, duration=550]
+    \anim[id=a4, target=s18b-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18c, title={7.3 Uncertainty & Sample Size}, bg=#ffffff, layout=flow]
+  \text[id=s18c-title, size=30, color=#0f172a, bold=true]{7.3 Quantifying Uncertainty \& Deciding Sample Size}
+  \text[id=s18c-p6, size=19, color=#1e293b]{\textbf{6. From Distribution to Decision:} Using $\bar{X}_n \approx \mathcal{N}(\mu, \sigma^2/n)$, we bound the estimation error at confidence level $1 - \alpha$ and solve for the required sample size $n$:}
+  \eq[id=s18c-eq1, size=22, color=#1d4ed8, bg=#f8fafc]{\mathbf{P}\!\left(|\bar{X}_n - \mu| \le z_{\alpha/2}\frac{\sigma}{\sqrt{n}}\right) \approx 1 - \alpha \quad \Longrightarrow \quad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}}
+  \text[id=s18c-ex, size=18, color=#334155, bg=#eff6ff]{\textbf{Concrete Example:} For $95\%$ confidence ($z_{0.025}=1.96$), sensor noise $\sigma = 2.0\text{ mV}$, and target tolerance $\varepsilon = 0.5\text{ mV}$: $\; n \ge \left(\frac{1.96 \times 2.0}{0.5}\right)^2 \approx \mathbf{62}$ measurements.}
+  \vspace[id=s18c-v1, h=1]
+  \text[id=s18c-takeaway, size=18, color=#065f46, bg=#ecfdf5, align=center]{\textbf{Why the CLT Matters in Engineering:} Beyond explaining why Gaussian curves appear in nature, the CLT gives engineers a \textbf{mathematical framework for deciding how much experimental data they need}.}
+
+  \begin{animations}
+    \anim[id=a1, target=s18c-eq1, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s18c-ex, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s18c-takeaway, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
