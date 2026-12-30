@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adding i.i.d. RVs — Mean & Variance vs n</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff; color: #0f172a; overflow: hidden;
+    }
+    .widget {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+    }
+    .radio-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; flex-shrink: 0;
+    }
+    .radio-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .radio-pill input { display: none; }
+    .radio-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      border: 1.8px solid #94a3b8; background: #fff; display: inline-block;
+    }
+    .radio-pill:hover { border-color: #2563eb; color: #1d4ed8; }
+    .radio-pill.active {
+      background: #eff6ff; border-color: #2563eb; color: #1d4ed8;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.15);
+    }
+    .radio-pill.active .radio-dot { border-color: #2563eb; background: #2563eb; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 5px 10px; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11.5px; flex-shrink: 0;
+    }
+    .btn-group, .slider-group { display: flex; align-items: center; gap: 5px; }
+    .ctrl-label { color: #475569; font-weight: 600; white-space: nowrap; }
+    .ctrl-label.locked { color: #059669; }
+    .mini-btn {
+      padding: 2.5px 7px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    input[type="range"] { width: 76px; accent-color: #2563eb; cursor: pointer; }
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; accent-color: #059669; }
+
+    .charts-grid {
+      flex: 1 1 0; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 10px;
+    }
+    .chart-card {
+      display: flex; flex-direction: column; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; min-height: 0; overflow: hidden;
+    }
+    .chart-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 2px; flex-shrink: 0;
+    }
+    .chart-sub { color: #1d4ed8; font-weight: 600; font-size: 11.5px; }
+    svg.plot { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; display: block; }
+
+    .objective {
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; text-align: center; flex-shrink: 0;
+      border: 1px solid #fde68a; background: #fffbeb; color: #92400e;
+    }
+    .objective.ok { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="radio-bar" id="modeBar">
+      <label class="radio-pill active" data-mode="raw"><input type="radio" name="mode" checked /><span class="radio-dot"></span>1. Raw Sum: Sₙ</label>
+      <label class="radio-pill" data-mode="centered"><input type="radio" name="mode" /><span class="radio-dot"></span>2. Centered: Sₙ − nμ</label>
+      <label class="radio-pill" data-mode="standardized"><input type="radio" name="mode" /><span class="radio-dot"></span>3. Standardized: (Sₙ − nμ)/(σ√n)</label>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group" id="distBar">
+        <span class="ctrl-label">Xᵢ:</span>
+        <button class="mini-btn" data-dist="uniform">Uniform</button>
+        <button class="mini-btn active" data-dist="blocks">Two Blocks</button>
+        <button class="mini-btn" data-dist="exp">Exp</button>
+        <button class="mini-btn" data-dist="normal">Normal</button>
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label">n=<strong id="nVal">1</strong></span>
+        <input id="nSlider" type="range" min="1" max="20" step="1" value="1" />
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label" id="muLabel">μ=<strong id="muVal">1.5</strong></span>
+        <input id="muSlider" type="range" min="-1.5" max="2.5" step="0.1" value="1.5" />
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label" id="varLabel">σ²=<strong id="varVal">1.00</strong></span>
+        <input id="sigmaSlider" type="range" min="0.4" max="1.8" step="0.1" value="1.0" />
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">
+          <span id="pdfTitle">PDF: Two Blocks</span>
+          <span class="chart-sub" id="pdfFormula">Sₙ = Σ Xᵢ</span>
+        </div>
+        <svg id="pdfSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>Mean &amp; Variance vs n</span>
+          <span class="chart-sub" id="mvStats">μₙ=1.5, σₙ²=1.00</span>
+        </div>
+        <svg id="mvSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+
+    <div class="objective" id="takeaway"></div>
+  </div>
+
+  <script>
+    // Forward presenter navigation keys to parent window
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    const DIST_LABELS = { uniform: 'Uniform', blocks: 'Two Blocks', exp: 'Exp', normal: 'Normal' };
+    let state = { dist: 'blocks', mode: 'raw', n: 1, mu: 1.5, sigma: 1.0, savedMu: 1.5, savedSigma: 1.0 };
+
+    function logFact(n) { let s = 0; for (let k = 2; k <= n; k++) s += Math.log(k); return s; }
+
+    function irwinHallPdf(n, u) {
+      if (u < 0 || u > n) return 0;
+      if (n === 1) return 1;
+      if (n <= 12) {
+        let sum = 0, binom = 1;
+        const fact = Math.exp(logFact(n - 1));
+        for (let k = 0; k <= Math.floor(u); k++) {
+          if (k > 0) binom = (binom * (n - k + 1)) / k;
+          sum += (k % 2 === 0 ? 1 : -1) * binom * Math.pow(u - k, n - 1);
+        }
+        return Math.max(0, sum / fact);
+      }
+      const mean = n / 2, sd = Math.sqrt(n / 12), z = (u - mean) / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    function evalUnitSumPdf(dist, n, w) {
+      if (dist === 'exp') {
+        const s = w + n;
+        if (s <= 0) return n === 1 && s === 0 ? 1 : 0;
+        return Math.exp((n - 1) * Math.log(s) - s - logFact(n - 1));
+      }
+      if (dist === 'uniform') {
+        const sc = Math.sqrt(12);
+        return irwinHallPdf(n, w / sc + 0.5 * n) / sc;
+      }
+      if (dist === 'blocks') {
+        const sigma0 = Math.sqrt(7 / 3);
+        const bSum = w * sigma0;
+        if (n <= 12) {
+          let total = 0, binom = 1;
+          const pow2 = Math.pow(2, -n);
+          for (let k = 0; k <= n; k++) {
+            if (k > 0) binom = (binom * (n - k + 1)) / k;
+            const ih = irwinHallPdf(n, bSum + 2 * n - 3 * k);
+            if (ih > 0) total += binom * pow2 * ih;
+          }
+          return total * sigma0;
+        }
+        const sd = Math.sqrt(n), z = w / sd;
+        return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+      }
+      const sd = Math.sqrt(n), z = w / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    function evalPdf(dist, mode, n, x, mu, sigma) {
+      if (mode === 'raw') return evalUnitSumPdf(dist, n, (x - n * mu) / sigma) / sigma;
+      if (mode === 'centered') return evalUnitSumPdf(dist, n, x / sigma) / sigma;
+      const s = Math.sqrt(n);
+      return evalUnitSumPdf(dist, n, x * s) * s;
+    }
+
+    function syncSliderLocks() {
+      const muSlider = document.getElementById('muSlider');
+      const sigmaSlider = document.getElementById('sigmaSlider');
+      const muLabel = document.getElementById('muLabel');
+      const varLabel = document.getElementById('varLabel');
+
+      if (state.mode === 'raw') {
+        muSlider.disabled = false;
+        sigmaSlider.disabled = false;
+        state.mu = state.savedMu;
+        state.sigma = state.savedSigma;
+        muSlider.value = state.mu;
+        sigmaSlider.value = state.sigma;
+        muLabel.classList.remove('locked');
+        varLabel.classList.remove('locked');
+      } else if (state.mode === 'centered') {
+        muSlider.disabled = true;
+        sigmaSlider.disabled = false;
+        state.mu = 0;
+        state.sigma = state.savedSigma;
+        muSlider.value = 0;
+        sigmaSlider.value = state.sigma;
+        muLabel.classList.add('locked');
+        varLabel.classList.remove('locked');
+      } else {
+        muSlider.disabled = true;
+        sigmaSlider.disabled = true;
+        state.mu = 0;
+        state.sigma = 1.0;
+        muSlider.value = 0;
+        sigmaSlider.value = 1.0;
+        muLabel.classList.add('locked');
+        varLabel.classList.add('locked');
+      }
+      document.getElementById('muVal').textContent = state.mu.toFixed(1) + (muSlider.disabled ? ' 🔒' : '');
+      document.getElementById('varVal').textContent = (state.sigma * state.sigma).toFixed(2) + (sigmaSlider.disabled ? ' 🔒' : '');
+    }
+
+    function render() {
+      syncSliderLocks();
+      const { dist, mode, n, mu, sigma } = state;
+      const variance = sigma * sigma;
+      const currentMean = mode === 'raw' ? n * mu : 0;
+      const currentVar = mode === 'standardized' ? 1 : n * variance;
+
+      document.getElementById('nVal').textContent = n;
+      document.getElementById('pdfTitle').textContent = `PDF: ${DIST_LABELS[dist]}`;
+      document.getElementById('pdfFormula').textContent =
+        mode === 'raw' ? 'Sₙ = Σ Xᵢ' : mode === 'centered' ? 'Sₙ − nμ' : 'Zₙ = (Sₙ − nμ) / (σ√n)';
+      document.getElementById('mvStats').textContent = `μₙ=${currentMean.toFixed(1)}, σₙ²=${currentVar.toFixed(2)}`;
+
+      const W = 320, H = 175, padL = 34, padR = 12, padT = 14, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      // Left PDF
+      const rawMin = Math.min(-4, Math.floor(20 * Math.min(0, mu) - 3 * Math.sqrt(20) * sigma));
+      const rawMax = Math.max(20, Math.ceil(20 * Math.max(0, mu) + 3 * Math.sqrt(20) * sigma));
+      const xMin = mode === 'raw' ? rawMin : mode === 'centered' ? -18 : -4.5;
+      const xMax = mode === 'raw' ? rawMax : mode === 'centered' ? 18 : 4.5;
+
+      const steps = 400;
+      const samples = [];
+      let rawPeak = mode === 'standardized' ? 0.42 : 0.35;
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = evalPdf(dist, mode, n, x, mu, sigma);
+        if (y > rawPeak) rawPeak = y;
+        samples.push({ x, y });
+      }
+      const yMax = Math.ceil(rawPeak * 1.15 * 10) / 10;
+      const mapX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const mapY = (y) => padT + plotH - (y / yMax) * plotH;
+
+      const pts = [], gPts = [];
+      for (const s of samples) {
+        pts.push(`${mapX(s.x).toFixed(1)},${mapY(s.y).toFixed(1)}`);
+        if (mode === 'standardized') {
+          const gy = Math.exp(-0.5 * s.x * s.x) / Math.sqrt(2 * Math.PI);
+          gPts.push(`${mapX(s.x).toFixed(1)},${mapY(gy).toFixed(1)}`);
+        }
+      }
+      const baseY = mapY(0).toFixed(1);
+      const xTicks = mode === 'raw'
+        ? [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(xMin + f * (xMax - xMin)))
+        : mode === 'centered' ? [-15, -10, -5, 0, 5, 10, 15] : [-4, -2, 0, 2, 4];
+      const yStep = yMax > 1.2 ? 0.5 : yMax > 0.7 ? 0.25 : 0.2;
+      const yTicks = [];
+      for (let v = 0; v <= yMax + 1e-6; v += yStep) yTicks.push(Number(v.toFixed(2)));
+
+      let pdfHtml = '';
+      for (const v of xTicks) {
+        const p = mapX(v);
+        pdfHtml += `<line x1="${p}" y1="14" x2="${p}" y2="153" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.1 : 0.9}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        pdfHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${v}</text>`;
+      }
+      for (const v of yTicks) {
+        const p = mapY(v);
+        pdfHtml += `<line x1="34" y1="${p}" x2="308" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        pdfHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      if (currentMean >= xMin && currentMean <= xMax) {
+        const mx = mapX(currentMean);
+        pdfHtml += `<line x1="${mx}" y1="14" x2="${mx}" y2="153" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      }
+      if (mode === 'standardized') {
+        pdfHtml += `<path d="M ${gPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>`;
+      }
+      pdfHtml += `<path d="M ${mapX(xMin).toFixed(1)},${baseY} L ${pts.join(' L ')} L ${mapX(xMax).toFixed(1)},${baseY} Z" fill="rgba(37, 99, 235, 0.14)"/>`;
+      pdfHtml += `<path d="M ${pts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"/>`;
+      pdfHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="52" y2="22" stroke="#2563eb" stroke-width="2.3"/><text x="56" y="25">PDF (n=${n})</text>${mode === 'standardized' ? '<line x1="124" y1="22" x2="138" y2="22" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/><text x="142" y="25">N(0,1)</text>' : ''}</g>`;
+      document.getElementById('pdfSvg').innerHTML = pdfHtml;
+
+      // Right Mean & Variance vs n
+      const maxN = 20;
+      const minMeanVal = mode === 'raw' && mu < 0 ? maxN * mu : 0;
+      const maxMeanVal = mode === 'raw' && mu > 0 ? maxN * mu : 0;
+      const maxVarVal = mode === 'standardized' ? 1.5 : maxN * variance;
+      const mvMinY = minMeanVal < 0 ? Math.floor((minMeanVal * 1.12) / 5) * 5 : 0;
+      const mvMaxY = Math.max(2, Math.ceil((Math.max(maxMeanVal, maxVarVal) * 1.12) / 5) * 5);
+      const mapN = (k) => padL + ((k - 1) / (maxN - 1)) * plotW;
+      const mapMvY = (v) => padT + plotH - ((v - mvMinY) / (mvMaxY - mvMinY)) * plotH;
+
+      const mPts = [], vPts = [];
+      for (let k = 1; k <= maxN; k++) {
+        mPts.push(`${mapN(k).toFixed(1)},${mapMvY(mode === 'raw' ? k * mu : 0).toFixed(1)}`);
+        vPts.push(`${mapN(k).toFixed(1)},${mapMvY(mode === 'standardized' ? 1 : k * variance).toFixed(1)}`);
+      }
+      const mvYTicks = [...new Set([0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(mvMinY + f * (mvMaxY - mvMinY))).concat(mvMinY < 0 && mvMaxY > 0 ? [0] : []))].sort((a, b) => a - b);
+
+      let mvHtml = '';
+      for (const k of [1, 5, 10, 15, 20]) {
+        const p = mapN(k);
+        mvHtml += `<line x1="${p}" y1="14" x2="${p}" y2="153" stroke="#e2e8f0" stroke-width="0.9"/>`;
+        mvHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${k}</text>`;
+      }
+      for (const v of mvYTicks) {
+        const p = mapMvY(v);
+        mvHtml += `<line x1="34" y1="${p}" x2="308" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        mvHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      mvHtml += `<text x="305" y="166" fill="#64748b" font-size="9" font-style="italic" text-anchor="end">n</text>`;
+      const curN = mapN(n);
+      mvHtml += `<line x1="${curN}" y1="14" x2="${curN}" y2="153" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+      mvHtml += `<path d="M ${mPts.join(' L ')}" fill="none" stroke="#d97706" stroke-width="2.3"/>`;
+      mvHtml += `<path d="M ${vPts.join(' L ')}" fill="none" stroke="#e11d48" stroke-width="2.3"/>`;
+      mvHtml += `<circle cx="${curN}" cy="${mapMvY(currentMean)}" r="4" fill="#d97706" stroke="#fff" stroke-width="1.5"/>`;
+      mvHtml += `<circle cx="${curN}" cy="${mapMvY(currentVar)}" r="4" fill="#e11d48" stroke="#fff" stroke-width="1.5"/>`;
+      mvHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="52" y2="22" stroke="#d97706" stroke-width="2.3"/><text x="56" y="25">Mean</text><line x1="94" y1="22" x2="108" y2="22" stroke="#e11d48" stroke-width="2.3"/><text x="112" y="25">Variance (σ²)</text></g>`;
+      document.getElementById('mvSvg').innerHTML = mvHtml;
+
+      const tk = document.getElementById('takeaway');
+      tk.className = 'objective' + (mode === 'standardized' ? ' ok' : '');
+      tk.innerHTML = '<strong>Key Observation:</strong> ' + (
+        mode === 'raw'
+          ? 'Raw sum drifts by nμ and spreads with Var = nσ² — drag μ and σ² to see how fast it runs away!'
+          : mode === 'centered'
+          ? 'Centering locks μ = 0, but Variance = nσ² still grows linearly with n — the peak keeps flattening!'
+          : 'Standardizing locks μ = 0 and σ² = 1 regardless of original parameters — every distribution converges to N(0, 1)!'
+      );
+    }
+
+    document.querySelectorAll('#modeBar .radio-pill').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#modeBar .radio-pill').forEach((p) => p.classList.remove('active'));
+        el.classList.add('active');
+        state.mode = el.dataset.mode;
+        render();
+      });
+    });
+    document.querySelectorAll('#distBar .mini-btn').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#distBar .mini-btn').forEach((b) => b.classList.remove('active'));
+        el.classList.add('active');
+        state.dist = el.dataset.dist;
+        render();
+      });
+    });
+    document.getElementById('nSlider').addEventListener('input', (e) => { state.n = Number(e.target.value); render(); });
+    document.getElementById('muSlider').addEventListener('input', (e) => { state.savedMu = Number(e.target.value); state.mu = state.savedMu; render(); });
+    document.getElementById('sigmaSlider').addEventListener('input', (e) => { state.savedSigma = Number(e.target.value); state.sigma = state.savedSigma; render(); });
+
+    render();
+  </script>
+</body>
+</html>

@@ -3,9 +3,22 @@ import type { SlideElement } from '../parser/types';
 import type { ElementRenderState } from '../engine/animationEngine';
 import { renderEquationHtml, renderRichTextHtml } from '../utils/latexRender';
 import { resolveAssetUrl } from '../services/contentStorage';
-import { CharacteristicFunctionExplorer } from './CharacteristicFunctionExplorer';
-import { IidSumExplorer } from './IidSumExplorer';
-import { IidCfEvolutionExplorer } from './IidCfEvolutionExplorer';
+
+function resolveWidgetUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('/') ||
+    trimmed.startsWith('./')
+  ) {
+    return trimmed;
+  }
+  if (trimmed.endsWith('.html')) {
+    return `./${trimmed}`;
+  }
+  return `./widget/${trimmed}.html`;
+}
 
 interface SlideElementViewProps {
   element: SlideElement;
@@ -182,17 +195,22 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       )}
 
       {element.type === 'widget' && (
-        <div className="element-widget-body">
-          {element.content.trim() === 'cf-explorer' ? (
-            <CharacteristicFunctionExplorer scale={scale} />
-          ) : element.content.trim() === 'iid-sum-explorer' ? (
-            <IidSumExplorer scale={scale} />
-          ) : element.content.trim() === 'iid-cf-explorer' ? (
-            <IidCfEvolutionExplorer scale={scale} />
-          ) : (
-            <div className="element-image-placeholder">
-              Unknown widget: {element.content}
+        <div
+          className="element-widget-body"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {scale < 0.35 ? (
+            <div className="widget-thumb-placeholder">
+              <span>Interactive Widget</span>
+              <small>{element.content.trim().replace(/^widget\//, '').replace(/\.html$/, '')}</small>
             </div>
+          ) : (
+            <iframe
+              className="widget-iframe"
+              src={resolveWidgetUrl(element.content)}
+              title={element.id}
+              onMouseDown={(e) => e.stopPropagation()}
+            />
           )}
         </div>
       )}

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adding i.i.d. RVs — PDF & Characteristic Function vs n</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff; color: #0f172a; overflow: hidden;
+    }
+    .widget {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+    }
+    .radio-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; flex-shrink: 0;
+    }
+    .radio-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+    }
+    .radio-pill input { display: none; }
+    .radio-dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      border: 1.8px solid #94a3b8; background: #fff; display: inline-block;
+    }
+    .radio-pill:hover { border-color: #2563eb; color: #1d4ed8; }
+    .radio-pill.active {
+      background: #eff6ff; border-color: #2563eb; color: #1d4ed8;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.15);
+    }
+    .radio-pill.active .radio-dot { border-color: #2563eb; background: #2563eb; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 5px 10px; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; font-size: 11.5px; flex-shrink: 0;
+    }
+    .btn-group, .slider-group { display: flex; align-items: center; gap: 5px; }
+    .ctrl-label { color: #475569; font-weight: 600; white-space: nowrap; }
+    .ctrl-label.locked { color: #059669; }
+    .mini-btn {
+      padding: 2.5px 7px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .mini-btn.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    input[type="range"] { width: 90px; accent-color: #2563eb; cursor: pointer; }
+    input[type="range"]:disabled { opacity: 0.45; cursor: not-allowed; accent-color: #059669; }
+
+    .charts-grid {
+      flex: 1 1 0; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 10px;
+    }
+    .chart-card {
+      display: flex; flex-direction: column; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; min-height: 0; overflow: hidden;
+    }
+    .chart-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 2px; flex-shrink: 0;
+    }
+    .chart-sub { color: #1d4ed8; font-weight: 600; font-size: 11.5px; }
+    svg.plot { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; display: block; }
+
+    .objective {
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; text-align: center; flex-shrink: 0;
+      border: 1px solid #fde68a; background: #fffbeb; color: #92400e;
+    }
+    .objective.ok { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="radio-bar" id="modeBar">
+      <label class="radio-pill active" data-mode="raw"><input type="radio" name="mode" checked /><span class="radio-dot"></span>1. Raw Sum: [φₓ(t)]ⁿ</label>
+      <label class="radio-pill" data-mode="centered"><input type="radio" name="mode" /><span class="radio-dot"></span>2. Centered: [φₓ₋μ(t)]ⁿ</label>
+      <label class="radio-pill" data-mode="standardized"><input type="radio" name="mode" /><span class="radio-dot"></span>3. Standardized: [φᵧ(t/√n)]ⁿ → e^(−t²/2)</label>
+    </div>
+
+    <div class="controls">
+      <div class="btn-group" id="distBar">
+        <span class="ctrl-label">Xᵢ:</span>
+        <button class="mini-btn" data-dist="uniform">Uniform</button>
+        <button class="mini-btn active" data-dist="blocks">Two Blocks</button>
+        <button class="mini-btn" data-dist="exp">Exp</button>
+        <button class="mini-btn" data-dist="normal">Normal</button>
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label">n=<strong id="nVal">1</strong></span>
+        <input id="nSlider" type="range" min="1" max="50" step="1" value="1" />
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label" id="muLabel">μ=<strong id="muVal">1.5</strong></span>
+        <input id="muSlider" type="range" min="-2.0" max="2.5" step="0.1" value="1.5" />
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">
+          <span id="pdfTitle">PDF (Two Blocks, n=1)</span>
+          <span class="chart-sub" style="color:#64748b">Spatial domain</span>
+        </div>
+        <svg id="pdfSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>CF Evolution</span>
+          <span class="chart-sub" id="cfFormula">[φₓ(t)]ⁿ</span>
+        </div>
+        <svg id="cfSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+
+    <div class="objective" id="takeaway"></div>
+  </div>
+
+  <script>
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    const DIST_LABELS = { uniform: 'Uniform', blocks: 'Two Blocks', exp: 'Exp', normal: 'Normal' };
+    let state = { dist: 'blocks', mode: 'raw', n: 1, mu: 1.5, savedMu: 1.5 };
+
+    function logFact(n) { let s = 0; for (let k = 2; k <= n; k++) s += Math.log(k); return s; }
+    function sinc(x) { return Math.abs(x) < 1e-8 ? 1 : Math.sin(x) / x; }
+    function cMul(a, b) { return { re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re }; }
+    function cPow(z, n) {
+      const r = Math.hypot(z.re, z.im), th = Math.atan2(z.im, z.re), rn = Math.pow(r, n);
+      return { re: rn * Math.cos(n * th), im: rn * Math.sin(n * th) };
+    }
+
+    function irwinHallPdf(n, u) {
+      if (u < 0 || u > n) return 0;
+      if (n === 1) return 1;
+      if (n <= 12) {
+        let sum = 0, binom = 1;
+        const fact = Math.exp(logFact(n - 1));
+        for (let k = 0; k <= Math.floor(u); k++) {
+          if (k > 0) binom = (binom * (n - k + 1)) / k;
+          sum += (k % 2 === 0 ? 1 : -1) * binom * Math.pow(u - k, n - 1);
+        }
+        return Math.max(0, sum / fact);
+      }
+      const mean = n / 2, sd = Math.sqrt(n / 12), z = (u - mean) / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    function evalUnitSumPdf(dist, n, w) {
+      if (dist === 'exp') {
+        const s = w + n;
+        if (s <= 0) return n === 1 && s === 0 ? 1 : 0;
+        return Math.exp((n - 1) * Math.log(s) - s - logFact(n - 1));
+      }
+      if (dist === 'uniform') {
+        const sc = Math.sqrt(12);
+        return irwinHallPdf(n, w / sc + 0.5 * n) / sc;
+      }
+      if (dist === 'blocks') {
+        const sigma0 = Math.sqrt(7 / 3);
+        const bSum = w * sigma0;
+        if (n <= 12) {
+          let total = 0, binom = 1;
+          const pow2 = Math.pow(2, -n);
+          for (let k = 0; k <= n; k++) {
+            if (k > 0) binom = (binom * (n - k + 1)) / k;
+            const ih = irwinHallPdf(n, bSum + 2 * n - 3 * k);
+            if (ih > 0) total += binom * pow2 * ih;
+          }
+          return total * sigma0;
+        }
+        const sd = Math.sqrt(n), z = w / sd;
+        return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+      }
+      const sd = Math.sqrt(n), z = w / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    function evalPdf(dist, mode, n, x, mu) {
+      if (mode === 'raw') return evalUnitSumPdf(dist, n, x - n * mu);
+      if (mode === 'centered') return evalUnitSumPdf(dist, n, x);
+      const s = Math.sqrt(n);
+      return evalUnitSumPdf(dist, n, x * s) * s;
+    }
+
+    function evalUnitCF(dist, u) {
+      if (dist === 'uniform') return { re: sinc(Math.sqrt(3) * u), im: 0 };
+      if (dist === 'blocks') { const s = u / Math.sqrt(7 / 3); return { re: Math.cos(1.5 * s) * sinc(0.5 * s), im: 0 }; }
+      if (dist === 'exp') { const d = 1 + u * u; return cMul({ re: Math.cos(-u), im: Math.sin(-u) }, { re: 1 / d, im: u / d }); }
+      return { re: Math.exp(-0.5 * u * u), im: 0 };
+    }
+
+    function evalSumCF(dist, mode, n, t, mu) {
+      if (mode === 'raw') return cPow(cMul({ re: Math.cos(mu * t), im: Math.sin(mu * t) }, evalUnitCF(dist, t)), n);
+      if (mode === 'centered') return cPow(evalUnitCF(dist, t), n);
+      return cPow(evalUnitCF(dist, t / Math.sqrt(n)), n);
+    }
+
+    function syncLocks() {
+      const muSlider = document.getElementById('muSlider');
+      const muLabel = document.getElementById('muLabel');
+      if (state.mode === 'raw') {
+        muSlider.disabled = false;
+        state.mu = state.savedMu;
+        muSlider.value = state.mu;
+        muLabel.classList.remove('locked');
+      } else {
+        muSlider.disabled = true;
+        state.mu = 0;
+        muSlider.value = 0;
+        muLabel.classList.add('locked');
+      }
+      document.getElementById('muVal').textContent = state.mu.toFixed(1) + (muSlider.disabled ? ' 🔒' : '');
+    }
+
+    function render() {
+      syncLocks();
+      const { dist, mode, n, mu } = state;
+      document.getElementById('nVal').textContent = n;
+      document.getElementById('pdfTitle').textContent = `PDF (${DIST_LABELS[dist]}, n=${n})`;
+      document.getElementById('cfFormula').textContent =
+        mode === 'raw' ? '[φₓ(t)]ⁿ' : mode === 'centered' ? '[φₓ₋μ(t)]ⁿ' : '[φᵧ(t/√n)]ⁿ';
+
+      const W = 320, H = 175, padL = 34, padR = 12, padT = 14, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB, steps = 400;
+
+      // Left PDF
+      const rawMin = Math.min(-4, Math.floor(n * Math.min(0, mu) - 3.5 * Math.sqrt(n)));
+      const rawMax = Math.max(12, Math.ceil(n * Math.max(0, mu) + 3.5 * Math.sqrt(n)));
+      const xMin = mode === 'raw' ? rawMin : mode === 'centered' ? -24 : -4.5;
+      const xMax = mode === 'raw' ? rawMax : mode === 'centered' ? 24 : 4.5;
+
+      const samples = [];
+      let rawPeak = mode === 'standardized' ? 0.42 : 0.4;
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = evalPdf(dist, mode, n, x, mu);
+        if (y > rawPeak) rawPeak = y;
+        samples.push({ x, y });
+      }
+      const yMax = Math.ceil(rawPeak * 1.15 * 10) / 10;
+      const mapX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const mapY = (y) => padT + plotH - (y / yMax) * plotH;
+
+      const pPts = [], pgPts = [];
+      for (const s of samples) {
+        pPts.push(`${mapX(s.x).toFixed(1)},${mapY(s.y).toFixed(1)}`);
+        if (mode === 'standardized') pgPts.push(`${mapX(s.x).toFixed(1)},${mapY(Math.exp(-0.5 * s.x * s.x) / Math.sqrt(2 * Math.PI)).toFixed(1)}`);
+      }
+      const baseY = mapY(0).toFixed(1);
+      const xTicks = mode === 'raw'
+        ? [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(xMin + f * (xMax - xMin)))
+        : mode === 'centered' ? [-20, -10, 0, 10, 20] : [-4, -2, 0, 2, 4];
+      const yStep = yMax > 0.8 ? 0.25 : 0.2;
+      const yTicks = [];
+      for (let v = 0; v <= yMax + 1e-6; v += yStep) yTicks.push(Number(v.toFixed(2)));
+
+      let pdfHtml = '';
+      for (const v of xTicks) {
+        const p = mapX(v);
+        pdfHtml += `<line x1="${p}" y1="14" x2="${p}" y2="153" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.1 : 0.9}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        pdfHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${v}</text>`;
+      }
+      for (const v of yTicks) {
+        const p = mapY(v);
+        pdfHtml += `<line x1="34" y1="${p}" x2="308" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        pdfHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      if (mode === 'standardized') pdfHtml += `<path d="M ${pgPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>`;
+      pdfHtml += `<path d="M ${mapX(xMin).toFixed(1)},${baseY} L ${pPts.join(' L ')} L ${mapX(xMax).toFixed(1)},${baseY} Z" fill="rgba(37, 99, 235, 0.14)"/>`;
+      pdfHtml += `<path d="M ${pPts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.3" stroke-linejoin="round"/>`;
+      pdfHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="52" y2="22" stroke="#2563eb" stroke-width="2.3"/><text x="56" y="25">PDF</text>${mode === 'standardized' ? '<line x1="88" y1="22" x2="102" y2="22" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/><text x="106" y="25">N(0,1)</text>' : ''}</g>`;
+      document.getElementById('pdfSvg').innerHTML = pdfHtml;
+
+      // Right CF
+      const yCfMin = -1.1, yCfMax = 1.15;
+      const mapT = (t) => padL + ((t + 6) / 12) * plotW;
+      const mapCfY = (y) => padT + plotH - ((y - yCfMin) / (yCfMax - yCfMin)) * plotH;
+      const rePts = [], imPts = [], absPts = [], cgPts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = -6 + (i / steps) * 12;
+        const val = evalSumCF(dist, mode, n, t, mu);
+        rePts.push(`${mapT(t).toFixed(1)},${mapCfY(val.re).toFixed(1)}`);
+        imPts.push(`${mapT(t).toFixed(1)},${mapCfY(val.im).toFixed(1)}`);
+        absPts.push(`${mapT(t).toFixed(1)},${mapCfY(Math.hypot(val.re, val.im)).toFixed(1)}`);
+        if (mode === 'standardized') cgPts.push(`${mapT(t).toFixed(1)},${mapCfY(Math.exp(-0.5 * t * t)).toFixed(1)}`);
+      }
+      const showImag = (mode === 'raw' && Math.abs(mu) > 1e-6) || dist === 'exp';
+      let cfHtml = '';
+      for (const v of [-6, -4, -2, 0, 2, 4, 6]) {
+        const p = mapT(v);
+        cfHtml += `<line x1="${p}" y1="14" x2="${p}" y2="153" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.1 : 0.9}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        cfHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${v}</text>`;
+      }
+      for (const v of [-1, -0.5, 0, 0.5, 1]) {
+        const p = mapCfY(v);
+        cfHtml += `<line x1="34" y1="${p}" x2="308" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        cfHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      if (mode === 'standardized') cfHtml += `<path d="M ${cgPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>`;
+      if (showImag) cfHtml += `<path d="M ${imPts.join(' L ')}" fill="none" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2" opacity="0.85"/>`;
+      cfHtml += `<path d="M ${rePts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.1"/>`;
+      cfHtml += `<path d="M ${absPts.join(' L ')}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>`;
+      cfHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="50" y2="22" stroke="#2563eb" stroke-width="2.1"/><text x="53" y="25">Re φ</text>${showImag ? '<line x1="80" y1="22" x2="92" y2="22" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="4 2"/><text x="95" y="25">Im φ</text>' : ''}<line x1="${showImag ? 124 : 84}" y1="22" x2="${showImag ? 136 : 96}" y2="22" stroke="#7c3aed" stroke-width="2.2"/><text x="${showImag ? 139 : 99}" y="25">|φ(t)|</text>${mode === 'standardized' ? '<line x1="214" y1="22" x2="228" y2="22" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/><text x="232" y="25">e^(-t²/2)</text>' : ''}</g>`;
+      document.getElementById('cfSvg').innerHTML = cfHtml;
+
+      const tk = document.getElementById('takeaway');
+      tk.className = 'objective' + (mode === 'standardized' ? ' ok' : '');
+      tk.innerHTML = '<strong>Fourier Dual Insight:</strong> ' + (
+        mode === 'raw'
+          ? 'Drag μ: mean shift nμ only spins the phase e^(inμt) (Re/Im oscillate), while |φ(t)| (purple) stays invariant!'
+          : mode === 'centered'
+          ? 'Centered (μ=0 locked): phase spin stops, but as PDF widens, |φ(t)| collapses into a narrow spike at t = 0!'
+          : 'Standardized (μ=0 locked): stretching frequency by √n cancels the collapse — φ(t/√n)ⁿ locks onto e^(−t²/2)!'
+      );
+    }
+
+    document.querySelectorAll('#modeBar .radio-pill').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#modeBar .radio-pill').forEach((p) => p.classList.remove('active'));
+        el.classList.add('active');
+        state.mode = el.dataset.mode;
+        render();
+      });
+    });
+    document.querySelectorAll('#distBar .mini-btn').forEach((el) => {
+      el.addEventListener('click', () => {
+        document.querySelectorAll('#distBar .mini-btn').forEach((b) => b.classList.remove('active'));
+        el.classList.add('active');
+        state.dist = el.dataset.dist;
+        render();
+      });
+    });
+    document.getElementById('nSlider').addEventListener('input', (e) => { state.n = Number(e.target.value); render(); });
+    document.getElementById('muSlider').addEventListener('input', (e) => { state.savedMu = Number(e.target.value); state.mu = state.savedMu; render(); });
+    render();
+  </script>
+</body>
+</html>

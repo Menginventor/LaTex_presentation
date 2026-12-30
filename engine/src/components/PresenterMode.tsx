@@ -85,8 +85,29 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
         prev();
       }
     };
+    const onMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === 'presenter-key') {
+        const key = String(e.data.key || '');
+        if (key === 'Escape') {
+          exitPresenter();
+        } else if (
+          key === 'ArrowRight' ||
+          key === 'ArrowDown' ||
+          key === ' ' ||
+          key === 'PageDown'
+        ) {
+          next();
+        } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') {
+          prev();
+        }
+      }
+    };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('message', onMessage);
+    };
   }, [next, prev, exitPresenter]);
 
   useEffect(() => {
