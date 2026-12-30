@@ -10,7 +10,7 @@ import { SlideElementView } from './SlideElementView';
 interface PresenterModeProps {
   deck: PresentationDeck;
   initialSlideIndex: number;
-  onExit: () => void;
+  onExit: (lastSlideIndex: number) => void;
 }
 
 const REFERENCE_WIDTH = 960;
@@ -21,6 +21,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
   onExit,
 }) => {
   const [slideIndex, setSlideIndex] = useState(initialSlideIndex);
+  const slideIndexRef = useRef(initialSlideIndex);
+  slideIndexRef.current = slideIndex;
   const [step, setStep] = useState(0);
   const [playTransition, setPlayTransition] = useState(false);
   const [scale, setScale] = useState(1);
@@ -36,7 +38,7 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
       manualFsToggleRef.current = true;
       document.exitFullscreen().catch(() => {});
     }
-    onExit();
+    onExit(slideIndexRef.current);
   }, [onExit]);
 
   const slide = deck.slides[slideIndex] || deck.slides[0];
@@ -105,7 +107,7 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
       const nowFs = Boolean(document.fullscreenElement);
       setIsFullscreen(nowFs);
       if (wasFullscreenRef.current && !nowFs && !manualFsToggleRef.current) {
-        onExit();
+        onExit(slideIndexRef.current);
       }
       wasFullscreenRef.current = nowFs;
       manualFsToggleRef.current = false;

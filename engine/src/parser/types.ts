@@ -1,4 +1,4 @@
-export type ElementType = 'text' | 'equation' | 'image';
+export type ElementType = 'text' | 'equation' | 'image' | 'widget';
 
 export type TextAlign = 'left' | 'center' | 'right';
 export type ImageFit = 'contain' | 'cover' | 'fill';

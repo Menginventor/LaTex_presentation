@@ -128,6 +128,8 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             ? 'LaTeX Equation'
             : element.type === 'image'
             ? 'Image Element'
+            : element.type === 'widget'
+            ? 'Interactive Widget'
             : 'Text Element'}{' '}
           <span className="pill-id">{element.id}</span>
         </h3>
@@ -149,7 +151,17 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
         </div>
       </div>
 
-      {element.type !== 'image' ? (
+      {element.type === 'widget' ? (
+        <label className="field-label">
+          Widget ID
+          <input
+            type="text"
+            value={element.content}
+            onChange={(e) => onUpdateElement(element.id, { content: e.target.value })}
+            placeholder="cf-explorer"
+          />
+        </label>
+      ) : element.type !== 'image' ? (
         <>
           <label className="field-label">
             {element.type === 'equation' ? 'LaTeX Expression' : 'Text (supports inline $math$)'}

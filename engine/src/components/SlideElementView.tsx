@@ -3,6 +3,9 @@ import type { SlideElement } from '../parser/types';
 import type { ElementRenderState } from '../engine/animationEngine';
 import { renderEquationHtml, renderRichTextHtml } from '../utils/latexRender';
 import { resolveAssetUrl } from '../services/contentStorage';
+import { CharacteristicFunctionExplorer } from './CharacteristicFunctionExplorer';
+import { IidSumExplorer } from './IidSumExplorer';
+import { IidCfEvolutionExplorer } from './IidCfEvolutionExplorer';
 
 interface SlideElementViewProps {
   element: SlideElement;
@@ -173,6 +176,22 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               style={{ fontSize: `${14 * scale}px` }}
             >
               {element.caption}
+            </div>
+          )}
+        </div>
+      )}
+
+      {element.type === 'widget' && (
+        <div className="element-widget-body">
+          {element.content.trim() === 'cf-explorer' ? (
+            <CharacteristicFunctionExplorer scale={scale} />
+          ) : element.content.trim() === 'iid-sum-explorer' ? (
+            <IidSumExplorer scale={scale} />
+          ) : element.content.trim() === 'iid-cf-explorer' ? (
+            <IidCfEvolutionExplorer scale={scale} />
+          ) : (
+            <div className="element-image-placeholder">
+              Unknown widget: {element.content}
             </div>
           )}
         </div>

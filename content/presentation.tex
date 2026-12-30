@@ -6,11 +6,13 @@
   \text[id=s1-kicker, x=10, y=14, w=80, h=8, size=16, color=#2563eb, align=center, bold=true]{PROBABILITY THEORY \& MATHEMATICAL STATISTICS}
   \text[id=s1-title, x=6, y=24, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
   \text[id=s1-sub, x=10, y=45, w=80, h=10, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
-  \eq[id=s1-eq, x=16, y=61, w=68, h=20, size=34, color=#1d4ed8]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}
+  \eq[id=s1-eq, x=16, y=59, w=68, h=20, size=34, color=#1d4ed8]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}
+  \text[id=s1-note, x=16, y=82, w=68, h=8, size=17, color=#64748b, align=center]{Note: $\xrightarrow{\;d\;}$ denotes \textbf{convergence in distribution}.}
 
   \begin{animations}
     \anim[id=a1, target=s1-sub, effect=fade-in, trigger=on-click, duration=500]
     \anim[id=a2, target=s1-eq, effect=fade-in-up, trigger=on-click, duration=600]
+    \anim[id=a3, target=s1-note, effect=fade-in, trigger=after-previous, duration=400]
   \end{animations}
 \end{slide}
 
@@ -126,31 +128,48 @@
   \end{animations}
 \end{slide}
 
+\begin{slide}[id=s6d, title={Interactive: Adding i.i.d. RVs}, bg=#ffffff]
+  \text[id=s6d-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.1 Interactive: Adding i.i.d. RVs — Mean \& Variance vs $n$}
+  \widget[id=s6d-widget, x=4, y=14, w=92, h=82]{iid-sum-explorer}
+\end{slide}
+
+\begin{slide}[id=s6, title={Characteristic Function (Fourier)}, bg=#ffffff]
+  \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{3.2 Characteristic Function as Fourier Transform}
+  \text[id=s6-def-t, x=6, y=16, w=88, h=8, size=19, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} is the \textbf{Fourier transform} of its PDF $f_X(x)$:}
+  \eq[id=s6-def-eq, x=4, y=24, w=92, h=15, size=26, color=#1d4ed8]{\varphi_X(t) = \mathbf{E}\!\left[e^{itX}\right] = \int_{-\infty}^{\infty} e^{itx}\,f_X(x)\,dx}
+  \eq[id=s6-conv-thm, x=4, y=42, w=92, h=16, size=24, color=#065f46, bg=#ecfdf5]{f_{X+Y} = f_X * f_Y \quad \Longleftrightarrow \quad \varphi_{X+Y}(t) = \mathbf{E}\!\left[e^{itX}e^{itY}\right] = \varphi_X(t)\,\varphi_Y(t)}
+  \text[id=s6-gauss, x=6, y=62, w=88, h=27, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Special Gaussian Property:} The characteristic function of a \textbf{Gaussian} is also a \textbf{Gaussian}: $\; \phi(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2} \;\Longleftrightarrow\; \varphi_Z(t) = e^{-t^2/2}$.\\ \textbf{Logarithm = Parabola:} Taking the logarithm turns a Gaussian into a pure quadratic parabola: $\; \ln \varphi_Z(t) = -\frac{t^2}{2}$ (why only the 2nd-order Taylor term matters!).}
+
+  \begin{animations}
+    \anim[id=a1, target=s6-def-eq, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s6-conv-thm, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s6-gauss, effect=fade-in, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6c, title={Interactive: CF Explorer}, bg=#ffffff]
+  \text[id=s6c-title, x=5, y=4, w=90, h=9, size=30, color=#0f172a, bold=true]{3.3 Interactive: Exploring Characteristic Functions}
+  \widget[id=s6c-widget, x=4, y=14, w=92, h=82]{cf-explorer}
+\end{slide}
+
+\begin{slide}[id=s6e, title={Interactive: CF Evolution vs n}, bg=#ffffff]
+  \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.4 Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
+  \widget[id=s6e-widget, x=4, y=14, w=92, h=82]{iid-cf-explorer}
+\end{slide}
+
 \begin{slide}[id=s4, title={Theorem & Standardization}, bg=#ffffff]
-  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{3. CLT Statement \& Standardization}
+  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{4.1 CLT Statement \& Standardization}
   \text[id=s4-hyp, x=6, y=21, w=88, h=15, size=21, color=#1e293b]{\textbf{Setup:} Repeat the experiment independently $n$ times to obtain i.i.d. random variables $X_1, X_2, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$.}
-  \text[id=s4-std-lbl, x=6, y=39, w=88, h=8, size=20, color=#334155]{Standardize each variable so it has mean $0$ and variance $1$, and form the normalized sum $Z_n$:}
-  \eq[id=s4-std-eq, x=4, y=48, w=92, h=20, size=26, color=#1d4ed8]{Y_i = \frac{X_i - \mu}{\sigma}, \qquad \mathbf{E}[Y_i] = 0, \quad \operatorname{Var}(Y_i) = 1, \qquad Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} Y_i}
-  \text[id=s4-claim, x=8, y=73, w=84, h=16, size=22, color=#065f46, bg=#ecfdf5, align=center, bold=true]{Goal: Prove that as $n \to \infty$, $\quad Z_n \xrightarrow{\;d\;} Z \sim \mathcal{N}(0, 1)$.}
+  \text[id=s4-std-lbl, x=6, y=39, w=88, h=8, size=20, color=#334155]{Center ($-\mu$) and rescale ($\div\sigma$) each variable, then divide the sum by $\sqrt{n}$ to lock mean $= 0$ and variance $= 1$:}
+  \eq[id=s4-std-eq, x=4, y=47, w=92, h=19, size=26, color=#1d4ed8]{Y_i = \frac{X_i - \mu}{\sigma}, \qquad \mathbf{E}[Y_i] = 0, \quad \operatorname{Var}(Y_i) = 1, \qquad Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} Y_i}
+  \text[id=s4-claim, x=8, y=68, w=84, h=13, size=22, color=#065f46, bg=#ecfdf5, align=center, bold=true]{Goal: Prove that as $n \to \infty$, $\quad Z_n \xrightarrow{\;d\;} Z \sim \mathcal{N}(0, 1)$.}
+  \text[id=s4-dnote, x=6, y=83, w=88, h=10, size=17, color=#475569, align=center]{\textbf{Notation:} $Z_n \xrightarrow{d} Z$ (\textit{convergence in distribution}) means $\mathbf{P}(Z_n \le x) \to \mathbf{P}(Z \le x)$ at every continuity point $x \in \mathbb{R}$.}
 
   \begin{animations}
     \anim[id=a1, target=s4-std-lbl, effect=fade-in, trigger=on-click, duration=450]
     \anim[id=a2, target=s4-std-eq, effect=fade-in-up, trigger=with-previous, duration=550, delay=100]
     \anim[id=a3, target=s4-claim, effect=fade-in, trigger=on-click, duration=500]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s6, title={Characteristic Function (Fourier)}, bg=#ffffff]
-  \text[id=s6-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{4.1 Characteristic Function as Fourier Transform}
-  \text[id=s6-def-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} exists for all $t \in \mathbb{R}$ since $|e^{itX}| = 1$:}
-  \eq[id=s6-def-eq, x=4, y=28, w=92, h=17, size=27, color=#1d4ed8]{\varphi_X(t) = \mathbf{E}\!\left[e^{itX}\right] = \int_{-\infty}^{\infty} e^{itx}\,f_X(x)\,dx}
-  \text[id=s6-ft-note, x=6, y=47, w=88, h=15, size=19, color=#334155, bg=#f8fafc]{\textbf{Fourier Transform View:} $\varphi_X(t)$ is the \textbf{Fourier transform} of the density $f_X(x)$ (or $\sum_x e^{itx} p_X(x)$ in the discrete case), uniquely encoding the entire distribution.}
-  \eq[id=s6-conv-thm, x=4, y=66, w=92, h=18, size=25, color=#065f46, bg=#ecfdf5]{f_{X+Y} = f_X * f_Y \quad \Longleftrightarrow \quad \varphi_{X+Y}(t) = \mathbf{E}\!\left[e^{itX}e^{itY}\right] = \varphi_X(t)\,\varphi_Y(t)}
-
-  \begin{animations}
-    \anim[id=a1, target=s6-def-eq, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s6-ft-note, effect=fade-in, trigger=on-click, duration=450]
-    \anim[id=a3, target=s6-conv-thm, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a4, target=s4-dnote, effect=fade-in, trigger=after-previous, duration=450]
   \end{animations}
 \end{slide}
 
@@ -158,7 +177,7 @@
   \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{4.2 Step 1: Characteristic Function of $Z_n$}
   \text[id=s6b-ind-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{Apply the product property to $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k$, where $Y_1, \dots, Y_n$ are \textbf{i.i.d.}:}
   \eq[id=s6b-ind-eq, x=4, y=29, w=92, h=21, size=26, color=#1d4ed8]{\varphi_{Z_n}(t) = \mathbf{E}\!\left[\prod_{k=1}^{n} e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \prod_{k=1}^{n} \mathbf{E}\!\left[e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}
-  \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Fourier transform (characteristic function) of $Z \sim \mathcal{N}(0,1)$:}
+  \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Gaussian characteristic function ($\ln \varphi_Z(t) = -t^2/2$, a parabola):}
   \eq[id=s6b-norm-eq, x=8, y=62, w=84, h=15, size=26, color=#0f172a]{\varphi_Z(t) = \int_{-\infty}^{\infty} e^{itz}\,\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,dz = e^{-t^2/2}}
   \text[id=s6b-goal, x=10, y=79, w=80, h=11, size=19, color=#b45309, bg=#fffbeb, align=center]{\textbf{Next Step:} Prove that $\left[\varphi_Y\!\left(t/\sqrt{n}\right)\right]^n \longrightarrow e^{-t^2/2}$ as $n \to \infty$.}
 
@@ -234,7 +253,7 @@
 
 \begin{slide}[id=s8a, title={Proof: Complex Exponential Limit}, bg=#ffffff]
   \text[id=s8a-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{6.1 Lemma: Proof of the Complex Exponential Limit}
-  \text[id=s8a-stmt, x=6, y=16, w=88, h=11, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Claim:} If $c_n \in \mathbb{C}$ with $c_n \to c$, then $\left(1 + \frac{c_n}{n}\right)^n \to e^c$. \textit{(Needed since $\varphi_Y(t/\sqrt{n}) \in \mathbb{C}$.)}}
+  \text[id=s8a-stmt, x=6, y=16, w=88, h=11, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Claim:} If $c_n \in \mathbb{C}$ with $c_n \to c$ , then $\left(1 + \frac{c_n}{n}\right)^n \to e^c$ \textit{(Needed since $\varphi_Y(t/\sqrt{n}) \in \mathbb{C}$)}}
   \text[id=s8a-p1, x=6, y=29, w=88, h=8, size=19, color=#334155]{For large $n$, $|c_n/n| < \frac{1}{2}$, so the principal logarithm $\operatorname{Log}(1+z) = z + O(|z|^2)$ applies:}
   \eq[id=s8a-eq1, x=4, y=38, w=92, h=16, size=25, color=#0f172a]{\left(1 + \frac{c_n}{n}\right)^n = \exp\!\left(n\,\operatorname{Log}\!\left(1 + \frac{c_n}{n}\right)\right)}
   \eq[id=s8a-eq2, x=4, y=56, w=92, h=16, size=25, color=#1d4ed8]{n\,\operatorname{Log}\!\left(1 + \frac{c_n}{n}\right) = n\left(\frac{c_n}{n} + O\!\left(\frac{|c_n|^2}{n^2}\right)\right) = c_n + O\!\left(\frac{1}{n}\right) \longrightarrow c}
@@ -264,15 +283,74 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9, title={Step 4: Lévy's Continuity & Q.E.D.}, bg=#ffffff]
-  \text[id=s9-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{7. Step 4: Lévy's Continuity Theorem \& Q.E.D.}
-  \text[id=s9-levy, x=6, y=21, w=88, h=22, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem:} If $\varphi_{Z_n}(t) \to \varphi(t)$ pointwise for all $t \in \mathbb{R}$ and $\varphi(t)$ is continuous at $t = 0$, then $\varphi$ is the characteristic function of a random variable $Z$ and $Z_n \xrightarrow{d} Z$.}
-  \text[id=s9-check, x=6, y=47, w=88, h=15, size=20, color=#334155]{1. $\varphi(t) = e^{-t^2/2}$ is continuous everywhere (in particular at $t = 0$).\\2. By uniqueness of characteristic functions, $\varphi(t) = e^{-t^2/2}$ uniquely identifies $Z \sim \mathcal{N}(0, 1)$.}
-  \eq[id=s9-qed, x=14, y=68, w=72, h=19, size=32, color=#065f46, bg=#ecfdf5]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad}
+\begin{slide}[id=s9a, title={Step 4: Lévy's Continuity Theorem}, bg=#ffffff]
+  \text[id=s9a-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{7.1 Step 4: Bridging to Distributions (Lévy's Theorem)}
+  \text[id=s9a-have, x=6, y=16, w=88, h=9, size=19, color=#1e293b]{\textbf{Established so far:} For $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^n Y_k$ (i.i.d., $\mathbf{E}[Y_k]=0$, $\operatorname{Var}(Y_k)=1$), for every $t \in \mathbb{R}$:}
+  \eq[id=s9a-lim, x=18, y=25, w=64, h=13, size=26, color=#1d4ed8]{\boxed{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2}}}
+  \text[id=s9a-gap, x=6, y=40, w=88, h=13, size=19, color=#b45309, bg=#fffbeb]{\textbf{The Gap:} We proved convergence of \textbf{characteristic functions} ($\varphi_{Z_n}(t) \to \varphi(t)$), \textit{not yet} convergence of \textbf{probability distributions} ($Z_n \xrightarrow{d} Z$).}
+  \text[id=s9a-levy, x=6, y=56, w=88, h=19, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem (The Bridge):} If $\varphi_{Z_n}(t) \to \varphi(t)$ pointwise for every $t \in \mathbb{R}$ and $\varphi(t)$ is \textbf{continuous at $t = 0$}, then $\varphi$ is the characteristic function of some random variable $Z$ and:}
+  \eq[id=s9a-res, x=28, y=77, w=44, h=13, size=27, color=#065f46]{\boxed{Z_n \xrightarrow{\;d\;} Z}}
 
   \begin{animations}
-    \anim[id=a1, target=s9-levy, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a2, target=s9-check, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a3, target=s9-qed, effect=fade-in-up, trigger=on-click, duration=600]
+    \anim[id=a1, target=s9a-lim, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s9a-gap, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s9a-levy, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a4, target=s9a-res, effect=fade-in-up, trigger=after-previous, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s9b, title={Step 4: Verifying Lévy's Conditions}, bg=#ffffff]
+  \text[id=s9b-title, x=6, y=6, w=88, h=10, size=32, color=#0f172a, bold=true]{7.2 Verifying Conditions \& Identifying the Limit}
+  \text[id=s9b-def, x=6, y=18, w=88, h=9, size=20, color=#1e293b]{Define the limiting function $\varphi(t) = e^{-t^2/2}$ and verify Lévy's conditions:}
+  \text[id=s9b-c1, x=6, y=29, w=88, h=16, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Condition 1 — Continuity at $t = 0$:} The exponential $e^{-t^2/2}$ is continuous everywhere, so $\lim_{t \to 0} e^{-t^2/2} = 1 = \varphi(0)$.}
+  \text[id=s9b-c2, x=6, y=48, w=88, h=17, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Condition 2 — Identify the Limiting Distribution:} For $Z \sim \mathcal{N}(0,1)$, $\varphi_Z(t) = e^{-t^2/2}$. By \textbf{uniqueness} of characteristic functions, $Z \sim \mathcal{N}(0,1)$.}
+  \eq[id=s9b-concl, x=10, y=69, w=80, h=19, size=28, color=#065f46, bg=#ecfdf5]{\boxed{Z_n = \frac{Y_1 + \cdots + Y_n}{\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
+
+  \begin{animations}
+    \anim[id=a1, target=s9b-c1, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a2, target=s9b-c2, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a3, target=s9b-concl, effect=fade-in-up, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s9c, title={Recovering the General CLT}, bg=#ffffff]
+  \text[id=s9c-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{7.3 Recovering the General CLT (Q.E.D.)}
+  \text[id=s9c-setup, x=6, y=18, w=88, h=12, size=20, color=#1e293b]{For general i.i.d. $X_1, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$, substitute $Y_i = \frac{X_i - \mu}{\sigma}$ into $Z_n$:}
+  \eq[id=s9c-alg, x=4, y=33, w=92, h=20, size=26, color=#1d4ed8]{Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} \frac{X_i - \mu}{\sigma} = \frac{X_1 + \cdots + X_n - n\mu}{\sigma\sqrt{n}} = \frac{S_n - n\mu}{\sigma\sqrt{n}}}
+  \text[id=s9c-sn, x=10, y=56, w=80, h=8, size=19, color=#475569, align=center]{where $S_n = \sum_{i=1}^{n} X_i$ is the partial sum.}
+  \eq[id=s9c-qed, x=12, y=67, w=76, h=21, size=32, color=#065f46, bg=#ecfdf5]{\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)} \qquad \text{Q.E.D.}}
+
+  \begin{animations}
+    \anim[id=a1, target=s9c-alg, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s9c-sn, effect=fade-in, trigger=after-previous, duration=400]
+    \anim[id=a3, target=s9c-qed, effect=fade-in-up, trigger=on-click, duration=600]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s12, title={Summary: Proof Diagram}, bg=#ffffff]
+  \text[id=s12-title, x=6, y=3, w=88, h=8, size=30, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
+  \eq[id=s12-b1, x=22, y=12, w=56, h=7, size=18, color=#0f172a]{\boxed{\text{Original probability distribution}}}
+  \text[id=s12-arr1, x=20, y=19.5, w=60, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Fourier transform}}
+  \eq[id=s12-b2, x=26, y=25, w=48, h=7, size=18, color=#0f172a]{\boxed{\text{Characteristic function}}}
+  \text[id=s12-arr2, x=14, y=32.5, w=72, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Independence: addition becomes multiplication}}
+  \eq[id=s12-b3, x=22, y=38, w=56, h=11, size=20, color=#1d4ed8]{\boxed{\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}}
+  \text[id=s12-arr3, x=18, y=49.5, w=64, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Taylor expansion around zero frequency ($u = 0$)}}
+  \eq[id=s12-b4, x=24, y=55, w=52, h=11, size=20, color=#1d4ed8]{\boxed{\left[1 - \frac{t^2}{2n} + o\!\left(\frac{1}{n}\right)\right]^n}}
+  \text[id=s12-arr4, x=24, y=66.5, w=52, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Complex exponential limit}}
+  \eq[id=s12-b5, x=36, y=72, w=28, h=8, size=21, color=#1d4ed8]{\boxed{e^{-t^2/2}}}
+  \text[id=s12-arr5, x=22, y=80.5, w=56, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Lévy's Continuity Theorem}}
+  \eq[id=s12-b6, x=24, y=86, w=52, h=8, size=19, color=#065f46]{\boxed{\text{Gaussian distribution } \mathcal{N}(0, 1)}}
+
+  \begin{animations}
+    \anim[id=a1, target=s12-arr1, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a2, target=s12-b2, effect=fade-in-up, trigger=after-previous, duration=400]
+    \anim[id=a3, target=s12-arr2, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a4, target=s12-b3, effect=fade-in-up, trigger=after-previous, duration=400]
+    \anim[id=a5, target=s12-arr3, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a6, target=s12-b4, effect=fade-in-up, trigger=after-previous, duration=400]
+    \anim[id=a7, target=s12-arr4, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a8, target=s12-b5, effect=fade-in-up, trigger=after-previous, duration=400]
+    \anim[id=a9, target=s12-arr5, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a10, target=s12-b6, effect=fade-in-up, trigger=after-previous, duration=450]
   \end{animations}
 \end{slide}

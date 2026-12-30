@@ -6,6 +6,7 @@ import {
   Image as ImageIcon,
   Layers,
   Play,
+  PlayCircle,
   Save,
   Sigma,
   Type,
@@ -57,6 +58,7 @@ export const App: React.FC = () => {
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('visual');
   const [isPresenting, setIsPresenting] = useState(false);
+  const [presentStartIndex, setPresentStartIndex] = useState(0);
 
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
@@ -453,15 +455,31 @@ export const App: React.FC = () => {
           </button>
 
           <button
-            className="btn-primary"
+            className="btn-secondary"
             onClick={() => {
               setPreviewStep(null);
+              setPresentStartIndex(0);
               setIsPresenting(true);
               if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen?.().catch(() => {});
               }
             }}
-            title="Start Presentation Mode"
+            title="Present from Slide 1"
+          >
+            <PlayCircle size={14} /> From Start
+          </button>
+
+          <button
+            className="btn-primary"
+            onClick={() => {
+              setPreviewStep(null);
+              setPresentStartIndex(activeSlideIndex);
+              setIsPresenting(true);
+              if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen?.().catch(() => {});
+              }
+            }}
+            title="Present from Current Slide"
           >
             <Play size={14} /> Present
           </button>
@@ -537,8 +555,12 @@ export const App: React.FC = () => {
       {isPresenting && (
         <PresenterMode
           deck={deck}
-          initialSlideIndex={activeSlideIndex}
-          onExit={() => setIsPresenting(false)}
+          initialSlideIndex={presentStartIndex}
+          onExit={(lastSlideIndex) => {
+            setActiveSlideIndex(lastSlideIndex);
+            setSelectedElementId(null);
+            setIsPresenting(false);
+          }}
         />
       )}
     </div>

@@ -37,10 +37,17 @@ function serializeElement(el: SlideElement): string {
     if (el.bg) opts.push(`bg=${el.bg}`);
   }
 
-  const cmd = el.type === 'text' ? '\\text' : el.type === 'equation' ? '\\eq' : '\\img';
+  const cmd =
+    el.type === 'text'
+      ? '\\text'
+      : el.type === 'equation'
+      ? '\\eq'
+      : el.type === 'widget'
+      ? '\\widget'
+      : '\\img';
   const trimmed = el.content.trim();
 
-  if (el.type === 'image' || !trimmed.includes('\n')) {
+  if (el.type === 'image' || el.type === 'widget' || !trimmed.includes('\n')) {
     return `  ${cmd}[${opts.join(', ')}]{${trimmed}}`;
   }
 

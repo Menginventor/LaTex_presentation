@@ -212,13 +212,13 @@ function parseSlideBody(body: string, slideIndex: number, warnings: string[]): {
     if (slash === -1) break;
 
     const rest = bodyWithoutAnims.slice(slash);
-    const cmdMatch = rest.match(/^\\(text|eq|img)\b/);
+    const cmdMatch = rest.match(/^\\(text|eq|img|widget)\b/);
     if (!cmdMatch) {
       i = slash + 1;
       continue;
     }
 
-    const cmd = cmdMatch[1] as 'text' | 'eq' | 'img';
+    const cmd = cmdMatch[1] as 'text' | 'eq' | 'img' | 'widget';
     let cursor = slash + cmd.length + 1;
     while (cursor < bodyWithoutAnims.length && /\s/.test(bodyWithoutAnims[cursor])) cursor++;
 
@@ -246,7 +246,14 @@ function parseSlideBody(body: string, slideIndex: number, warnings: string[]): {
     }
 
     const id = opts.id || `s${slideIndex + 1}-el${elCounter++}`;
-    const type = cmd === 'text' ? 'text' : cmd === 'eq' ? 'equation' : 'image';
+    const type =
+      cmd === 'text'
+        ? 'text'
+        : cmd === 'eq'
+        ? 'equation'
+        : cmd === 'widget'
+        ? 'widget'
+        : 'image';
 
     const element: SlideElement = {
       id,
