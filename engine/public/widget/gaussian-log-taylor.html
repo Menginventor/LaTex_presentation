@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaussian vs Log-Gaussian Taylor Expansion</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff; color: #0f172a; overflow: hidden;
+    }
+    .widget {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+    }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 6px 12px; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; flex-shrink: 0;
+    }
+    .btn-group, .slider-group { display: flex; align-items: center; gap: 6px; }
+    .ctrl-label { color: #475569; font-weight: 600; }
+    .order-pill {
+      padding: 3px 9px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .order-pill.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    input[type="range"] { width: 130px; accent-color: #2563eb; cursor: pointer; }
+
+    .charts-grid {
+      flex: 1 1 0; min-height: 0;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: 10px;
+    }
+    .chart-card {
+      display: flex; flex-direction: column; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; min-height: 0; overflow: hidden;
+    }
+    .chart-title {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 12px; font-weight: 700; color: #1e293b; margin-bottom: 2px; flex-shrink: 0;
+    }
+    .badge-err {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #fef2f2; color: #be123c; border: 1px solid #fecdd3;
+    }
+    .badge-ok {
+      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+    }
+    .formula-bar {
+      font-size: 11.5px; color: #1d4ed8; font-weight: 600;
+      margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;
+    }
+    svg.plot { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; display: block; }
+
+    .objective {
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; text-align: center; flex-shrink: 0;
+      border: 1px solid #a7f3d0; background: #ecfdf5; color: #065f46;
+    }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="controls">
+      <div class="btn-group" id="quickOrders">
+        <span class="ctrl-label">Taylor Degree:</span>
+        <button class="order-pill" data-deg="0">0</button>
+        <button class="order-pill active" data-deg="2">2</button>
+        <button class="order-pill" data-deg="4">4</button>
+        <button class="order-pill" data-deg="6">6</button>
+        <button class="order-pill" data-deg="8">8</button>
+        <button class="order-pill" data-deg="12">12</button>
+        <button class="order-pill" data-deg="16">16</button>
+        <button class="order-pill" data-deg="20">20</button>
+      </div>
+
+      <div class="slider-group">
+        <span class="ctrl-label">Degree = <strong id="degVal">2</strong></span>
+        <input id="degSlider" type="range" min="0" max="20" step="2" value="2" />
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <!-- Left: Gaussian Taylor Expansion -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>Gaussian: e^(−t²/2)</span>
+          <span class="badge-err" id="gaussErr">Max err on [−3,3]: 3.51</span>
+        </div>
+        <div class="formula-bar" id="gaussFormula">T₂(t) = 1 − t²/2</div>
+        <svg id="gaussSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <!-- Right: Log-Gaussian Taylor Expansion -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <span>Log-Gaussian: ln(e^(−t²/2)) = −t²/2</span>
+          <span class="badge-ok" id="logErr">EXACT (err = 0)</span>
+        </div>
+        <div class="formula-bar" id="logFormula" style="color:#065f46">T₂(t) = −t²/2  (0 higher terms!)</div>
+        <svg id="logSvg" class="plot" viewBox="0 0 320 175" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+
+    <div class="objective" id="takeaway"></div>
+  </div>
+
+  <script>
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    let degree = 2;
+
+    function fact(k) { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r; }
+
+    function gaussTaylor(t, deg) {
+      let sum = 0;
+      const maxK = Math.floor(deg / 2);
+      for (let k = 0; k <= maxK; k++) {
+        sum += (Math.pow(-1, k) * Math.pow(t, 2 * k)) / (Math.pow(2, k) * fact(k));
+      }
+      return sum;
+    }
+
+    function logGaussTaylor(t, deg) {
+      return deg >= 2 ? -0.5 * t * t : 0;
+    }
+
+    function formatGaussPoly(deg) {
+      const terms = ['1'];
+      const maxK = Math.floor(deg / 2);
+      for (let k = 1; k <= Math.min(maxK, 4); k++) {
+        const sign = k % 2 === 1 ? ' − ' : ' + ';
+        const denom = Math.pow(2, k) * fact(k);
+        const pow = 2 * k === 2 ? 't²' : 2 * k === 4 ? 't⁴' : 2 * k === 6 ? 't⁶' : 't⁸';
+        terms.push(`${sign}${pow}/${denom}`);
+      }
+      if (maxK > 4) terms.push(' + …');
+      return `T_${deg}(t) = ${terms.join('')}`;
+    }
+
+    function render() {
+      document.getElementById('degVal').textContent = degree;
+      document.getElementById('degSlider').value = degree;
+      document.querySelectorAll('#quickOrders .order-pill').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.deg) === degree);
+      });
+
+      const W = 320, H = 175, padL = 34, padR = 12, padT = 14, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const tMin = -3.6, tMax = 3.6, steps = 360;
+      const mapT = (t) => padL + ((t - tMin) / (tMax - tMin)) * plotW;
+
+      // Left chart: Gaussian e^(-t^2/2), y in [-0.6, 1.4] with SVG clipPath (NO flattening!)
+      const gMinY = -0.6, gMaxY = 1.4;
+      const mapGY = (y) => padT + plotH - ((y - gMinY) / (gMaxY - gMinY)) * plotH;
+
+      const trueGPts = [], polyGPts = [];
+      let maxGaussErr = 0;
+      for (let i = 0; i <= steps; i++) {
+        const t = tMin + (i / steps) * (tMax - tMin);
+        const exact = Math.exp(-0.5 * t * t);
+        const approx = gaussTaylor(t, degree);
+        if (Math.abs(t) <= 3.0) maxGaussErr = Math.max(maxGaussErr, Math.abs(exact - approx));
+        trueGPts.push(`${mapT(t).toFixed(1)},${mapGY(exact).toFixed(1)}`);
+        // Bound SVG coordinate safely far outside clip box so path stays exact inside clip box
+        const safeY = Math.max(-20, Math.min(20, approx));
+        polyGPts.push(`${mapT(t).toFixed(1)},${mapGY(safeY).toFixed(1)}`);
+      }
+
+      document.getElementById('gaussFormula').textContent = formatGaussPoly(degree);
+      const ge = document.getElementById('gaussErr');
+      ge.textContent = `Max err on [−3,3]: ${maxGaussErr < 0.01 ? maxGaussErr.toFixed(4) : maxGaussErr.toFixed(2)}`;
+      ge.className = maxGaussErr < 0.02 ? 'badge-ok' : 'badge-err';
+
+      let gHtml = `<defs><clipPath id="clipG"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath></defs>`;
+      for (const v of [-3, -2, -1, 0, 1, 2, 3]) {
+        const p = mapT(v);
+        gHtml += `<line x1="${p}" y1="${padT}" x2="${p}" y2="${padT + plotH}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.1 : 0.9}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        gHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${v}</text>`;
+      }
+      for (const v of [-0.5, 0, 0.5, 1]) {
+        const p = mapGY(v);
+        gHtml += `<line x1="${padL}" y1="${p}" x2="${padL + plotW}" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        gHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      gHtml += `<text x="305" y="166" fill="#64748b" font-size="9" font-style="italic" text-anchor="end">t</text>`;
+      gHtml += `<g clip-path="url(#clipG)">`;
+      gHtml += `<path d="M ${trueGPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+      gHtml += `<path d="M ${polyGPts.join(' L ')}" fill="none" stroke="#e11d48" stroke-width="2.3"/>`;
+      gHtml += `</g>`;
+      gHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="52" y2="22" stroke="#059669" stroke-width="2.2" stroke-dasharray="5 3"/><text x="56" y="25">e^(-t²/2)</text><line x1="114" y1="22" x2="128" y2="22" stroke="#e11d48" stroke-width="2.3"/><text x="132" y="25">Taylor deg ${degree}</text></g>`;
+      document.getElementById('gaussSvg').innerHTML = gHtml;
+
+      // Right chart: Log-Gaussian ln(e^(-t^2/2)) = -t^2/2, y in [-6.8, 1.0]
+      const lMinY = -6.8, lMaxY = 1.0;
+      const mapLY = (y) => padT + plotH - ((y - lMinY) / (lMaxY - lMinY)) * plotH;
+
+      const trueLPts = [], polyLPts = [];
+      let maxLogErr = 0;
+      for (let i = 0; i <= steps; i++) {
+        const t = tMin + (i / steps) * (tMax - tMin);
+        const exact = -0.5 * t * t;
+        const approx = logGaussTaylor(t, degree);
+        if (Math.abs(t) <= 3.0) maxLogErr = Math.max(maxLogErr, Math.abs(exact - approx));
+        trueLPts.push(`${mapT(t).toFixed(1)},${mapLY(exact).toFixed(1)}`);
+        polyLPts.push(`${mapT(t).toFixed(1)},${mapLY(approx).toFixed(1)}`);
+      }
+
+      document.getElementById('logFormula').textContent =
+        degree === 0 ? 'T_0(t) = 0' : `T_${degree}(t) = −t²/2  (exact! all terms ≥ 4 are 0)`;
+      const le = document.getElementById('logErr');
+      if (maxLogErr < 1e-12) {
+        le.textContent = 'EXACT EVERYWHERE (err = 0)';
+        le.className = 'badge-ok';
+      } else {
+        le.textContent = `Max err on [−3,3]: ${maxLogErr.toFixed(2)}`;
+        le.className = 'badge-err';
+      }
+
+      let lHtml = `<defs><clipPath id="clipL"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath></defs>`;
+      for (const v of [-3, -2, -1, 0, 1, 2, 3]) {
+        const p = mapT(v);
+        lHtml += `<line x1="${p}" y1="${padT}" x2="${p}" y2="${padT + plotH}" stroke="${v === 0 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.1 : 0.9}" ${v === 0 ? 'stroke-dasharray="3 3"' : ''}/>`;
+        lHtml += `<text x="${p}" y="166" fill="#64748b" font-size="8.5" text-anchor="middle">${v}</text>`;
+      }
+      for (const v of [-6, -4, -2, 0]) {
+        const p = mapLY(v);
+        lHtml += `<line x1="${padL}" y1="${p}" x2="${padL + plotW}" y2="${p}" stroke="${v === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${v === 0 ? 1.2 : 0.9}"/>`;
+        lHtml += `<text x="29" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
+      }
+      lHtml += `<text x="305" y="166" fill="#64748b" font-size="9" font-style="italic" text-anchor="end">t</text>`;
+      lHtml += `<g clip-path="url(#clipL)">`;
+      lHtml += `<path d="M ${trueLPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="3.2" stroke-dasharray="6 4"/>`;
+      lHtml += `<path d="M ${polyLPts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
+      lHtml += `</g>`;
+      lHtml += `<g font-size="8.5" fill="#334155"><line x1="38" y1="22" x2="52" y2="22" stroke="#059669" stroke-width="2.4" stroke-dasharray="5 3"/><text x="56" y="25">ln φ(t) = −t²/2</text><line x1="138" y1="22" x2="152" y2="22" stroke="#2563eb" stroke-width="2.2"/><text x="156" y="25">Taylor deg ${degree}</text></g>`;
+      document.getElementById('logSvg').innerHTML = lHtml;
+
+      document.getElementById('takeaway').innerHTML =
+        degree === 0
+          ? '<strong>Compare:</strong> Step up to Degree 2 to see why the log-domain is magically clean!'
+          : `<strong>Why Log Form Wins:</strong> Expanding e^(−t²/2) directly needs infinitely many terms (still diverging at degree ${degree}!), while ln(e^(−t²/2)) = −t²/2 terminates <strong>exactly at degree 2</strong>!`;
+    }
+
+    document.querySelectorAll('#quickOrders .order-pill').forEach((el) => {
+      el.addEventListener('click', () => { degree = Number(el.dataset.deg); render(); });
+    });
+    document.getElementById('degSlider').addEventListener('input', (e) => { degree = Number(e.target.value); render(); });
+    render();
+  </script>
+</body>
+</html>

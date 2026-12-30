@@ -80,20 +80,6 @@
       <label class="radio-pill" data-stage="2"><input type="radio" name="stage" /><span class="radio-dot"></span>2. Two Blocks</label>
       <label class="radio-pill" data-stage="3"><input type="radio" name="stage" /><span class="radio-dot"></span>3. Exponential</label>
       <label class="radio-pill" data-stage="4"><input type="radio" name="stage" /><span class="radio-dot"></span>4. Gaussian</label>
-      <label class="radio-pill" data-stage="5"><input type="radio" name="stage" /><span class="radio-dot"></span>5. CLT: φ(t/√n)ⁿ</label>
-    </div>
-
-    <div class="controls" id="cltControls">
-      <div class="btn-group" id="baseBar">
-        <span class="ctrl-label">Base PDF:</span>
-        <button class="mini-btn active" data-base="uniform">Uniform</button>
-        <button class="mini-btn" data-base="blocks">Two Blocks</button>
-        <button class="mini-btn" data-base="exponential">Exponential</button>
-      </div>
-      <div class="slider-group">
-        <span class="ctrl-label">n = <strong id="nVal">4</strong></span>
-        <input id="nSlider" type="range" min="1" max="40" step="1" value="4" />
-      </div>
     </div>
 
     <div class="charts-grid">
@@ -131,41 +117,26 @@
       2: { pdfTitle: 'PDF: Two Uniform Blocks', pdfEq: '½ on [−2,−1] ∪ [1,2]', cfTitle: 'CF: Oscillatory', cfEq: 'φ(t) = cos(3t/2) sinc(t/2)', obj: 'Understand symmetry (purely real CF) and interference / frequency structure.' },
       3: { pdfTitle: 'PDF: Exponential', pdfEq: 'e^(−x) for x ≥ 0', cfTitle: 'CF: Complex Rational', cfEq: 'φ(t) = 1/(1 − it)', obj: 'Understand asymmetry: a skewed PDF creates a non-zero imaginary part Im φ(t).' },
       4: { pdfTitle: 'PDF: Gaussian N(0,1)', pdfEq: 'ϕ(x) = e^(−x²/2)/√(2π)', cfTitle: 'CF: Gaussian', cfEq: 'φ(t) = e^(−t²/2) ⇒ ln φ = −t²/2', obj: 'Gaussian → Gaussian! Taking the logarithm turns it into a pure parabola ln φ(t) = −t²/2.' },
-      5: { pdfTitle: 'Base PDF (standardized)', pdfEq: 'Zₙ = (1/√n) Σ Yₖ', cfTitle: 'CF: CLT Convergence', cfEq: '[φᵧ(t/√n)]ⁿ → e^(−t²/2)', obj: 'Demonstrate CLT: raise any standardized CF to the n-th power and watch it collapse onto the Gaussian.' },
     };
 
-    let state = { stage: 1, base: 'uniform', n: 4 };
+    let state = { stage: 1 };
     function sinc(x) { return Math.abs(x) < 1e-8 ? 1 : Math.sin(x) / x; }
-    function cPow(z, n) {
-      const r = Math.hypot(z.re, z.im), th = Math.atan2(z.im, z.re), rn = Math.pow(r, n);
-      return { re: rn * Math.cos(n * th), im: rn * Math.sin(n * th) };
-    }
-    function evalStdCF(base, u) {
-      if (base === 'uniform') return { re: sinc(Math.sqrt(3) * u), im: 0 };
-      if (base === 'blocks') { const s = u / Math.sqrt(7 / 3); return { re: Math.cos(1.5 * s) * sinc(0.5 * s), im: 0 }; }
-      const d = 1 + u * u, ir = 1 / d, ii = u / d, er = Math.cos(-u), ei = Math.sin(-u);
-      return { re: er * ir - ei * ii, im: er * ii + ei * ir };
-    }
-    function evalPDF(stage, base, x) {
-      const eff = stage === 1 ? 'uniform' : stage === 2 ? 'blocks' : stage === 3 ? 'exponential' : stage === 4 ? 'gaussian' : base;
-      if (eff === 'uniform') { const a = Math.sqrt(3); return Math.abs(x) <= a ? 1 / (2 * a) : 0; }
-      if (eff === 'blocks') return (x >= -2 && x <= -1) || (x >= 1 && x <= 2) ? 0.5 : 0;
-      if (eff === 'exponential') return x >= 0 ? Math.exp(-x) : 0;
+    function evalPDF(stage, x) {
+      if (stage === 1) { const a = Math.sqrt(3); return Math.abs(x) <= a ? 1 / (2 * a) : 0; }
+      if (stage === 2) return (x >= -2 && x <= -1) || (x >= 1 && x <= 2) ? 0.5 : 0;
+      if (stage === 3) return x >= 0 ? Math.exp(-x) : 0;
       return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
     }
-    function evalCF(stage, base, n, t) {
+    function evalCF(stage, t) {
       if (stage === 1) return { re: sinc(Math.sqrt(3) * t), im: 0 };
       if (stage === 2) return { re: Math.cos(1.5 * t) * sinc(0.5 * t), im: 0 };
       if (stage === 3) { const d = 1 + t * t; return { re: 1 / d, im: t / d }; }
-      if (stage === 4) return { re: Math.exp(-0.5 * t * t), im: 0 };
-      return cPow(evalStdCF(base, t / Math.sqrt(n)), n);
+      return { re: Math.exp(-0.5 * t * t), im: 0 };
     }
 
     function render() {
-      const { stage, base, n } = state;
+      const { stage } = state;
       const meta = STAGES[stage];
-      document.getElementById('cltControls').classList.toggle('visible', stage === 5);
-      document.getElementById('nVal').textContent = n;
       document.getElementById('pdfTitle').textContent = meta.pdfTitle;
       document.getElementById('pdfFormula').textContent = meta.pdfEq;
       document.getElementById('cfTitle').textContent = meta.cfTitle;
@@ -176,14 +147,14 @@
       const plotW = W - padL - padR, plotH = H - padT - padB, steps = 400;
 
       // PDF
-      const isExp = stage === 3 || (stage === 5 && base === 'exponential');
+      const isExp = stage === 3;
       const yPdfMax = isExp ? 1.15 : 0.65;
       const mapX = (x) => padL + ((x + 4) / 8) * plotW;
       const mapPdfY = (y) => padT + plotH - (y / yPdfMax) * plotH;
       const pPts = [];
       for (let i = 0; i <= steps; i++) {
         const x = -4 + (i / steps) * 8;
-        pPts.push(`${mapX(x).toFixed(1)},${mapPdfY(evalPDF(stage, base, x)).toFixed(1)}`);
+        pPts.push(`${mapX(x).toFixed(1)},${mapPdfY(evalPDF(stage, x)).toFixed(1)}`);
       }
       const baseY = mapPdfY(0).toFixed(1);
       let pdfHtml = '';
@@ -206,15 +177,14 @@
       const yCfMin = -1.1, yCfMax = 1.15;
       const mapT = (t) => padL + ((t + 8) / 16) * plotW;
       const mapCfY = (y) => padT + plotH - ((y - yCfMin) / (yCfMax - yCfMin)) * plotH;
-      const rePts = [], imPts = [], gPts = [];
+      const rePts = [], imPts = [];
       for (let i = 0; i <= steps; i++) {
         const t = -8 + (i / steps) * 16;
-        const val = evalCF(stage, base, n, t);
+        const val = evalCF(stage, t);
         rePts.push(`${mapT(t).toFixed(1)},${mapCfY(val.re).toFixed(1)}`);
         imPts.push(`${mapT(t).toFixed(1)},${mapCfY(val.im).toFixed(1)}`);
-        gPts.push(`${mapT(t).toFixed(1)},${mapCfY(Math.exp(-0.5 * t * t)).toFixed(1)}`);
       }
-      const showImag = stage === 3 || (stage === 5 && base === 'exponential');
+      const showImag = stage === 3;
       let cfHtml = '';
       for (const v of [-6, -4, -2, 0, 2, 4, 6]) {
         const p = mapT(v);
@@ -227,10 +197,9 @@
         cfHtml += `<text x="27" y="${p + 3}" fill="#64748b" font-size="8.5" text-anchor="end">${v}</text>`;
       }
       cfHtml += `<text x="305" y="166" fill="#64748b" font-size="9" font-style="italic" text-anchor="end">t</text>`;
-      if (stage === 5) cfHtml += `<path d="M ${gPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 4"/>`;
       if (showImag) cfHtml += `<path d="M ${imPts.join(' L ')}" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 2"/>`;
       cfHtml += `<path d="M ${rePts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.3"/>`;
-      cfHtml += `<g font-size="8.5" fill="#334155"><line x1="36" y1="22" x2="50" y2="22" stroke="#2563eb" stroke-width="2.3"/><text x="54" y="25">Re φ(t)</text>${showImag ? '<line x1="100" y1="22" x2="114" y2="22" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 2"/><text x="118" y="25">Im φ(t)</text>' : ''}${stage === 5 ? '<line x1="212" y1="22" x2="226" y2="22" stroke="#059669" stroke-width="2" stroke-dasharray="5 3"/><text x="230" y="25">e^(-t²/2)</text>' : ''}</g>`;
+      cfHtml += `<g font-size="8.5" fill="#334155"><line x1="36" y1="22" x2="50" y2="22" stroke="#2563eb" stroke-width="2.3"/><text x="54" y="25">Re φ(t)</text>${showImag ? '<line x1="100" y1="22" x2="114" y2="22" stroke="#e11d48" stroke-width="1.8" stroke-dasharray="4 2"/><text x="118" y="25">Im φ(t)</text>' : ''}</g>`;
       document.getElementById('cfSvg').innerHTML = cfHtml;
     }
 
@@ -242,15 +211,6 @@
         render();
       });
     });
-    document.querySelectorAll('#baseBar .mini-btn').forEach((el) => {
-      el.addEventListener('click', () => {
-        document.querySelectorAll('#baseBar .mini-btn').forEach((b) => b.classList.remove('active'));
-        el.classList.add('active');
-        state.base = el.dataset.base;
-        render();
-      });
-    });
-    document.getElementById('nSlider').addEventListener('input', (e) => { state.n = Number(e.target.value); render(); });
     render();
   </script>
 </body>
