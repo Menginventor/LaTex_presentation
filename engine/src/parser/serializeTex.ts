@@ -11,14 +11,32 @@ function formatNum(n: number): string {
   return Number(n.toFixed(1)).toString();
 }
 
-function serializeElement(el: SlideElement): string {
-  const opts: string[] = [
-    `id=${el.id}`,
-    `x=${formatNum(el.x)}`,
-    `y=${formatNum(el.y)}`,
-    `w=${formatNum(el.w)}`,
-    `h=${formatNum(el.h)}`,
-  ];
+function serializeElement(el: SlideElement, isFlowSlide: boolean, indent = '  '): string {
+  if (el.type === 'vspace') {
+    return `${indent}\\vspace[id=${el.id}, h=${formatNum(el.h)}]`;
+  }
+
+  const isPositioned = !isFlowSlide || Boolean(el.float);
+  const opts: string[] = [`id=${el.id}`];
+
+  if (el.float && isFlowSlide) {
+    opts.push('float=true');
+  }
+
+  if (isPositioned) {
+    opts.push(
+      `x=${formatNum(el.x)}`,
+      `y=${formatNum(el.y)}`,
+      `w=${formatNum(el.w)}`,
+      `h=${formatNum(el.h)}`
+    );
+  } else {
+    // In flow mode, only emit w if narrower than 100%, and h for images/widgets
+    if (el.w && el.w < 100) opts.push(`w=${formatNum(el.w)}`);
+    if (el.type === 'image' || el.type === 'widget') {
+      opts.push(`h=${formatNum(el.h)}`);
+    }
+  }
 
   if (el.type === 'text' || el.type === 'equation') {
     if (el.fontSize) opts.push(`size=${formatNum(el.fontSize)}`);
@@ -48,15 +66,16 @@ function serializeElement(el: SlideElement): string {
   const trimmed = el.content.trim();
 
   if (el.type === 'image' || el.type === 'widget' || !trimmed.includes('\n')) {
-    return `  ${cmd}[${opts.join(', ')}]{${trimmed}}`;
+    return `${indent}${cmd}[${opts.join(', ')}]{${trimmed}}`;
   }
 
+  const innerIndent = `${indent}  `;
   const indented = trimmed
     .split('\n')
-    .map((line) => `    ${line}`)
+    .map((line) => `${innerIndent}${line}`)
     .join('\n');
 
-  return `  ${cmd}[${opts.join(', ')}]{\n${indented}\n  }`;
+  return `${indent}${cmd}[${opts.join(', ')}]{\n${indented}\n${indent}}`;
 }
 
 function serializeAnimation(anim: AnimationStep): string {
@@ -74,16 +93,61 @@ function serializeAnimation(anim: AnimationStep): string {
 }
 
 function serializeSlide(slide: Slide): string {
+  const isFlow = slide.layout === 'flow';
   const slideOpts = [
     `id=${slide.id}`,
     `title=${formatOptionValue(slide.title)}`,
     `bg=${slide.bg}`,
   ];
+  if (isFlow) {
+    slideOpts.push('layout=flow');
+    if (slide.margin !== undefined && slide.margin !== 6) {
+      slideOpts.push(`margin=${formatNum(slide.margin)}`);
+    }
+  }
 
   const lines: string[] = [`\\begin{slide}[${slideOpts.join(', ')}]`];
 
-  for (const el of slide.elements) {
-    lines.push(serializeElement(el));
+  let idx = 0;
+  while (idx < slide.elements.length) {
+    const el = slide.elements[idx];
+    if (isFlow && el.colGroup && !el.float) {
+      const groupId = el.colGroup;
+      const gap = el.colGap ?? 3;
+      const groupEls: SlideElement[] = [];
+      while (
+        idx < slide.elements.length &&
+        slide.elements[idx].colGroup === groupId &&
+        !slide.elements[idx].float
+      ) {
+        groupEls.push(slide.elements[idx]);
+        idx++;
+      }
+
+      // Group by colIndex
+      const colMap = new Map<number, SlideElement[]>();
+      for (const ge of groupEls) {
+        const ci = ge.colIndex ?? 0;
+        if (!colMap.has(ci)) colMap.set(ci, []);
+        colMap.get(ci)!.push(ge);
+      }
+
+      lines.push(`  \\begin{columns}[id=${groupId}, gap=${formatNum(gap)}]`);
+      const sortedCols = [...colMap.keys()].sort((a, b) => a - b);
+      for (const ci of sortedCols) {
+        const cEls = colMap.get(ci)!;
+        const w = cEls[0].colWidth;
+        lines.push(w ? `    \\begin{column}[w=${formatNum(w)}]` : '    \\begin{column}');
+        for (const ce of cEls) {
+          lines.push(serializeElement(ce, true, '      '));
+        }
+        lines.push('    \\end{column}');
+      }
+      lines.push('  \\end{columns}');
+    } else {
+      lines.push(serializeElement(el, isFlow, '  '));
+      idx++;
+    }
   }
 
   if (slide.animations.length > 0) {

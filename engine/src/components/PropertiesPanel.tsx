@@ -3,13 +3,16 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
+  ArrowDown,
+  ArrowUp,
   Bold,
   Italic,
+  Maximize2,
   Trash2,
   Upload,
   Copy,
 } from 'lucide-react';
-import type { ImageFit, Slide, SlideElement, TextAlign } from '../parser/types';
+import type { ImageFit, Slide, SlideElement, SlideLayout, TextAlign } from '../parser/types';
 import { uploadImageAsset, type ServerStatus } from '../services/contentStorage';
 
 interface PropertiesPanelProps {
@@ -20,6 +23,8 @@ interface PropertiesPanelProps {
   onUpdateElement: (id: string, patch: Partial<SlideElement>) => void;
   onDeleteElement: (id: string) => void;
   onDuplicateElement: (id: string) => void;
+  onMoveElement: (id: string, direction: -1 | 1) => void;
+  onOpenLatexModal: (id: string) => void;
 }
 
 const MATH_SNIPPETS = [
@@ -52,6 +57,8 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
   onUpdateElement,
   onDeleteElement,
   onDuplicateElement,
+  onMoveElement,
+  onOpenLatexModal,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -77,6 +84,34 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
             onChange={(e) => onUpdateSlide({ id: e.target.value.replace(/\s+/g, '') || slide.id })}
           />
         </label>
+
+        <div className="two-col">
+          <label className="field-label">
+            Layout Mode
+            <select
+              value={slide.layout || 'canvas'}
+              onChange={(e) => onUpdateSlide({ layout: e.target.value as SlideLayout })}
+            >
+              <option value="flow">LaTeX Flow</option>
+              <option value="canvas">Free Canvas</option>
+            </select>
+          </label>
+
+          <label className="field-label">
+            Margin (%)
+            <input
+              type="number"
+              min={0}
+              max={20}
+              step={1}
+              disabled={(slide.layout || 'canvas') !== 'flow'}
+              value={slide.margin ?? 6}
+              onChange={(e) =>
+                onUpdateSlide({ margin: Math.max(0, Math.min(20, Number(e.target.value) || 0)) })
+              }
+            />
+          </label>
+        </div>
 
         <div className="field-label">
           Background Color
@@ -125,15 +160,35 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
       <div className="panel-header-row">
         <h3 className="panel-title">
           {element.type === 'equation'
-            ? 'LaTeX Equation'
+            ? 'LaTeX Block (Eq)'
             : element.type === 'image'
             ? 'Image Element'
             : element.type === 'widget'
             ? 'Interactive Widget'
-            : 'Text Element'}{' '}
+            : element.type === 'vspace'
+            ? 'Vertical Space'
+            : 'LaTeX Block'}{' '}
           <span className="pill-id">{element.id}</span>
         </h3>
         <div className="inline-actions">
+          {slide.layout === 'flow' && !element.float && (
+            <>
+              <button
+                className="btn-tiny"
+                onClick={() => onMoveElement(element.id, -1)}
+                title="Move block up"
+              >
+                <ArrowUp size={13} />
+              </button>
+              <button
+                className="btn-tiny"
+                onClick={() => onMoveElement(element.id, 1)}
+                title="Move block down"
+              >
+                <ArrowDown size={13} />
+              </button>
+            </>
+          )}
           <button
             className="btn-tiny"
             onClick={() => onDuplicateElement(element.id)}
@@ -151,7 +206,62 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
         </div>
       </div>
 
-      {element.type === 'widget' ? (
+      {slide.layout === 'flow' && element.type !== 'vspace' && (
+        <div className="two-col">
+          <label className="field-label">
+            Positioning
+            <select
+              value={element.float ? 'float' : 'flow'}
+              onChange={(e) => {
+                const isFloat = e.target.value === 'float';
+                onUpdateElement(element.id, {
+                  float: isFloat || undefined,
+                  colGroup: isFloat ? undefined : element.colGroup,
+                  colIndex: isFloat ? undefined : element.colIndex,
+                  w: isFloat && element.w === 100 ? 60 : element.w,
+                });
+              }}
+            >
+              <option value="flow">Flow (LaTeX)</option>
+              <option value="float">Float (x, y)</option>
+            </select>
+          </label>
+
+          {!element.float && (
+            <label className="field-label">
+              Block Width (%)
+              <input
+                type="number"
+                min={15}
+                max={100}
+                step={5}
+                value={element.w}
+                onChange={(e) =>
+                  onUpdateElement(element.id, {
+                    w: Math.max(15, Math.min(100, Number(e.target.value) || 100)),
+                  })
+                }
+              />
+            </label>
+          )}
+        </div>
+      )}
+
+      {element.type === 'vspace' ? (
+        <label className="field-label">
+          Vertical Space Height (%)
+          <input
+            type="number"
+            min={1}
+            max={40}
+            step={1}
+            value={element.h}
+            onChange={(e) =>
+              onUpdateElement(element.id, { h: Math.max(1, Number(e.target.value) || 3) })
+            }
+          />
+        </label>
+      ) : element.type === 'widget' ? (
         <label className="field-label">
           Widget ID
           <input
@@ -164,37 +274,41 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
       ) : element.type !== 'image' ? (
         <>
           <label className="field-label">
-            {element.type === 'equation' ? 'LaTeX Expression' : 'Text (supports inline $math$)'}
+            <div className="panel-header-row" style={{ marginBottom: 0 }}>
+              <span>LaTeX Content (inline $...$ &amp; block \[...\])</span>
+              <button
+                type="button"
+                className="btn-tiny primary"
+                onClick={() => onOpenLatexModal(element.id)}
+                title="Open larger LaTeX popup editor"
+              >
+                <Maximize2 size={11} /> Popup
+              </button>
+            </div>
             <textarea
-              rows={element.type === 'equation' ? 4 : 5}
+              rows={5}
               className="mono-textarea"
               value={element.content}
               onChange={(e) => onUpdateElement(element.id, { content: e.target.value })}
-              placeholder={
-                element.type === 'equation'
-                  ? 'e.g. \\int_0^\\infty e^{-x^2}\\,dx = \\frac{\\sqrt{\\pi}}{2}'
-                  : 'Write text with inline $E=mc^2$ math...'
-              }
+              placeholder="Write text, inline $E=mc^2$ / \\(...\\), or block \\[ ... \\] equations..."
             />
           </label>
 
-          {element.type === 'equation' && (
-            <div className="snippet-grid">
-              {MATH_SNIPPETS.map((s) => (
-                <button
-                  key={s.label}
-                  className="btn-chip"
-                  onClick={() =>
-                    onUpdateElement(element.id, {
-                      content: element.content ? `${element.content} ${s.code}` : s.code,
-                    })
-                  }
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="snippet-grid">
+            {MATH_SNIPPETS.map((s) => (
+              <button
+                key={s.label}
+                className="btn-chip"
+                onClick={() =>
+                  onUpdateElement(element.id, {
+                    content: element.content ? `${element.content} ${s.code}` : s.code,
+                  })
+                }
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
 
           <div className="two-col">
             <label className="field-label">
@@ -333,46 +447,48 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
         </>
       )}
 
-      <div className="four-col">
-        <label className="field-label">
-          X %
-          <input
-            type="number"
-            step={0.5}
-            value={element.x}
-            onChange={(e) => onUpdateElement(element.id, { x: Number(e.target.value) || 0 })}
-          />
-        </label>
-        <label className="field-label">
-          Y %
-          <input
-            type="number"
-            step={0.5}
-            value={element.y}
-            onChange={(e) => onUpdateElement(element.id, { y: Number(e.target.value) || 0 })}
-          />
-        </label>
-        <label className="field-label">
-          W %
-          <input
-            type="number"
-            step={0.5}
-            min={5}
-            value={element.w}
-            onChange={(e) => onUpdateElement(element.id, { w: Math.max(5, Number(e.target.value) || 10) })}
-          />
-        </label>
-        <label className="field-label">
-          H %
-          <input
-            type="number"
-            step={0.5}
-            min={5}
-            value={element.h}
-            onChange={(e) => onUpdateElement(element.id, { h: Math.max(5, Number(e.target.value) || 10) })}
-          />
-        </label>
-      </div>
+      {((slide.layout || 'canvas') !== 'flow' || element.float) && element.type !== 'vspace' && (
+        <div className="four-col">
+          <label className="field-label">
+            X %
+            <input
+              type="number"
+              step={0.5}
+              value={element.x}
+              onChange={(e) => onUpdateElement(element.id, { x: Number(e.target.value) || 0 })}
+            />
+          </label>
+          <label className="field-label">
+            Y %
+            <input
+              type="number"
+              step={0.5}
+              value={element.y}
+              onChange={(e) => onUpdateElement(element.id, { y: Number(e.target.value) || 0 })}
+            />
+          </label>
+          <label className="field-label">
+            W %
+            <input
+              type="number"
+              step={0.5}
+              min={5}
+              value={element.w}
+              onChange={(e) => onUpdateElement(element.id, { w: Math.max(5, Number(e.target.value) || 10) })}
+            />
+          </label>
+          <label className="field-label">
+            H %
+            <input
+              type="number"
+              step={0.5}
+              min={5}
+              value={element.h}
+              onChange={(e) => onUpdateElement(element.id, { h: Math.max(5, Number(e.target.value) || 10) })}
+            />
+          </label>
+        </div>
+      )}
     </div>
   );
 };

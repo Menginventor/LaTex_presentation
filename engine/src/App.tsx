@@ -5,6 +5,7 @@ import {
   Download,
   Image as ImageIcon,
   Layers,
+  MoveVertical,
   Play,
   PlayCircle,
   Save,
@@ -35,8 +36,22 @@ import { PropertiesPanel } from './components/PropertiesPanel';
 import { AnimationPanel } from './components/AnimationPanel';
 import { CodeEditorPanel } from './components/CodeEditorPanel';
 import { PresenterMode } from './components/PresenterMode';
+import { EquationEditorModal } from './components/EquationEditorModal';
 
 type ViewMode = 'visual' | 'split' | 'code';
+
+function getSlideIndexFromUrl(totalSlides: number): number {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('slide');
+    if (!raw) return 0;
+    const parsed = parseInt(raw, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) return 0;
+    return Math.min(totalSlides - 1, parsed - 1);
+  } catch {
+    return 0;
+  }
+}
 
 function nextId(prefix: string, existingIds: string[]): string {
   const set = new Set(existingIds);
@@ -59,6 +74,7 @@ export const App: React.FC = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('visual');
   const [isPresenting, setIsPresenting] = useState(false);
   const [presentStartIndex, setPresentStartIndex] = useState(0);
+  const [equationModalId, setEquationModalId] = useState<string | null>(null);
 
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
@@ -78,11 +94,24 @@ export const App: React.FC = () => {
       setDeck(parsed.deck);
       setTexSource(loaded.tex);
       setParseWarnings(parsed.warnings);
+      setActiveSlideIndex(getSlideIndexFromUrl(parsed.deck.slides.length));
     })();
     return () => {
       mounted = false;
     };
   }, []);
+
+  // Keep ?slide=<1-based> synced in the URL so refresh stays on the current slide
+  useEffect(() => {
+    if (!deck) return;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('slide', String(activeSlideIndex + 1));
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // ignore if history API is unavailable
+    }
+  }, [activeSlideIndex, deck]);
 
   const commitDeck = useCallback((nextDeck: PresentationDeck) => {
     setDeck(nextDeck);
@@ -163,22 +192,33 @@ export const App: React.FC = () => {
 
   const handleAddElement = (type: ElementType) => {
     const id = nextId(
-      type === 'equation' ? 'eq' : type === 'image' ? 'img' : 'txt',
+      type === 'equation' ? 'eq' : type === 'image' ? 'img' : type === 'vspace' ? 'vs' : 'txt',
       activeSlide.elements.map((e) => e.id)
     );
     const offset = (activeSlide.elements.length % 5) * 3;
     const isLight = deck.theme === 'light' || activeSlide.bg.toLowerCase() === '#ffffff' || activeSlide.bg.toLowerCase() === '#f8fafc';
+    const isFlow = activeSlide.layout === 'flow';
     const newEl: SlideElement =
-      type === 'equation'
+      type === 'vspace'
+        ? {
+            id,
+            type: 'vspace',
+            x: 0,
+            y: 0,
+            w: 100,
+            h: 4,
+            content: '',
+          }
+        : type === 'equation'
         ? {
             id,
             type: 'equation',
             x: 20 + offset,
             y: 40 + offset,
-            w: 60,
+            w: isFlow ? 100 : 60,
             h: 18,
             content: '\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}',
-            fontSize: 32,
+            fontSize: 30,
             color: isLight ? '#1d4ed8' : '#38bdf8',
             align: 'center',
           }
@@ -188,20 +228,21 @@ export const App: React.FC = () => {
             type: 'image',
             x: 25 + offset,
             y: 25 + offset,
-            w: 46,
+            w: isFlow ? 60 : 46,
             h: 44,
             content: 'assets/clt-convergence.svg',
             fit: 'contain',
+            align: 'center',
           }
         : {
             id,
             type: 'text',
             x: 12 + offset,
             y: 18 + offset,
-            w: 64,
+            w: isFlow ? 100 : 64,
             h: 16,
             content: 'New text block with inline $E = mc^2$',
-            fontSize: 26,
+            fontSize: 22,
             color: isLight ? '#0f172a' : '#f8fafc',
             align: 'left',
           };
@@ -209,6 +250,71 @@ export const App: React.FC = () => {
     updateActiveSlide((s) => ({ ...s, elements: [...s.elements, newEl] }));
     setSelectedElementId(id);
     setPreviewStep(null);
+  };
+
+  const handleAddTwoColumns = () => {
+    const existingIds = activeSlide.elements.map((e) => e.id);
+    const leftId = nextId('colL', existingIds);
+    const rightId = nextId('colR', [...existingIds, leftId]);
+    const groupId = nextId(
+      'cols',
+      activeSlide.elements.map((e) => e.colGroup || '').filter(Boolean)
+    );
+    const isLight = deck.theme === 'light' || activeSlide.bg.toLowerCase() === '#ffffff';
+    const leftEl: SlideElement = {
+      id: leftId,
+      type: 'text',
+      x: 6,
+      y: 35,
+      w: 100,
+      h: 24,
+      content: '\\textbf{Left Column:} Add text, equations, or images here.',
+      fontSize: 20,
+      color: isLight ? '#1e293b' : '#f8fafc',
+      bg: isLight ? '#f8fafc' : undefined,
+      align: 'left',
+      colGroup: groupId,
+      colIndex: 0,
+      colWidth: 48,
+      colGap: 4,
+    };
+    const rightEl: SlideElement = {
+      id: rightId,
+      type: 'equation',
+      x: 52,
+      y: 35,
+      w: 100,
+      h: 24,
+      content: '\\varphi_Z(t) = e^{-t^2/2}',
+      fontSize: 26,
+      color: isLight ? '#1d4ed8' : '#38bdf8',
+      bg: isLight ? '#eff6ff' : undefined,
+      align: 'center',
+      colGroup: groupId,
+      colIndex: 1,
+      colWidth: 48,
+      colGap: 4,
+    };
+    updateActiveSlide((s) => ({
+      ...s,
+      layout: 'flow',
+      margin: s.margin ?? 6,
+      elements: [...s.elements, leftEl, rightEl],
+    }));
+    setSelectedElementId(leftId);
+    setPreviewStep(null);
+  };
+
+  const handleMoveElement = (id: string, direction: -1 | 1) => {
+    updateActiveSlide((s) => {
+      const idx = s.elements.findIndex((e) => e.id === id);
+      const target = idx + direction;
+      if (idx === -1 || target < 0 || target >= s.elements.length) return s;
+      const next = [...s.elements];
+      const [moved] = next.splice(idx, 1);
+      next.splice(target, 0, moved);
+      return { ...s, elements: next };
+    });
   };
 
   const handleUpdateElement = (id: string, patch: Partial<SlideElement>) => {
@@ -286,17 +392,20 @@ export const App: React.FC = () => {
       id,
       title: `Slide ${insertIndex + 1}`,
       bg: deck.theme === 'dark' ? '#0f172a' : '#ffffff',
+      layout: 'flow',
+      margin: 6,
       elements: [
         {
           id: 'title1',
           type: 'text',
-          x: 8,
-          y: 10,
-          w: 84,
-          h: 14,
+          x: 6,
+          y: 6,
+          w: 100,
+          h: 12,
           content: `Slide ${insertIndex + 1} Title`,
-          fontSize: 38,
+          fontSize: 34,
           bold: true,
+          align: 'left',
           color: deck.theme === 'dark' ? '#f8fafc' : '#0f172a',
         },
       ],
@@ -383,18 +492,34 @@ export const App: React.FC = () => {
         </div>
 
         <div className="topbar-center">
-          <button className="btn-tool" onClick={() => handleAddElement('text')} title="Add Text box">
-            <Type size={15} /> Text
-          </button>
           <button
             className="btn-tool"
-            onClick={() => handleAddElement('equation')}
-            title="Add LaTeX Equation"
+            onClick={() => handleAddElement('text')}
+            title="Add unified LaTeX block (text, inline $...$, and block \\[...\\] equations)"
           >
-            <Sigma size={15} /> Equation
+            <Sigma size={15} /> LaTeX
           </button>
           <button className="btn-tool" onClick={() => handleAddElement('image')} title="Add Image">
             <ImageIcon size={15} /> Image
+          </button>
+          <button
+            className="btn-tool"
+            onClick={() => {
+              if (activeSlide.layout !== 'flow') {
+                updateActiveSlide((s) => ({ ...s, layout: 'flow', margin: s.margin ?? 6 }));
+              }
+              handleAddElement('vspace');
+            }}
+            title="Add Vertical Space (\vspace)"
+          >
+            <MoveVertical size={15} /> VSpace
+          </button>
+          <button
+            className="btn-tool"
+            onClick={handleAddTwoColumns}
+            title="Add 2-Column LaTeX Block (\begin{columns})"
+          >
+            <Columns2 size={15} /> 2 Cols
           </button>
 
           <div className="toolbar-sep" />
@@ -505,9 +630,12 @@ export const App: React.FC = () => {
           {viewMode !== 'code' && (
             <SlideCanvas
               slide={activeSlide}
+              slideNumber={activeSlideIndex + 1}
+              totalSlides={deck.slides.length}
               selectedElementId={selectedElementId}
               onSelectElement={setSelectedElementId}
               onUpdateElement={handleUpdateElement}
+              onOpenEquationModal={(id) => setEquationModalId(id)}
               previewStep={previewStep}
               playTransition={playTransition}
             />
@@ -531,6 +659,8 @@ export const App: React.FC = () => {
             onUpdateElement={handleUpdateElement}
             onDeleteElement={handleDeleteElement}
             onDuplicateElement={handleDuplicateElement}
+            onMoveElement={handleMoveElement}
+            onOpenLatexModal={(id) => setEquationModalId(id)}
           />
 
           <div className="inspector-divider" />
@@ -551,6 +681,23 @@ export const App: React.FC = () => {
           />
         </aside>
       </div>
+
+      {equationModalId &&
+        (() => {
+          const latexEl = activeSlide.elements.find(
+            (e) =>
+              e.id === equationModalId &&
+              (e.type === 'equation' || e.type === 'text')
+          );
+          if (!latexEl) return null;
+          return (
+            <EquationEditorModal
+              element={latexEl}
+              onSave={(newLatex) => handleUpdateElement(latexEl.id, { content: newLatex })}
+              onClose={() => setEquationModalId(null)}
+            />
+          );
+        })()}
 
       {isPresenting && (
         <PresenterMode

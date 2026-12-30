@@ -1,5 +1,6 @@
-export type ElementType = 'text' | 'equation' | 'image' | 'widget';
+export type ElementType = 'text' | 'equation' | 'image' | 'widget' | 'vspace';
 
+export type SlideLayout = 'canvas' | 'flow';
 export type TextAlign = 'left' | 'center' | 'right';
 export type ImageFit = 'contain' | 'cover' | 'fill';
 
@@ -16,12 +17,12 @@ export type AnimationTrigger = 'on-click' | 'with-previous' | 'after-previous';
 export interface SlideElement {
   id: string;
   type: ElementType;
-  /** Position & size in percentage of 16:9 canvas (0-100) */
+  /** Position & size in percentage of 16:9 canvas (0-100). Used for float/canvas elements, or width/height in flow. */
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Content: plain/inline-LaTeX text, display LaTeX equation, or image path/URL */
+  /** Content: plain/inline-LaTeX text, display LaTeX equation, image path, or widget path */
   content: string;
   /** Visual styling */
   fontSize?: number;
@@ -32,6 +33,13 @@ export interface SlideElement {
   italic?: boolean;
   fit?: ImageFit;
   caption?: string;
+  /** LaTeX Flow Layout properties */
+  float?: boolean;
+  /** Column grouping for \begin{columns}...\end{columns} */
+  colGroup?: string;
+  colIndex?: number;
+  colWidth?: number;
+  colGap?: number;
 }
 
 export interface AnimationStep {
@@ -47,6 +55,10 @@ export interface Slide {
   id: string;
   title: string;
   bg: string;
+  /** 'canvas' = absolute coordinates (default for legacy slides); 'flow' = LaTeX top-down document flow */
+  layout?: SlideLayout;
+  /** Document margin in % of slide dimensions (used when layout='flow', default 6) */
+  margin?: number;
   elements: SlideElement[];
   animations: AnimationStep[];
 }

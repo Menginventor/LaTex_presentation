@@ -422,6 +422,68 @@ button {
   outline: 1px dashed transparent;
 }
 
+.slide-element.flow-item.editable {
+  cursor: pointer;
+}
+
+/* LaTeX Document Flow Layout */
+.slide-flow-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+
+.slide-flow-container.show-margin-guide::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 1px dashed rgba(56, 189, 248, 0.25);
+  pointer-events: none;
+  border-radius: 3px;
+}
+
+.slide-columns-row {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.slide-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vspace-editor-guide {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.06);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #0284c7;
+}
+
+.slide-page-number {
+  position: absolute;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.78;
+}
+
 .slide-element.editable:hover {
   outline: 1px dashed rgba(56, 189, 248, 0.55);
 }
@@ -435,6 +497,117 @@ button {
   width: 100%;
   line-height: 1.38;
   word-break: break-word;
+}
+
+.element-text-body .katex-display {
+  margin: 0.35em 0;
+}
+
+.inline-text-editor {
+  width: 100%;
+  height: 100%;
+  min-height: 1.6em;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1.5px solid #0284c7;
+  border-radius: 4px;
+  padding: 2px 4px;
+  line-height: 1.38;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Equation Editor Popup Modal */
+.eq-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.eq-modal-card {
+  width: min(680px, 94vw);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eq-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eq-modal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.eq-modal-preview {
+  min-height: 110px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.eq-modal-preview-inner {
+  font-size: 26px;
+}
+
+.eq-modal-snippets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.eq-modal-textarea {
+  width: 100%;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #e2e8f0;
+  padding: 10px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.eq-modal-textarea:focus {
+  border-color: var(--accent);
+}
+
+.eq-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eq-modal-hint {
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .element-equation-body {

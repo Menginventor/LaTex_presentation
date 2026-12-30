@@ -5,7 +5,7 @@ import {
   buildAnimationSchedule,
   computeSlideElementStates,
 } from '../engine/animationEngine';
-import { SlideElementView } from './SlideElementView';
+import { SlideStageContent } from './SlideStageContent';
 
 interface PresenterModeProps {
   deck: PresentationDeck;
@@ -160,15 +160,14 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
         className="presenter-stage"
         style={{ backgroundColor: slide.bg }}
       >
-        {slide.elements.map((el) => (
-          <SlideElementView
-            key={el.id}
-            element={el}
-            scale={scale}
-            renderState={elementStates[el.id]}
-            isEditorMode={false}
-          />
-        ))}
+        <SlideStageContent
+          slide={slide}
+          scale={scale}
+          slideNumber={slideIndex + 1}
+          totalSlides={deck.slides.length}
+          elementStates={elementStates}
+          isEditorMode={false}
+        />
       </div>
 
       <div className="presenter-hud" onClick={(e) => e.stopPropagation()}>

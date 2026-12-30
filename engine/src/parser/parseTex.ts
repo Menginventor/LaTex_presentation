@@ -188,11 +188,164 @@ function parseAnimationsBlock(block: string, warnings: string[]): AnimationStep[
   return animations;
 }
 
+function parseElementsSegment(
+  segment: string,
+  slideIndex: number,
+  state: { elCounter: number; colGroupCounter: number },
+  warnings: string[],
+  colMeta?: { colGroup: string; colIndex: number; colWidth?: number; colGap?: number }
+): SlideElement[] {
+  const elements: SlideElement[] = [];
+  let i = 0;
+
+  while (i < segment.length) {
+    const slash = segment.indexOf('\\', i);
+    if (slash === -1) break;
+
+    const rest = segment.slice(slash);
+
+    // Check for \begin{columns} ... \end{columns}
+    if (!colMeta && rest.startsWith('\\begin{columns}')) {
+      let cursor = slash + '\\begin{columns}'.length;
+      while (cursor < segment.length && /\s/.test(segment[cursor])) cursor++;
+      let colsOpts: Record<string, string> = {};
+      if (segment[cursor] === '[') {
+        const optBlock = readBalanced(segment, cursor, '[', ']');
+        if (optBlock) {
+          colsOpts = parseOptions(optBlock.content);
+          cursor = optBlock.endIndex;
+        }
+      }
+      const endCols = segment.indexOf('\\end{columns}', cursor);
+      if (endCols === -1) {
+        warnings.push(`Missing \\end{columns} on slide ${slideIndex + 1}`);
+        break;
+      }
+      const colsBody = segment.slice(cursor, endCols);
+      const groupId = colsOpts.id || `cols-${++state.colGroupCounter}`;
+      const colGap = num(colsOpts.gap, 3);
+
+      // Parse \begin{column}[w=...] ... \end{column}
+      let cPos = 0;
+      let colIdx = 0;
+      while (cPos < colsBody.length) {
+        const colStart = colsBody.indexOf('\\begin{column}', cPos);
+        if (colStart === -1) break;
+        let cc = colStart + '\\begin{column}'.length;
+        while (cc < colsBody.length && /\s/.test(colsBody[cc])) cc++;
+        let colOpts: Record<string, string> = {};
+        if (colsBody[cc] === '[') {
+          const ob = readBalanced(colsBody, cc, '[', ']');
+          if (ob) {
+            colOpts = parseOptions(ob.content);
+            cc = ob.endIndex;
+          }
+        }
+        const colEnd = colsBody.indexOf('\\end{column}', cc);
+        if (colEnd === -1) {
+          warnings.push(`Missing \\end{column} on slide ${slideIndex + 1}`);
+          break;
+        }
+        const colBody = colsBody.slice(cc, colEnd);
+        const colWidth = colOpts.w ? num(colOpts.w, 48) : undefined;
+        const colEls = parseElementsSegment(colBody, slideIndex, state, warnings, {
+          colGroup: groupId,
+          colIndex: colIdx,
+          colWidth,
+          colGap,
+        });
+        elements.push(...colEls);
+        colIdx++;
+        cPos = colEnd + '\\end{column}'.length;
+      }
+
+      i = endCols + '\\end{columns}'.length;
+      continue;
+    }
+
+    const cmdMatch = rest.match(/^\\(text|eq|img|widget|vspace)\b/);
+    if (!cmdMatch) {
+      i = slash + 1;
+      continue;
+    }
+
+    const cmd = cmdMatch[1] as 'text' | 'eq' | 'img' | 'widget' | 'vspace';
+    let cursor = slash + cmd.length + 1;
+    while (cursor < segment.length && /\s/.test(segment[cursor])) cursor++;
+
+    let opts: Record<string, string> = {};
+    if (segment[cursor] === '[') {
+      const optBlock = readBalanced(segment, cursor, '[', ']');
+      if (optBlock) {
+        opts = parseOptions(optBlock.content);
+        cursor = optBlock.endIndex;
+      }
+    }
+
+    while (cursor < segment.length && /\s/.test(segment[cursor])) cursor++;
+
+    let content = '';
+    if (segment[cursor] === '{') {
+      const contentBlock = readBalanced(segment, cursor, '{', '}');
+      if (contentBlock) {
+        content = cleanBlockContent(contentBlock.content);
+        cursor = contentBlock.endIndex;
+      } else {
+        warnings.push(`Unclosed brace in \\${cmd} on slide ${slideIndex + 1}`);
+        break;
+      }
+    }
+
+    const id = opts.id || `s${slideIndex + 1}-el${state.elCounter++}`;
+    const type =
+      cmd === 'text'
+        ? 'text'
+        : cmd === 'eq'
+        ? 'equation'
+        : cmd === 'widget'
+        ? 'widget'
+        : cmd === 'vspace'
+        ? 'vspace'
+        : 'image';
+
+    const element: SlideElement = {
+      id,
+      type,
+      x: num(opts.x, 10),
+      y: num(opts.y, 20),
+      w: num(opts.w, type === 'vspace' ? 100 : type === 'image' ? 40 : colMeta ? 100 : 100),
+      h: num(opts.h, type === 'vspace' ? 4 : type === 'image' ? 40 : 18),
+      content,
+      fontSize: opts.size ? num(opts.size, type === 'equation' ? 32 : 24) : type === 'equation' ? 32 : 24,
+      color: opts.color || '#0f172a',
+      bg: opts.bg || undefined,
+      align: (opts.align as TextAlign) || (type === 'equation' ? 'center' : 'left'),
+      bold: bool(opts.bold, false),
+      italic: bool(opts.italic, false),
+      fit: (opts.fit as ImageFit) || 'contain',
+      caption: opts.caption || undefined,
+      float: bool(opts.float, false) || undefined,
+      ...(colMeta
+        ? {
+            colGroup: colMeta.colGroup,
+            colIndex: colMeta.colIndex,
+            colWidth: colMeta.colWidth,
+            colGap: colMeta.colGap,
+          }
+        : {}),
+    };
+
+    elements.push(element);
+    i = cursor;
+  }
+
+  return elements;
+}
+
 function parseSlideBody(body: string, slideIndex: number, warnings: string[]): {
   elements: SlideElement[];
   animations: AnimationStep[];
 } {
-  const elements: SlideElement[] = [];
   let animations: AnimationStep[] = [];
 
   // Extract \begin{animations} ... \end{animations}
@@ -204,78 +357,12 @@ function parseSlideBody(body: string, slideIndex: number, warnings: string[]): {
     bodyWithoutAnims = bodyWithoutAnims.replace(match[0], '');
   }
 
-  // Scan for \text, \eq, \img commands
-  let i = 0;
-  let elCounter = 1;
-  while (i < bodyWithoutAnims.length) {
-    const slash = bodyWithoutAnims.indexOf('\\', i);
-    if (slash === -1) break;
-
-    const rest = bodyWithoutAnims.slice(slash);
-    const cmdMatch = rest.match(/^\\(text|eq|img|widget)\b/);
-    if (!cmdMatch) {
-      i = slash + 1;
-      continue;
-    }
-
-    const cmd = cmdMatch[1] as 'text' | 'eq' | 'img' | 'widget';
-    let cursor = slash + cmd.length + 1;
-    while (cursor < bodyWithoutAnims.length && /\s/.test(bodyWithoutAnims[cursor])) cursor++;
-
-    let opts: Record<string, string> = {};
-    if (bodyWithoutAnims[cursor] === '[') {
-      const optBlock = readBalanced(bodyWithoutAnims, cursor, '[', ']');
-      if (optBlock) {
-        opts = parseOptions(optBlock.content);
-        cursor = optBlock.endIndex;
-      }
-    }
-
-    while (cursor < bodyWithoutAnims.length && /\s/.test(bodyWithoutAnims[cursor])) cursor++;
-
-    let content = '';
-    if (bodyWithoutAnims[cursor] === '{') {
-      const contentBlock = readBalanced(bodyWithoutAnims, cursor, '{', '}');
-      if (contentBlock) {
-        content = cleanBlockContent(contentBlock.content);
-        cursor = contentBlock.endIndex;
-      } else {
-        warnings.push(`Unclosed brace in \\${cmd} on slide ${slideIndex + 1}`);
-        break;
-      }
-    }
-
-    const id = opts.id || `s${slideIndex + 1}-el${elCounter++}`;
-    const type =
-      cmd === 'text'
-        ? 'text'
-        : cmd === 'eq'
-        ? 'equation'
-        : cmd === 'widget'
-        ? 'widget'
-        : 'image';
-
-    const element: SlideElement = {
-      id,
-      type,
-      x: num(opts.x, 10),
-      y: num(opts.y, 20),
-      w: num(opts.w, type === 'image' ? 40 : 60),
-      h: num(opts.h, type === 'image' ? 40 : 18),
-      content,
-      fontSize: opts.size ? num(opts.size, type === 'equation' ? 32 : 24) : type === 'equation' ? 32 : 24,
-      color: opts.color || '#f8fafc',
-      bg: opts.bg || undefined,
-      align: (opts.align as TextAlign) || (type === 'equation' ? 'center' : 'left'),
-      bold: bool(opts.bold, false),
-      italic: bool(opts.italic, false),
-      fit: (opts.fit as ImageFit) || 'contain',
-      caption: opts.caption || undefined,
-    };
-
-    elements.push(element);
-    i = cursor;
-  }
+  const elements = parseElementsSegment(
+    bodyWithoutAnims,
+    slideIndex,
+    { elCounter: 1, colGroupCounter: 0 },
+    warnings
+  );
 
   return { elements, animations };
 }
@@ -330,6 +417,8 @@ export function parseTexDeck(source: string): ParseResult {
       id: slideOpts.id || `s${slideIdx + 1}`,
       title: slideOpts.title || `Slide ${slideIdx + 1}`,
       bg: slideOpts.bg || (theme === 'dark' ? '#0f172a' : '#ffffff'),
+      layout: slideOpts.layout === 'flow' ? 'flow' : 'canvas',
+      margin: slideOpts.margin ? num(slideOpts.margin, 6) : 6,
       elements,
       animations,
     });

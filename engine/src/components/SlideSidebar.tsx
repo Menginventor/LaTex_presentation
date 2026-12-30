@@ -1,7 +1,7 @@
 import React from 'react';
 import { Copy, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
 import type { Slide } from '../parser/types';
-import { SlideElementView } from './SlideElementView';
+import { SlideStageContent } from './SlideStageContent';
 
 interface SlideSidebarProps {
   slides: Slide[];
@@ -83,9 +83,7 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
               </div>
 
               <div className="slide-thumb-preview" style={{ backgroundColor: slide.bg }}>
-                {slide.elements.map((el) => (
-                  <SlideElementView key={el.id} element={el} scale={0.18} />
-                ))}
+                <SlideStageContent slide={slide} scale={0.18} />
               </div>
 
               {slide.animations.length > 0 && (

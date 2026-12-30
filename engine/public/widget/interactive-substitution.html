@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Equation Morphing — Section 5</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff; color: #0f172a; overflow: hidden;
+    }
+    .widget {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .step-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .step-pill {
+      padding: 4px 10px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: #475569; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 150ms ease;
+    }
+    .step-pill:hover { border-color: #94a3b8; color: #0f172a; }
+    .step-pill.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .step-pill.done { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+
+    .controls { display: flex; align-items: center; gap: 6px; }
+    .btn {
+      padding: 4px 11px; border-radius: 7px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: #334155; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 140ms ease; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; border-color: #1d4ed8; }
+    .btn-emerald { background: #059669; border-color: #059669; color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+    .btn-amber { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+    .btn-amber:hover:not(:disabled) { background: #fef3c7; }
+
+    /* Main interactive morphing stage */
+    .stage {
+      position: relative; flex: 1 1 0; min-height: 0;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 12px 14px 16px;
+      background: radial-gradient(circle at 50% 62%, #f8fbff 0%, #ffffff 72%);
+      border: 1.5px solid #e2e8f0; border-radius: 10px;
+      overflow: hidden;
+    }
+    svg.edge-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 6; overflow: visible;
+    }
+
+    /* Ghost layer for smoothly fading out replaced terms */
+    .ghost-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4; overflow: hidden;
+    }
+    .ghost-token {
+      position: absolute;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 7px; padding: 2px 6px;
+      background: #fef3c7; border: 1.5px solid #f59e0b; color: #92400e;
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+    }
+
+    /* Top tray: Substitution Rule Chips (sources of visual edges) */
+    .rule-tray {
+      position: relative; z-index: 8;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .rule-header {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #64748b; display: flex; align-items: center; gap: 8px;
+    }
+    .phase-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+    }
+    .phase-badge.ready { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+    .phase-badge.morphed { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+
+    .rule-chips {
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
+    }
+    .rule-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 9px;
+      background: #ffffff; border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 15px; color: #0f172a;
+      cursor: pointer; transition: transform 150ms ease, box-shadow 150ms ease, opacity 180ms ease;
+    }
+    .rule-chip:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14); }
+    .rule-chip .rc-arrow { font-family: Inter, sans-serif; font-size: 12px; font-weight: 800; opacity: 0.65; }
+    .rule-chip.c-blue    { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+    .rule-chip.c-emerald { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .rule-chip.c-rose    { border-color: #fda4af; background: #fff1f2; color: #be123c; }
+    .rule-chip.c-violet  { border-color: #c4b5fd; background: #f5f3ff; color: #5b21b6; }
+    .rule-chip.c-amber   { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+    .rule-chip.c-teal    { border-color: #5eead4; background: #f0fdfa; color: #115e59; }
+    .rule-chip.is-dimmed { opacity: 0.25; }
+
+    /* Centerpiece: Single Morphing Equation */
+    .eq-arena {
+      position: relative; z-index: 5;
+      flex: 1 1 0; display: flex; align-items: center; justify-content: center;
+      padding: 18px 8px 6px;
+    }
+    .eq-line {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 27px; line-height: 1.45; color: #0f172a;
+      display: inline-flex; align-items: center; justify-content: center; flex-wrap: nowrap;
+      gap: 3px; white-space: nowrap;
+      transition: font-size 360ms ease;
+    }
+    .eq-line.sz-md { font-size: 22.5px; }
+    .eq-line.sz-sm { font-size: 19.5px; }
+
+    .part {
+      display: inline-flex; align-items: center; gap: 2px;
+      will-change: transform, opacity;
+    }
+    .op { margin: 0 2px; color: #334155; }
+    .paren { font-size: 1.25em; font-weight: 400; color: #334155; line-height: 1; }
+    .paren-lg { font-size: 1.55em; font-weight: 300; color: #334155; line-height: 0.9; }
+    .frac {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; margin: 0 2px; font-size: 0.84em; line-height: 1.1;
+    }
+    .frac .num { padding: 0 3px 1px; border-bottom: 1.4px solid currentColor; }
+    .frac .den { padding: 1px 3px 0; }
+    .lim-box {
+      display: inline-flex; flex-direction: column; align-items: center;
+      vertical-align: middle; line-height: 0.92; margin-right: 4px;
+    }
+    .lim-box .lim-top { font-size: 0.95em; }
+    .lim-box .lim-sub { font-size: 0.56em; color: #475569; }
+
+    /* Highlighted target / morphed token inside the single equation */
+    .tok {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 2px 7px; border-radius: 7px;
+      cursor: pointer; position: relative;
+      transition: background 240ms ease, border-color 240ms ease, color 240ms ease, opacity 180ms ease, box-shadow 200ms ease;
+    }
+    .tok.target {
+      background: #fef3c7; border: 1.8px solid #f59e0b; color: #92400e;
+      animation: targetPulse 1.8s infinite;
+    }
+    .tok.target.c-blue    { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .tok.target.c-emerald { background: #ecfdf5; border-color: #059669; color: #065f46; }
+    .tok.target.c-rose    { background: #fff1f2; border-color: #e11d48; color: #be123c; }
+    .tok.target.c-violet  { background: #f5f3ff; border-color: #7c3aed; color: #5b21b6; }
+    .tok.target.c-amber   { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    .tok.target.c-teal    { background: #f0fdfa; border-color: #0d9488; color: #115e59; }
+
+    .tok.morphed {
+      background: #ecfdf5; border: 1.8px solid #059669; color: #065f46;
+      box-shadow: 0 3px 12px rgba(5, 150, 105, 0.16);
+    }
+    .tok.morphed.c-blue    { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; box-shadow: 0 3px 12px rgba(37,99,235,0.16); }
+    .tok.morphed.c-emerald { background: #ecfdf5; border-color: #059669; color: #065f46; }
+    .tok.morphed.c-rose    { background: #fff1f2; border-color: #e11d48; color: #be123c; box-shadow: 0 3px 12px rgba(225,29,72,0.14); }
+    .tok.morphed.c-violet  { background: #f5f3ff; border-color: #7c3aed; color: #5b21b6; box-shadow: 0 3px 12px rgba(124,58,237,0.14); }
+    .tok.morphed.c-amber   { background: #fffbeb; border-color: #d97706; color: #92400e; box-shadow: 0 3px 12px rgba(217,119,6,0.14); }
+    .tok.morphed.c-teal    { background: #f0fdfa; border-color: #0d9488; color: #115e59; box-shadow: 0 3px 12px rgba(13,148,136,0.14); }
+
+    .tok.is-dimmed { opacity: 0.25; }
+    .tok.is-hovered { box-shadow: 0 4px 16px rgba(37, 99, 235, 0.28); }
+
+    @keyframes targetPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.06); }
+    }
+
+    .final-box {
+      padding: 4px 12px; border-radius: 9px;
+      background: #ecfdf5; border: 2px solid #059669; color: #065f46; font-weight: 700;
+    }
+
+    /* Footer */
+    .footer-bar {
+      padding: 6px 12px; border-radius: 8px; font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; flex-shrink: 0;
+    }
+    .footer-tip { font-size: 11px; color: #64748b; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="topbar">
+      <div class="step-pills" id="stepPills"></div>
+      <div class="controls">
+        <button class="btn" id="prevBtn">◀ Prev</button>
+        <button class="btn btn-primary" id="morphBtn">Morph ✨</button>
+        <button class="btn" id="nextBtn">Next ▶</button>
+        <button class="btn btn-amber" id="playBtn">▶ Play All</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <svg class="edge-layer" id="edgeSvg"></svg>
+      <div class="ghost-layer" id="ghostLayer"></div>
+
+      <div class="rule-tray">
+        <div class="rule-header">
+          <span id="stepTitle">Step 1 of 5</span>
+          <span class="phase-badge ready" id="phaseBadge">Highlighted — ready to morph</span>
+        </div>
+        <div class="rule-chips" id="ruleChips"></div>
+      </div>
+
+      <div class="eq-arena">
+        <div class="eq-line" id="eqLine"></div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div id="insightText"></div>
+      <div class="footer-tip">Click <strong>Morph ✨</strong> or click any highlighted term to morph in-place</div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    const COLORS = {
+      blue:    { stroke: '#2563eb', bg: '#eff6ff', text: '#1d4ed8' },
+      emerald: { stroke: '#059669', bg: '#ecfdf5', text: '#065f46' },
+      rose:    { stroke: '#e11d48', bg: '#fff1f2', text: '#be123c' },
+      violet:  { stroke: '#7c3aed', bg: '#f5f3ff', text: '#5b21b6' },
+      amber:   { stroke: '#d97706', bg: '#fffbeb', text: '#b45309' },
+      teal:    { stroke: '#0d9488', bg: '#f0fdfa', text: '#115e59' },
+    };
+
+    const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const P = (key, html) => `<span class="part" data-key="${key}">${html}</span>`;
+    const T = (subId, color, state, html) =>
+      `<span class="part tok ${state} c-${color}" data-sub="${subId}" data-key="sub-${subId}">${html}</span>`;
+
+    /*
+      5 continuous morphing steps on ONE live equation:
+      Each step defines:
+        - beforeHtml (target terms highlighted, persistent parts tagged with data-key)
+        - afterHtml  (target terms morphed in-place, same persistent data-key so FLIP glides them!)
+        - rules      (chips above the equation; visual SVG edges connect each chip -> its data-sub token!)
+    */
+    const STEPS = [
+      {
+        pill: '1. Taylor φ_Y(u)',
+        title: 'Step 1 (5.1 → 5.2): Expand φ_Y(u) around u = 0',
+        beforeSize: '',
+        afterSize: 'sz-sm',
+        rules: [
+          {
+            id: 'r1', color: 'blue',
+            from: '<i>φ<sub>Y</sub></i>(<i>u</i>)',
+            to: `<i>φ<sub>Y</sub></i>(0) + <i>φ<sub>Y</sub></i>′(0)<i>u</i> + ${frac('<i>φ<sub>Y</sub></i>″(0)','2!')}<i>u</i>² + ${frac('<i>φ<sub>Y</sub></i>‴(0)','3!')}<i>u</i>³ + ${frac('<i>φ<sub>Y</sub></i><sup>(4)</sup>(0)','4!')}<i>u</i>⁴ + <i>o</i>(<i>u</i>⁴)`
+          }
+        ],
+        beforeHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          T('r1', 'blue', 'target', '<i>φ<sub>Y</sub></i>(<i>u</i>)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        afterHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          T('r1', 'blue', 'morphed', `<i>φ<sub>Y</sub></i>(0) + <i>φ<sub>Y</sub></i>′(0)<i>u</i> + ${frac('<i>φ<sub>Y</sub></i>″(0)','2!')}<i>u</i>² + ${frac('<i>φ<sub>Y</sub></i>‴(0)','3!')}<i>u</i>³ + ${frac('<i>φ<sub>Y</sub></i><sup>(4)</sup>(0)','4!')}<i>u</i>⁴ + <i>o</i>(<i>u</i>⁴)`),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        insight: '<strong>Step 1:</strong> With <em>u = t/√n → 0</em>, watch <em>φ<sub>Y</sub>(u)</em> expand in-place inside <em>n ln(·)</em> into its Taylor polynomial around 0.'
+      },
+      {
+        pill: '2. Derivatives',
+        title: 'Step 2 (5.3 → 5.4): Substitute φ_Y^(k)(0) = i^k E[Y^k]',
+        beforeSize: 'sz-sm',
+        afterSize: 'sz-md',
+        rules: [
+          { id: 'd0', color: 'emerald', from: '<i>φ<sub>Y</sub></i>(0)', to: '1' },
+          { id: 'd1', color: 'rose',    from: '<i>φ<sub>Y</sub></i>′(0)', to: '0' },
+          { id: 'd2', color: 'blue',    from: '<i>φ<sub>Y</sub></i>″(0)', to: '−1' },
+          { id: 'd3', color: 'violet',  from: '<i>φ<sub>Y</sub></i>‴(0)', to: '−<i>i</i><b>E</b>[<i>Y</i>³]' },
+          { id: 'd4', color: 'amber',   from: '<i>φ<sub>Y</sub></i><sup>(4)</sup>(0)', to: '<b>E</b>[<i>Y</i>⁴]' },
+        ],
+        beforeHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          T('d0', 'emerald', 'target', '<i>φ<sub>Y</sub></i>(0)'),
+          P('p1', '<span class="op">+</span>'),
+          T('d1', 'rose', 'target', '<i>φ<sub>Y</sub></i>′(0)<i>u</i>'),
+          P('p2', '<span class="op">+</span>'),
+          T('d2', 'blue', 'target', `${frac('<i>φ<sub>Y</sub></i>″(0)', '2!')}<i>u</i>²`),
+          P('p3', '<span class="op">+</span>'),
+          T('d3', 'violet', 'target', `${frac('<i>φ<sub>Y</sub></i>‴(0)', '3!')}<i>u</i>³`),
+          P('p4', '<span class="op">+</span>'),
+          T('d4', 'amber', 'target', `${frac('<i>φ<sub>Y</sub></i><sup>(4)</sup>(0)', '4!')}<i>u</i>⁴`),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>u</i>⁴)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        afterHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          T('d0', 'emerald', 'morphed', '1'),
+          T('d2', 'blue', 'morphed', `− ${frac('<i>u</i>²', '2')}`),
+          T('d3', 'violet', 'morphed', `− ${frac('<i>i</i><b>E</b>[<i>Y</i>³]', '6')}<i>u</i>³`),
+          T('d4', 'amber', 'morphed', `+ ${frac('<b>E</b>[<i>Y</i>⁴]', '24')}<i>u</i>⁴`),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>u</i>⁴)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        insight: '<strong>Step 2:</strong> Because <b>E</b>[<em>Y</em>]=0, the linear term <em>φ<sub>Y</sub>′(0)u</em> vanishes completely while the remaining terms glide together!'
+      },
+      {
+        pill: '3. u = t/√n',
+        title: 'Step 3 (5.5): Substitute u = t / √n',
+        beforeSize: 'sz-md',
+        afterSize: 'sz-sm',
+        rules: [
+          { id: 'u2', color: 'blue',   from: '<i>u</i>²', to: `${frac('<i>t</i>²', '<i>n</i>')}` },
+          { id: 'u3', color: 'violet', from: '<i>u</i>³', to: `${frac('<i>t</i>³', '<i>n</i><sup>3/2</sup>')}` },
+          { id: 'u4', color: 'amber',  from: '<i>u</i>⁴', to: `${frac('<i>t</i>⁴', '<i>n</i>²')}` },
+        ],
+        beforeHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          P('one', '1'),
+          P('m2', '<span class="op">−</span>'),
+          P('c2', frac('1', '2')),
+          T('u2', 'blue', 'target', '<i>u</i>²'),
+          P('m3', '<span class="op">−</span>'),
+          P('c3', frac('<i>i</i><b>E</b>[<i>Y</i>³]', '6')),
+          T('u3', 'violet', 'target', '<i>u</i>³'),
+          P('m4', '<span class="op">+</span>'),
+          P('c4', frac('<b>E</b>[<i>Y</i>⁴]', '24')),
+          T('u4', 'amber', 'target', '<i>u</i>⁴'),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>u</i>⁴)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        afterHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nln', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          P('one', '1'),
+          P('m2', '<span class="op">−</span>'),
+          P('c2', frac('1', '2')),
+          T('u2', 'blue', 'morphed', frac('<i>t</i>²', '<i>n</i>')),
+          P('m3', '<span class="op">−</span>'),
+          P('c3', frac('<i>i</i><b>E</b>[<i>Y</i>³]', '6')),
+          T('u3', 'violet', 'morphed', frac('<i>t</i>³', '<i>n</i><sup>3/2</sup>')),
+          P('m4', '<span class="op">+</span>'),
+          P('c4', frac('<b>E</b>[<i>Y</i>⁴]', '24')),
+          T('u4', 'amber', 'morphed', frac('<i>t</i>⁴', '<i>n</i>²')),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>n</i><sup>−2</sup>)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        insight: '<strong>Step 3:</strong> Substituting <em>u = t/√n</em> morphs each power of <em>u</em> into powers of <em>n</em>: quadratic is <em>O(n⁻¹)</em>, higher terms are <em>O(n⁻³/²)</em>.'
+      },
+      {
+        pill: '4. Log Term-Match',
+        title: 'Step 4 (5.6a): Match Powers of n in ln(1 + z) = z − z²/2 + …',
+        beforeSize: 'sz-sm',
+        afterSize: 'sz-sm',
+        rules: [
+          { id: 'm1', color: 'blue',   from: '<i>n</i><sup>−1</sup>',   to: `−${frac('<i>t</i>²','2<i>n</i>')} (from <i>z</i>)` },
+          { id: 'm2', color: 'violet', from: '<i>n</i><sup>−3/2</sup>', to: `−${frac('<i>i</i><b>E</b>[<i>Y</i>³]','6<i>n</i><sup>3/2</sup>')}<i>t</i>³ (from <i>z</i>)` },
+          { id: 'm3', color: 'amber',  from: '<i>n</i><sup>−2</sup>',   to: `${frac('<b>E</b>[<i>Y</i>⁴]−3','24<i>n</i>²')}<i>t</i>⁴ (<i>z</i> − <i>z</i>²/2)` },
+        ],
+        beforeHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nf', '<i>n</i> ln'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          P('one', '1'),
+          T('m1', 'blue', 'target', `− ${frac('<i>t</i>²','2<i>n</i>')}`),
+          T('m2', 'violet', 'target', `− ${frac('<i>i</i><b>E</b>[<i>Y</i>³]','6<i>n</i><sup>3/2</sup>')}<i>t</i>³`),
+          T('m3', 'amber', 'target', `+ ${frac('<b>E</b>[<i>Y</i>⁴]','24<i>n</i>²')}<i>t</i>⁴`),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>n</i><sup>−2</sup>)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        afterHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          P('nf', '<i>n</i> ·'),
+          P('lp', '<span class="paren-lg">(</span>'),
+          T('m1', 'blue', 'morphed', `− ${frac('<i>t</i>²','2<i>n</i>')}`),
+          T('m2', 'violet', 'morphed', `− ${frac('<i>i</i><b>E</b>[<i>Y</i>³]','6<i>n</i><sup>3/2</sup>')}<i>t</i>³`),
+          T('m3', 'amber', 'morphed', `+ ${frac('<b>E</b>[<i>Y</i>⁴] − 3','24<i>n</i>²')}<i>t</i>⁴`),
+          P('oterm', '<span class="op">+</span> <i>o</i>(<i>n</i><sup>−2</sup>)'),
+          P('rp', '<span class="paren-lg">)</span>'),
+        ].join(''),
+        insight: '<strong>Step 4 (Term Matching):</strong> Matching powers of <em>n</em> between <em>z</em> and <em>−z²/2 = −3t⁴/(24n²)</em> combines the <em>n⁻²</em> terms into excess kurtosis <em>(<b>E</b>[Y⁴]−3)/(24n²)</em>!'
+      },
+      {
+        pill: '5. Limit n → ∞',
+        title: 'Step 5 (5.6b): Multiply by n, Take n → ∞, & Exponentiate',
+        beforeSize: 'sz-sm',
+        afterSize: '',
+        rules: [
+          { id: 'c1', color: 'emerald', from: `<i>n</i> · (−${frac('<i>t</i>²','2<i>n</i>')})`, to: `−${frac('<i>t</i>²','2')}` },
+          { id: 'c2', color: 'rose',    from: `<i>n</i> · (<i>n</i><sup>−3/2</sup>, <i>n</i><sup>−2</sup>)`, to: `<i>O</i>(${frac('1','√<i>n</i>')}) → 0` },
+        ],
+        beforeHtml: () => [
+          P('lhs', 'ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          T('c1', 'emerald', 'target', `− ${frac('<i>t</i>²','2')}`),
+          T('c2', 'rose', 'target', `− ${frac('<i>i</i><b>E</b>[<i>Y</i>³]','6√<i>n</i>')}<i>t</i>³ + ${frac('<b>E</b>[<i>Y</i>⁴]−3','24<i>n</i>')}<i>t</i>⁴ + <i>o</i>(<i>n</i><sup>−1</sup>)`),
+        ].join(''),
+        afterHtml: () => [
+          P('lhs', '<span class="lim-box"><span class="lim-top">lim</span><span class="lim-sub"><i>n</i>→∞</span></span> ln(<i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>))'),
+          P('eq', '<span class="op">=</span>'),
+          T('c1', 'emerald', 'morphed', `− ${frac('<i>t</i>²','2')}`),
+          P('arr', '<span class="op">&nbsp;⇒&nbsp;</span>'),
+          P('fin', `<span class="final-box"><i>φ<sub>Z<sub>n</sub></sub></i>(<i>t</i>) → <i>e</i><sup>−<i>t</i>²/2</sup></span>`),
+        ].join(''),
+        insight: '<strong>Step 5:</strong> After multiplying by <em>n</em>, skewness <em>O(n⁻¹/²)</em> and excess kurtosis <em>O(n⁻¹)</em> vanish as <em>n → ∞</em>, leaving the Gaussian CF <em>e<sup>−t²/2</sup></em>!'
+      }
+    ];
+
+    let stepIdx = 0;
+    let morphed = false;
+    let hoveredId = null;
+    let playTimer = null;
+
+    function buildPills() {
+      const wrap = document.getElementById('stepPills');
+      wrap.innerHTML = STEPS.map((s, i) =>
+        `<button class="step-pill" data-idx="${i}">${s.pill}</button>`
+      ).join('');
+      wrap.querySelectorAll('.step-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          stepIdx = Number(btn.dataset.idx);
+          morphed = false;
+          hoveredId = null;
+          renderInstant();
+        });
+      });
+    }
+
+    function updateChrome() {
+      const step = STEPS[stepIdx];
+      document.querySelectorAll('.step-pill').forEach((b, i) => {
+        b.classList.toggle('active', i === stepIdx);
+        b.classList.toggle('done', i < stepIdx || (i === stepIdx && morphed));
+      });
+      document.getElementById('prevBtn').disabled = stepIdx === 0 && !morphed;
+      document.getElementById('nextBtn').disabled = stepIdx === STEPS.length - 1 && morphed;
+
+      const morphBtn = document.getElementById('morphBtn');
+      if (!morphed) {
+        morphBtn.textContent = 'Morph ✨';
+        morphBtn.className = 'btn btn-primary';
+      } else {
+        morphBtn.textContent = '↺ Undo Morph';
+        morphBtn.className = 'btn btn-emerald';
+      }
+
+      document.getElementById('stepTitle').textContent = step.title;
+      const badge = document.getElementById('phaseBadge');
+      badge.textContent = morphed ? '✓ Morphed in-place' : 'Highlighted — click Morph ✨';
+      badge.className = 'phase-badge ' + (morphed ? 'morphed' : 'ready');
+      document.getElementById('insightText').innerHTML = step.insight;
+
+      // Render rule chips
+      const chipsWrap = document.getElementById('ruleChips');
+      chipsWrap.innerHTML = step.rules.map((r) => `
+        <div class="rule-chip c-${r.color}" data-sub="${r.id}">
+          <span>${r.from}</span>
+          <span class="rc-arrow">↦</span>
+          <span>${r.to}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderInstant() {
+      updateChrome();
+      const step = STEPS[stepIdx];
+      const eqLine = document.getElementById('eqLine');
+      document.getElementById('ghostLayer').innerHTML = '';
+      eqLine.className = 'eq-line ' + (morphed ? step.afterSize : step.beforeSize);
+      eqLine.innerHTML = morphed ? step.afterHtml() : step.beforeHtml();
+      bindInteractions();
+      requestAnimationFrame(() => drawEdges(false));
+    }
+
+    // True FLIP in-place morphing animation!
+    function performMorph(toMorphed) {
+      const step = STEPS[stepIdx];
+      const stage = document.getElementById('stage');
+      const eqLine = document.getElementById('eqLine');
+      const ghostLayer = document.getElementById('ghostLayer');
+      const stageRect = stage.getBoundingClientRect();
+
+      // 1. FIRST: snapshot bounding rects of all parts & substituted tokens
+      const firstRects = new Map();
+      const oldSubSnapshots = [];
+      eqLine.querySelectorAll('[data-key]').forEach((el) => {
+        const key = el.getAttribute('data-key');
+        const rect = el.getBoundingClientRect();
+        firstRects.set(key, rect);
+        if (el.hasAttribute('data-sub')) {
+          oldSubSnapshots.push({
+            subId: el.getAttribute('data-sub'),
+            rect,
+            html: el.innerHTML,
+            fontSize: getComputedStyle(el).fontSize,
+          });
+        }
+      });
+
+      // 2. Update state & swap DOM to LAST
+      morphed = toMorphed;
+      updateChrome();
+      eqLine.className = 'eq-line ' + (morphed ? step.afterSize : step.beforeSize);
+      eqLine.innerHTML = morphed ? step.afterHtml() : step.beforeHtml();
+
+      // Spawn ghost tokens for terms that vanished or are being replaced
+      ghostLayer.innerHTML = '';
+      oldSubSnapshots.forEach((snap) => {
+        const ghost = document.createElement('div');
+        ghost.className = 'ghost-token';
+        ghost.innerHTML = snap.html;
+        ghost.style.left = `${snap.rect.left - stageRect.left}px`;
+        ghost.style.top = `${snap.rect.top - stageRect.top}px`;
+        ghost.style.fontSize = snap.fontSize;
+        ghost.style.opacity = '0.92';
+        ghost.style.transform = 'translate(0, 0) scale(1)';
+        ghostLayer.appendChild(ghost);
+        requestAnimationFrame(() => {
+          ghost.style.opacity = '0';
+          ghost.style.transform = toMorphed ? 'translateY(-18px) scale(0.75)' : 'translateY(16px) scale(0.75)';
+        });
+      });
+
+      // 3. LAST & INVERT: glide persistent tokens smoothly, morph substituted tokens from old rect!
+      const animatedEls = [];
+      eqLine.querySelectorAll('[data-key]').forEach((el) => {
+        const key = el.getAttribute('data-key');
+        const lastRect = el.getBoundingClientRect();
+        const firstRect = firstRects.get(key);
+        const isSub = el.hasAttribute('data-sub');
+
+        if (firstRect) {
+          const dx = (firstRect.left + firstRect.width / 2) - (lastRect.left + lastRect.width / 2);
+          const dy = (firstRect.top + firstRect.height / 2) - (lastRect.top + lastRect.height / 2);
+          const sx = isSub ? Math.max(0.45, Math.min(1.6, firstRect.width / Math.max(1, lastRect.width))) : 1;
+          const sy = isSub ? Math.max(0.65, Math.min(1.4, firstRect.height / Math.max(1, lastRect.height))) : 1;
+
+          el.style.transition = 'none';
+          el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+          if (isSub) el.style.opacity = '0.15';
+          animatedEls.push(el);
+        } else {
+          // Brand new element (e.g. final Gaussian badge)
+          el.style.transition = 'none';
+          el.style.transform = 'translateX(14px) scale(0.85)';
+          el.style.opacity = '0';
+          animatedEls.push(el);
+        }
+      });
+
+      // Force reflow so browser registers inverted positions
+      eqLine.offsetHeight;
+
+      // 4. PLAY: animate smoothly to final layout
+      requestAnimationFrame(() => {
+        animatedEls.forEach((el) => {
+          el.style.transition = 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease';
+          el.style.transform = 'translate(0, 0) scale(1, 1)';
+          el.style.opacity = '1';
+        });
+      });
+
+      bindInteractions();
+      // Redraw SVG edges right after FLIP finishes (and once immediately)
+      drawEdges(true);
+      setTimeout(() => drawEdges(false), 580);
+    }
+
+    function bindInteractions() {
+      const stage = document.getElementById('stage');
+      stage.querySelectorAll('[data-sub]').forEach((el) => {
+        const id = el.getAttribute('data-sub');
+        el.addEventListener('mouseenter', () => { hoveredId = id; applyHover(); });
+        el.addEventListener('mouseleave', () => { hoveredId = null; applyHover(); });
+        el.addEventListener('click', () => {
+          stopAutoPlay();
+          performMorph(!morphed);
+        });
+      });
+    }
+
+    function applyHover() {
+      const stage = document.getElementById('stage');
+      stage.querySelectorAll('[data-sub]').forEach((el) => {
+        const id = el.getAttribute('data-sub');
+        el.classList.toggle('is-hovered', hoveredId !== null && id === hoveredId);
+        el.classList.toggle('is-dimmed', hoveredId !== null && id !== hoveredId);
+      });
+      document.querySelectorAll('#edgeSvg .edge-g').forEach((g) => {
+        const id = g.getAttribute('data-sub');
+        g.style.opacity = hoveredId === null ? '1' : (id === hoveredId ? '1' : '0.14');
+      });
+    }
+
+    // Draw curved SVG visual edges from each Rule Chip -> its exact token in the live equation
+    function drawEdges(animate) {
+      const svg = document.getElementById('edgeSvg');
+      const stageRect = document.getElementById('stage').getBoundingClientRect();
+      const step = STEPS[stepIdx];
+      if (!stageRect.width || !stageRect.height) return;
+
+      const defs = [];
+      const groups = [];
+
+      step.rules.forEach((rule, idx) => {
+        const chipEl = document.querySelector(`#ruleChips [data-sub="${rule.id}"]`);
+        const tokEl = document.querySelector(`#eqLine [data-sub="${rule.id}"]`);
+        if (!chipEl || !tokEl) return;
+
+        const cr = chipEl.getBoundingClientRect();
+        const tr = tokEl.getBoundingClientRect();
+        const c = COLORS[rule.color] || COLORS.blue;
+
+        const x1 = cr.left + cr.width / 2 - stageRect.left;
+        const y1 = cr.bottom - stageRect.top + 2;
+        const x2 = tr.left + tr.width / 2 - stageRect.left;
+        const y2 = tr.top - stageRect.top - 5;
+
+        const dy = Math.max(24, y2 - y1);
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy * 0.55).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy * 0.55).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const markerId = `arr-${rule.id}`;
+
+        defs.push(`
+          <marker id="${markerId}" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="${c.stroke}"/>
+          </marker>
+        `);
+
+        const estLen = Math.hypot(x2 - x1, y2 - y1) * 1.4;
+        const dashStyle = animate
+          ? `stroke-dasharray:${estLen.toFixed(0)};stroke-dashoffset:${estLen.toFixed(0)};animation:drawEdge 480ms ease ${idx * 60}ms forwards;`
+          : (morphed ? '' : 'stroke-dasharray: 5 4;');
+
+        groups.push(`
+          <g class="edge-g" data-sub="${rule.id}" style="transition: opacity 180ms ease;">
+            <path d="${d}" fill="none" stroke="${c.stroke}" stroke-opacity="${morphed ? 0.16 : 0.1}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="${d}" fill="none" stroke="${c.stroke}" stroke-width="${morphed ? 2.3 : 1.8}" stroke-opacity="${morphed ? 0.92 : 0.72}" marker-end="url(#${markerId})" style="${dashStyle}"/>
+            <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.2" fill="${c.stroke}"/>
+          </g>
+        `);
+      });
+
+      svg.innerHTML = `<defs><style>@keyframes drawEdge { to { stroke-dashoffset: 0; } }</style>${defs.join('')}</defs>${groups.join('')}`;
+      applyHover();
+    }
+
+    function stopAutoPlay() {
+      if (playTimer) {
+        clearTimeout(playTimer);
+        playTimer = null;
+      }
+      const btn = document.getElementById('playBtn');
+      btn.textContent = '▶ Play All';
+    }
+
+    function runAutoPlay() {
+      if (playTimer) {
+        stopAutoPlay();
+        return;
+      }
+      document.getElementById('playBtn').textContent = '⏹ Stop';
+      stepIdx = 0;
+      morphed = false;
+      renderInstant();
+
+      function tick() {
+        if (!morphed) {
+          performMorph(true);
+          playTimer = setTimeout(tick, 1750);
+        } else if (stepIdx < STEPS.length - 1) {
+          stepIdx++;
+          morphed = false;
+          renderInstant();
+          playTimer = setTimeout(tick, 1150);
+        } else {
+          stopAutoPlay();
+        }
+      }
+      playTimer = setTimeout(tick, 1000);
+    }
+
+    document.getElementById('morphBtn').addEventListener('click', () => {
+      stopAutoPlay();
+      performMorph(!morphed);
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      stopAutoPlay();
+      if (!morphed) {
+        performMorph(true);
+      } else if (stepIdx < STEPS.length - 1) {
+        stepIdx++;
+        morphed = false;
+        hoveredId = null;
+        renderInstant();
+      }
+    });
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      stopAutoPlay();
+      if (morphed) {
+        performMorph(false);
+      } else if (stepIdx > 0) {
+        stepIdx--;
+        morphed = true;
+        hoveredId = null;
+        renderInstant();
+      }
+    });
+
+    document.getElementById('playBtn').addEventListener('click', runAutoPlay);
+
+    new ResizeObserver(() => drawEdges(false)).observe(document.getElementById('stage'));
+    window.addEventListener('resize', () => drawEdges(false));
+
+    buildPills();
+    renderInstant();
+  </script>
+</body>
+</html>

@@ -7,10 +7,28 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/** Render a display-mode LaTeX equation using KaTeX */
+/** Render a display-mode LaTeX equation using KaTeX (also handles mixed text + \[...\] / $...$ gracefully) */
 export function renderEquationHtml(latex: string): string {
   try {
-    return katex.renderToString(latex.trim() || '\\text{(empty equation)}', {
+    let expr = latex.trim();
+    if (!expr) {
+      return katex.renderToString('\\text{(empty equation)}', {
+        displayMode: true,
+        throwOnError: false,
+        strict: false,
+      });
+    }
+    // If purely wrapped in \[ ... \] or $$ ... $$, strip outer delimiters
+    if (expr.startsWith('\\[') && expr.endsWith('\\]')) {
+      expr = expr.slice(2, -2).trim();
+    } else if (expr.startsWith('$$') && expr.endsWith('$$') && expr.length >= 4) {
+      expr = expr.slice(2, -2).trim();
+    } else if (!expr.startsWith('\\begin{') && /(?:^|[^\\])(?:\\\[|\\\()|\$\$|\$/.test(expr)) {
+      // Mixed text + math delimiters (e.g. "For:\n\[ ... \]") -> render as unified LaTeX block!
+      // Note: ignore `\\[8pt]` row-spacing syntax (preceded by `\`) and raw `\begin{...}` environments.
+      return renderRichTextHtml(expr);
+    }
+    return katex.renderToString(expr, {
       displayMode: true,
       throwOnError: false,
       strict: false,
@@ -22,16 +40,16 @@ export function renderEquationHtml(latex: string): string {
 
 /**
  * Render rich text supporting:
- * - Display math: $$ ... $$
- * - Inline math: $ ... $
+ * - Display math: $$ ... $$ and \[ ... \]
+ * - Inline math: $ ... $ and \( ... \)
  * - Line breaks: \\ or newline
  * - Basic LaTeX text macros: \textbf{...}, \textit{...}, \emph{...}, \LaTeX, \&, \%
  */
 export function renderRichTextHtml(input: string): string {
-  // 1. Extract and render $$...$$ and $...$ math segments into placeholders first
+  // 1. Extract and render math segments into placeholders first
   //    so text macros like \textbf{Sample Space $\Omega$:} can span across inline math.
   const mathTokens: string[] = [];
-  const tokenRegex = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$)/g;
+  const tokenRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\])+\$)/g;
 
   const withPlaceholders = input.replace(tokenRegex, (match) => {
     const idx = mathTokens.length;
@@ -40,6 +58,24 @@ export function renderRichTextHtml(input: string): string {
       mathTokens.push(
         katex.renderToString(expr, {
           displayMode: true,
+          throwOnError: false,
+          strict: false,
+        })
+      );
+    } else if (match.startsWith('\\[') && match.endsWith('\\]') && match.length >= 4) {
+      const expr = match.slice(2, -2).trim();
+      mathTokens.push(
+        katex.renderToString(expr, {
+          displayMode: true,
+          throwOnError: false,
+          strict: false,
+        })
+      );
+    } else if (match.startsWith('\\(') && match.endsWith('\\)') && match.length >= 4) {
+      const expr = match.slice(2, -2).trim();
+      mathTokens.push(
+        katex.renderToString(expr, {
+          displayMode: false,
           throwOnError: false,
           strict: false,
         })

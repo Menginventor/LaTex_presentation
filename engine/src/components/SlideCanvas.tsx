@@ -4,13 +4,16 @@ import {
   buildAnimationSchedule,
   computeSlideElementStates,
 } from '../engine/animationEngine';
-import { SlideElementView } from './SlideElementView';
+import { SlideStageContent } from './SlideStageContent';
 
 interface SlideCanvasProps {
   slide: Slide;
+  slideNumber: number;
+  totalSlides: number;
   selectedElementId: string | null;
   onSelectElement: (id: string | null) => void;
   onUpdateElement: (id: string, patch: Partial<SlideElement>) => void;
+  onOpenEquationModal: (id: string) => void;
   /** Previewing animation step (null = show all elements normally in edit mode) */
   previewStep: number | null;
   playTransition: boolean;
@@ -20,14 +23,22 @@ const REFERENCE_WIDTH = 960;
 
 export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   slide,
+  slideNumber,
+  totalSlides,
   selectedElementId,
   onSelectElement,
   onUpdateElement,
+  onOpenEquationModal,
   previewStep,
   playTransition,
 }) => {
   const stageRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setEditingTextId(null);
+  }, [slide.id]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -132,31 +143,52 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   };
 
   return (
-    <div className="canvas-viewport" onMouseDown={() => onSelectElement(null)}>
+    <div
+      className="canvas-viewport"
+      onMouseDown={() => {
+        setEditingTextId(null);
+        onSelectElement(null);
+      }}
+    >
       <div
         ref={stageRef}
         className="slide-stage"
         style={{ backgroundColor: slide.bg }}
       >
-        {slide.elements.map((el) => {
-          const badges = scheduled
-            .filter((a) => a.targetId === el.id)
-            .map((a) => a.clickStep);
-
-          return (
-            <SlideElementView
-              key={el.id}
-              element={el}
-              scale={scale}
-              renderState={elementStates?.[el.id]}
-              isEditorMode={true}
-              isSelected={selectedElementId === el.id}
-              animationBadges={badges}
-              onMouseDown={(e) => startDrag(e, el)}
-              onResizeMouseDown={(e, handle) => startResize(e, el, handle)}
-            />
-          );
-        })}
+        <SlideStageContent
+          slide={slide}
+          scale={scale}
+          slideNumber={slideNumber}
+          totalSlides={totalSlides}
+          elementStates={elementStates}
+          scheduledAnimations={scheduled}
+          isEditorMode={true}
+          selectedElementId={selectedElementId}
+          editingTextId={editingTextId}
+          onElementMouseDown={(e, el, isFlowItem) => {
+            if (editingTextId === el.id) return;
+            if (editingTextId) setEditingTextId(null);
+            if (isFlowItem) {
+              e.stopPropagation();
+              onSelectElement(el.id);
+            } else {
+              startDrag(e, el);
+            }
+          }}
+          onElementDoubleClick={(e, el) => {
+            e.stopPropagation();
+            onSelectElement(el.id);
+            if (el.type === 'text') {
+              setEditingTextId(el.id);
+            } else if (el.type === 'equation') {
+              setEditingTextId(null);
+              onOpenEquationModal(el.id);
+            }
+          }}
+          onResizeMouseDown={(e, el, handle) => startResize(e, el, handle)}
+          onInlineTextChange={(id, content) => onUpdateElement(id, { content })}
+          onEndInlineEdit={() => setEditingTextId(null)}
+        />
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ function resolveWidgetUrl(raw: string): string {
   ) {
     return trimmed;
   }
-  if (trimmed.endsWith('.html')) {
+  if (trimmed.includes('.html')) {
     return `./${trimmed}`;
   }
   return `./widget/${trimmed}.html`;
@@ -26,11 +26,16 @@ interface SlideElementViewProps {
   renderState?: ElementRenderState;
   /** When true, always show element (dimmed if currently hidden in animation preview) */
   isEditorMode?: boolean;
+  /** When true, render as a relative LaTeX flow block instead of absolute coordinates */
+  isFlowItem?: boolean;
   isSelected?: boolean;
+  isInlineEditing?: boolean;
   animationBadges?: number[];
   onMouseDown?: (e: React.MouseEvent) => void;
   onDoubleClick?: (e: React.MouseEvent) => void;
   onResizeMouseDown?: (e: React.MouseEvent, handle: string) => void;
+  onInlineChange?: (content: string) => void;
+  onEndInlineEdit?: () => void;
 }
 
 const RESIZE_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
@@ -40,11 +45,15 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   scale,
   renderState,
   isEditorMode = false,
+  isFlowItem = false,
   isSelected = false,
+  isInlineEditing = false,
   animationBadges = [],
   onMouseDown,
   onDoubleClick,
   onResizeMouseDown,
+  onInlineChange,
+  onEndInlineEdit,
 }) => {
   const renderedHtml = useMemo(() => {
     if (element.type === 'equation') {
@@ -105,37 +114,93 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     }
   }, [element.type, element.content, element.w, element.h, scaledFontSize, scale]);
 
-  return (
-    <div
-      key={renderState?.animKey ?? element.id}
-      className={`slide-element ${animClass} ${isSelected ? 'selected' : ''} ${
-        isEditorMode ? 'editable' : ''
-      }`}
-      style={{
+  const flowHeightPx =
+    element.type === 'vspace' || element.type === 'image' || element.type === 'widget'
+      ? `${element.h * 5.4 * scale}px`
+      : undefined;
+
+  const positionStyle: React.CSSProperties = isFlowItem
+    ? {
+        position: 'relative',
+        width: `${Math.min(100, element.w || 100)}%`,
+        height: flowHeightPx,
+        alignSelf:
+          element.align === 'center'
+            ? 'center'
+            : element.align === 'right'
+            ? 'flex-end'
+            : 'flex-start',
+        flexShrink: 0,
+      }
+    : {
+        position: 'absolute',
         left: `${element.x}%`,
         top: `${element.y}%`,
         width: `${element.w}%`,
         height: `${element.h}%`,
-        padding: `${6 * scale}px ${10 * scale}px`,
+      };
+
+  return (
+    <div
+      key={renderState?.animKey ?? element.id}
+      className={`slide-element ${isFlowItem ? 'flow-item' : 'float-item'} ${animClass} ${
+        isSelected ? 'selected' : ''
+      } ${isEditorMode ? 'editable' : ''}`}
+      style={{
+        ...positionStyle,
+        padding:
+          element.type === 'vspace'
+            ? 0
+            : `${6 * scale}px ${10 * scale}px`,
         backgroundColor: element.bg || 'transparent',
-        color: element.color || '#f8fafc',
+        color: element.color || '#0f172a',
         ...animStyle,
       }}
       onMouseDown={onMouseDown}
       onDoubleClick={onDoubleClick}
     >
-      {element.type === 'text' && (
-        <div
-          className="element-text-body"
-          style={{
-            fontSize: `${scaledFontSize}px`,
-            textAlign: element.align || 'left',
-            fontWeight: element.bold ? 700 : 400,
-            fontStyle: element.italic ? 'italic' : 'normal',
-          }}
-          dangerouslySetInnerHTML={{ __html: renderedHtml }}
-        />
+      {element.type === 'vspace' && isEditorMode && scale >= 0.35 && (
+        <div className="vspace-editor-guide">
+          <span>\vspace{'{'}{element.h}%{'}'}</span>
+        </div>
       )}
+      {element.type === 'text' &&
+        (isInlineEditing ? (
+          <textarea
+            className="inline-text-editor"
+            autoFocus
+            spellCheck={false}
+            value={element.content}
+            style={{
+              fontSize: `${scaledFontSize}px`,
+              textAlign: element.align || 'left',
+              fontWeight: element.bold ? 700 : 400,
+              fontStyle: element.italic ? 'italic' : 'normal',
+              color: element.color || '#0f172a',
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => onInlineChange?.(e.target.value)}
+            onBlur={() => onEndInlineEdit?.()}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                onEndInlineEdit?.();
+              }
+            }}
+          />
+        ) : (
+          <div
+            className="element-text-body"
+            style={{
+              fontSize: `${scaledFontSize}px`,
+              textAlign: element.align || 'left',
+              fontWeight: element.bold ? 700 : 400,
+              fontStyle: element.italic ? 'italic' : 'normal',
+            }}
+            dangerouslySetInnerHTML={{ __html: renderedHtml }}
+          />
+        ))}
 
       {element.type === 'equation' && (
         <div
@@ -225,7 +290,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         </div>
       )}
 
-      {isEditorMode && isSelected && onResizeMouseDown && (
+      {isEditorMode && isSelected && !isFlowItem && onResizeMouseDown && (
         <>
           {RESIZE_HANDLES.map((handle) => (
             <div
