@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Cloud,
   Code2,
   Columns2,
   Download,
@@ -8,9 +9,10 @@ import {
   MoveVertical,
   Play,
   PlayCircle,
+  Redo2,
   Save,
   Sigma,
-  Type,
+  Undo2,
   Upload,
 } from 'lucide-react';
 import type {
@@ -37,6 +39,7 @@ import { AnimationPanel } from './components/AnimationPanel';
 import { CodeEditorPanel } from './components/CodeEditorPanel';
 import { PresenterMode } from './components/PresenterMode';
 import { EquationEditorModal } from './components/EquationEditorModal';
+import { GoogleDriveModal } from './components/GoogleDriveModal';
 
 type ViewMode = 'visual' | 'split' | 'code';
 
@@ -75,12 +78,32 @@ export const App: React.FC = () => {
   const [isPresenting, setIsPresenting] = useState(false);
   const [presentStartIndex, setPresentStartIndex] = useState(0);
   const [equationModalId, setEquationModalId] = useState<string | null>(null);
+  const [showDriveModal, setShowDriveModal] = useState(false);
 
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string>('');
 
+  // File-level Undo / Redo history storing full .tex file snapshots (max 80 steps)
+  interface HistoryEntry {
+    tex: string;
+    slideIndex: number;
+  }
+  const [past, setPast] = useState<HistoryEntry[]>([]);
+  const [future, setFuture] = useState<HistoryEntry[]>([]);
+  const texSourceRef = useRef<string>('');
+  texSourceRef.current = texSource;
+  const activeSlideIndexRef = useRef<number>(0);
+  activeSlideIndexRef.current = activeSlideIndex;
+  const lastHistoryPushRef = useRef<number>(0);
+  const lastHistoryKindRef = useRef<string>('');
+
   const importInputRef = useRef<HTMLInputElement>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setSaveMessage(msg);
+    setTimeout(() => setSaveMessage(''), 2600);
+  }, []);
 
   // Load initial deck from content/presentation.tex
   useEffect(() => {
@@ -113,35 +136,122 @@ export const App: React.FC = () => {
     }
   }, [activeSlideIndex, deck]);
 
-  const commitDeck = useCallback((nextDeck: PresentationDeck) => {
-    setDeck(nextDeck);
-    const serialized = serializeTexDeck(nextDeck);
-    setTexSource(serialized);
-    setParseWarnings([]);
-  }, []);
+  const commitTex = useCallback(
+    (
+      nextTex: string,
+      opts?: { parsedDeck?: PresentationDeck; warnings?: string[]; coalesceKind?: string }
+    ) => {
+      const prevTex = texSourceRef.current;
+      if (prevTex && prevTex !== nextTex) {
+        const now = Date.now();
+        const kind = opts?.coalesceKind || '';
+        const shouldCoalesce =
+          Boolean(kind) &&
+          kind === lastHistoryKindRef.current &&
+          now - lastHistoryPushRef.current < 500;
 
-  const handleApplyTex = useCallback((newTex: string) => {
-    setTexSource(newTex);
-    const parsed = parseTexDeck(newTex);
-    setDeck(parsed.deck);
-    setParseWarnings(parsed.warnings);
-    setActiveSlideIndex((idx) => Math.min(idx, parsed.deck.slides.length - 1));
-  }, []);
+        if (!shouldCoalesce) {
+          const snapshot: HistoryEntry = {
+            tex: prevTex,
+            slideIndex: activeSlideIndexRef.current,
+          };
+          setPast((p) => [...p.slice(-79), snapshot]);
+        }
+        lastHistoryPushRef.current = now;
+        lastHistoryKindRef.current = kind;
+        setFuture([]);
+      }
+
+      setTexSource(nextTex);
+      if (opts?.parsedDeck) {
+        setDeck(opts.parsedDeck);
+        setParseWarnings(opts.warnings ?? []);
+      } else {
+        const parsed = parseTexDeck(nextTex);
+        setDeck(parsed.deck);
+        setParseWarnings(parsed.warnings);
+        setActiveSlideIndex((idx) => Math.min(idx, parsed.deck.slides.length - 1));
+      }
+    },
+    []
+  );
+
+  const commitDeck = useCallback(
+    (nextDeck: PresentationDeck, opts?: { coalesceKind?: string }) => {
+      const serialized = serializeTexDeck(nextDeck);
+      commitTex(serialized, {
+        parsedDeck: nextDeck,
+        warnings: [],
+        coalesceKind: opts?.coalesceKind,
+      });
+    },
+    [commitTex]
+  );
+
+  const handleUndo = useCallback(() => {
+    setPast((prevPast) => {
+      if (prevPast.length === 0 || !texSourceRef.current) return prevPast;
+      const entry = prevPast[prevPast.length - 1];
+      const currentEntry: HistoryEntry = {
+        tex: texSourceRef.current,
+        slideIndex: activeSlideIndexRef.current,
+      };
+      setFuture((f) => [currentEntry, ...f.slice(0, 79)]);
+
+      const parsed = parseTexDeck(entry.tex);
+      setTexSource(entry.tex);
+      setDeck(parsed.deck);
+      setParseWarnings(parsed.warnings);
+      setActiveSlideIndex(Math.min(entry.slideIndex, parsed.deck.slides.length - 1));
+      lastHistoryPushRef.current = 0;
+      lastHistoryKindRef.current = '';
+      showToast('Undo');
+      return prevPast.slice(0, -1);
+    });
+  }, [showToast]);
+
+  const handleRedo = useCallback(() => {
+    setFuture((prevFuture) => {
+      if (prevFuture.length === 0 || !texSourceRef.current) return prevFuture;
+      const entry = prevFuture[0];
+      const currentEntry: HistoryEntry = {
+        tex: texSourceRef.current,
+        slideIndex: activeSlideIndexRef.current,
+      };
+      setPast((p) => [...p.slice(-79), currentEntry]);
+
+      const parsed = parseTexDeck(entry.tex);
+      setTexSource(entry.tex);
+      setDeck(parsed.deck);
+      setParseWarnings(parsed.warnings);
+      setActiveSlideIndex(Math.min(entry.slideIndex, parsed.deck.slides.length - 1));
+      lastHistoryPushRef.current = 0;
+      lastHistoryKindRef.current = '';
+      showToast('Redo');
+      return prevFuture.slice(1);
+    });
+  }, [showToast]);
+
+  const handleApplyTex = useCallback(
+    (newTex: string, coalesceKind = 'code-edit') => {
+      commitTex(newTex, { coalesceKind });
+    },
+    [commitTex]
+  );
 
   const handleSave = useCallback(async () => {
     if (!texSource) return;
     const res = await saveDeckTex(texSource, serverStatus);
     if (res.ok) {
-      setSaveMessage(
+      showToast(
         res.target === 'disk' ? 'Saved to content/presentation.tex' : 'Saved draft in browser'
       );
     } else {
-      setSaveMessage(`Save error: ${res.error}`);
+      showToast(`Save error: ${res.error}`);
     }
-    setTimeout(() => setSaveMessage(''), 2600);
-  }, [texSource, serverStatus]);
+  }, [texSource, serverStatus, showToast]);
 
-  // Ctrl+S shortcut & Delete key for selected element
+  // Global Ctrl+S, file-level Ctrl+Z / Ctrl+Y (Undo/Redo), & Delete key for selected element
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -151,6 +261,23 @@ export const App: React.FC = () => {
       }
 
       if (isPresenting) return;
+
+      // File-level Undo / Redo works everywhere (canvas, moving, typing, properties, .tex code)
+      // except inside modal dialogs where native input undo applies.
+      if (!equationModalId && !showDriveModal && (e.ctrlKey || e.metaKey)) {
+        const k = e.key.toLowerCase();
+        if (k === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          handleUndo();
+          return;
+        }
+        if (k === 'y' || (k === 'z' && e.shiftKey)) {
+          e.preventDefault();
+          handleRedo();
+          return;
+        }
+      }
+
       const target = e.target as HTMLElement | null;
       const isEditingText =
         target &&
@@ -175,7 +302,7 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSave, isPresenting, selectedElementId, deck, activeSlideIndex, commitDeck]);
+  }, [handleSave, handleUndo, handleRedo, isPresenting, equationModalId, showDriveModal, selectedElementId, deck, activeSlideIndex, commitDeck]);
 
   if (!deck) {
     return <div className="loading-screen">Loading LaTeX Presentation Studio…</div>;
@@ -318,10 +445,13 @@ export const App: React.FC = () => {
   };
 
   const handleUpdateElement = (id: string, patch: Partial<SlideElement>) => {
-    updateActiveSlide((s) => ({
-      ...s,
-      elements: s.elements.map((el) => (el.id === id ? { ...el, ...patch } : el)),
-    }));
+    const slides = deck.slides.map((s, idx) =>
+      idx === activeSlideIndex
+        ? { ...s, elements: s.elements.map((el) => (el.id === id ? { ...el, ...patch } : el)) }
+        : s
+    );
+    const kind = `el:${id}:${Object.keys(patch).sort().join(',')}`;
+    commitDeck({ ...deck, slides }, { coalesceKind: kind });
   };
 
   const handleDeleteElement = (id: string) => {
@@ -456,13 +586,33 @@ export const App: React.FC = () => {
     setActiveSlideIndex(targetIdx);
   };
 
+  const handleToggleDisableSlide = (idx: number) => {
+    const slides = deck.slides.map((s, i) =>
+      i === idx ? { ...s, disabled: !s.disabled } : s
+    );
+    commitDeck({ ...deck, slides });
+  };
+
+  const handleExportTex = () => {
+    const slug =
+      deck.title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'presentation';
+    const filename = `${slug}.tex`;
+    downloadTexFile(texSource, filename);
+    showToast(`Exported ${filename}`);
+  };
+
   const handleImportTex = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const text = await file.text();
-    handleApplyTex(text);
+    const parsed = parseTexDeck(text);
+    handleApplyTex(text, '');
     setActiveSlideIndex(0);
     setSelectedElementId(null);
+    showToast(`Imported ${file.name} (${parsed.deck.slides.length} slides)`);
     e.target.value = '';
   };
 
@@ -475,7 +625,7 @@ export const App: React.FC = () => {
             <input
               className="deck-title-input"
               value={deck.title}
-              onChange={(e) => commitDeck({ ...deck, title: e.target.value })}
+              onChange={(e) => commitDeck({ ...deck, title: e.target.value }, { coalesceKind: 'deck-title' })}
               aria-label="Presentation title"
             />
           </div>
@@ -552,16 +702,34 @@ export const App: React.FC = () => {
         <div className="topbar-right">
           {saveMessage && <span className="save-toast">{saveMessage}</span>}
 
+          <button
+            className="btn-secondary"
+            onClick={handleUndo}
+            disabled={past.length === 0}
+            title="Undo (Ctrl+Z)"
+          >
+            <Undo2 size={14} />
+          </button>
+
+          <button
+            className="btn-secondary"
+            onClick={handleRedo}
+            disabled={future.length === 0}
+            title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
+          >
+            <Redo2 size={14} />
+          </button>
+
           <button className="btn-secondary" onClick={handleSave} title="Save (Ctrl+S)">
             <Save size={14} /> Save
           </button>
 
           <button
             className="btn-secondary"
-            onClick={() => downloadTexFile(texSource, 'presentation.tex')}
-            title="Download presentation.tex"
+            onClick={handleExportTex}
+            title="Export presentation as .tex file"
           >
-            <Download size={14} /> .tex
+            <Download size={14} /> Export
           </button>
 
           <input
@@ -574,9 +742,17 @@ export const App: React.FC = () => {
           <button
             className="btn-secondary"
             onClick={() => importInputRef.current?.click()}
-            title="Import a .tex deck file"
+            title="Import a .tex presentation file"
           >
-            <Upload size={14} />
+            <Upload size={14} /> Import
+          </button>
+
+          <button
+            className="btn-secondary"
+            onClick={() => setShowDriveModal(true)}
+            title="Save or Load .tex file with Google Drive"
+          >
+            <Cloud size={14} /> Drive
           </button>
 
           <button
@@ -624,6 +800,7 @@ export const App: React.FC = () => {
           onDuplicateSlide={handleDuplicateSlide}
           onDeleteSlide={handleDeleteSlide}
           onMoveSlide={handleMoveSlide}
+          onToggleDisableSlide={handleToggleDisableSlide}
         />
 
         <main className={`main-stage mode-${viewMode}`}>
@@ -698,6 +875,22 @@ export const App: React.FC = () => {
             />
           );
         })()}
+
+      {showDriveModal && (
+        <GoogleDriveModal
+          deckTitle={deck.title}
+          texSource={texSource}
+          onLoadTex={(loadedTex, fileName) => {
+            const parsed = parseTexDeck(loadedTex);
+            handleApplyTex(loadedTex, '');
+            setActiveSlideIndex(0);
+            setSelectedElementId(null);
+            showToast(`Loaded "${fileName}" from Drive (${parsed.deck.slides.length} slides)`);
+          }}
+          onNotify={showToast}
+          onClose={() => setShowDriveModal(false)}
+        />
+      )}
 
       {isPresenting && (
         <PresenterMode

@@ -20,8 +20,22 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
   initialSlideIndex,
   onExit,
 }) => {
-  const [slideIndex, setSlideIndex] = useState(initialSlideIndex);
-  const slideIndexRef = useRef(initialSlideIndex);
+  // Only present enabled slides (fallback to all slides if every slide is disabled)
+  const enabledIndices = React.useMemo(() => {
+    const active = deck.slides
+      .map((s, i) => (!s.disabled ? i : -1))
+      .filter((i) => i !== -1);
+    return active.length > 0 ? active : deck.slides.map((_, i) => i);
+  }, [deck.slides]);
+
+  const initialPos = React.useMemo(() => {
+    const exactOrAfter = enabledIndices.findIndex((idx) => idx >= initialSlideIndex);
+    return exactOrAfter !== -1 ? exactOrAfter : enabledIndices.length - 1;
+  }, [enabledIndices, initialSlideIndex]);
+
+  const [pos, setPos] = useState(initialPos);
+  const slideIndex = enabledIndices[pos] ?? enabledIndices[0] ?? 0;
+  const slideIndexRef = useRef(slideIndex);
   slideIndexRef.current = slideIndex;
   const [step, setStep] = useState(0);
   const [playTransition, setPlayTransition] = useState(false);
@@ -48,25 +62,25 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
     if (step < totalSteps) {
       setStep((s) => s + 1);
       setPlayTransition(true);
-    } else if (slideIndex < deck.slides.length - 1) {
-      setSlideIndex((i) => i + 1);
+    } else if (pos < enabledIndices.length - 1) {
+      setPos((p) => p + 1);
       setStep(0);
       setPlayTransition(false);
     }
-  }, [step, totalSteps, slideIndex, deck.slides.length]);
+  }, [step, totalSteps, pos, enabledIndices.length]);
 
   const prev = useCallback(() => {
     if (step > 0) {
       setStep((s) => s - 1);
       setPlayTransition(false);
-    } else if (slideIndex > 0) {
-      const prevSlide = deck.slides[slideIndex - 1];
+    } else if (pos > 0) {
+      const prevSlide = deck.slides[enabledIndices[pos - 1]];
       const prevTotal = buildAnimationSchedule(prevSlide.animations).totalSteps;
-      setSlideIndex((i) => i - 1);
+      setPos((p) => p - 1);
       setStep(prevTotal);
       setPlayTransition(false);
     }
-  }, [step, slideIndex, deck.slides]);
+  }, [step, pos, enabledIndices, deck.slides]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -163,8 +177,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
         <SlideStageContent
           slide={slide}
           scale={scale}
-          slideNumber={slideIndex + 1}
-          totalSlides={deck.slides.length}
+          slideNumber={pos + 1}
+          totalSlides={enabledIndices.length}
           elementStates={elementStates}
           isEditorMode={false}
         />

@@ -624,21 +624,21 @@
         </g>`;
       });
 
-      // Build disjoint event pieces for Additivity!
-      // If condition selects multiple X values (e.g. X >= 1 -> {X=2} ∪ {X=1}), split by X value;
-      // if single X value with 2 outcomes (X = 1 -> {HT} ∪ {TH}), split into elementary disjoint events!
+      // Build disjoint event pieces sorted top-to-bottom by srcY so arrows NEVER cross!
       let pieces = [];
       if (cond.vals.length > 1) {
-        pieces = cond.vals.map((v) => {
-          const rn = R_NODES.find((r) => r.val === v);
-          return {
-            label: `X=${v}`,
-            setStr: `{${rn.outcomes.join(', ')}}`,
-            count: rn.outcomes.length,
-            srcY: rn.y,
-            style: VAL_STYLE[v],
-          };
-        });
+        pieces = [...cond.vals]
+          .map((v) => {
+            const rn = R_NODES.find((r) => r.val === v);
+            return {
+              label: `X=${v}`,
+              setStr: `{${rn.outcomes.join(', ')}}`,
+              count: rn.outcomes.length,
+              srcY: rn.y,
+              style: VAL_STYLE[v],
+            };
+          })
+          .sort((a, b) => a.srcY - b.srcY);
       } else {
         const v = cond.vals[0];
         const rn = R_NODES.find((r) => r.val === v);
@@ -663,15 +663,19 @@
         h += `<text x="${barX + 33}" y="${py + 3.5}" font-size="10" font-weight="700" fill="#475569">${v === 0 ? '0' : v === 1 ? '1' : `${v * 4}/4`}</text>`;
       });
 
-      // Draw stacked disjoint segments on [0, 1] and arrows from ℝ → disjoint sub-event chip → bar
-      let cum = 0;
-      pieces.forEach((pc, idx) => {
-        const segBot = barBot - (cum / 4) * barH;
-        cum += pc.count;
-        const segTop = barBot - (cum / 4) * barH;
-        const segMidY = (segBot + segTop) / 2;
+      const totalK = preimage.size;
+      const totalY = barBot - (totalK / 4) * barH;
 
-        // Disjoint sub-event pill inside Column 3
+      // Stack segments top-down from totalY -> barBot so top chip maps to top segment (zero crossings!)
+      let cursorY = totalY;
+      pieces.forEach((pc, idx) => {
+        const segH = (pc.count / 4) * barH;
+        const segTop = cursorY;
+        const segBot = cursorY + segH;
+        cursorY = segBot;
+        const segMidY = (segTop + segBot) / 2;
+
+        // Disjoint sub-event pill inside Column 3 (ordered top-to-bottom matching srcY)
         const chipY = pieces.length === 1 ? 156 : (112 + idx * 86);
         h += `<path d="M 304 ${pc.srcY} C 334 ${pc.srcY}, 338 ${chipY}, 366 ${chipY}" fill="none" stroke="${pc.style.stroke}" stroke-width="2" marker-end="url(#${pc.style.arr})"/>`;
 
@@ -684,8 +688,6 @@
         h += `<path d="M 446 ${chipY} L ${barX - 3} ${segMidY}" fill="none" stroke="${pc.style.stroke}" stroke-width="1.8" marker-end="url(#${pc.style.arr})"/>`;
       });
 
-      const totalK = preimage.size;
-      const totalY = barBot - (totalK / 4) * barH;
       h += `<circle cx="${barX + 11}" cy="${totalY}" r="5.5" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
       if (pieces.length > 1) {
         h += `<text x="407" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">+ (disjoint)</text>`;

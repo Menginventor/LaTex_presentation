@@ -1,5 +1,6 @@
-% LaTeX Presentation Deck
+% LaTeX Presentation Deck (TeXPres Format v1.0)
 % Edit visually in the web studio or directly in this .tex file.
+\texpres{1.0}
 \title{Mathematical Proof of Central Limit Theorem}
 \theme{light}
 \begin{slide}[id=s1, title={Title Slide}, bg=#ffffff]
@@ -7,12 +8,10 @@
   \text[id=s1-title, x=6, y=24, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
   \text[id=s1-sub, x=10, y=45, w=80, h=10, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
   \eq[id=s1-eq, x=16, y=59, w=68, h=20, size=34, color=#1d4ed8]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}
-  \text[id=s1-note, x=16, y=82, w=68, h=8, size=17, color=#64748b, align=center]{Note: $\xrightarrow{\;d\;}$ denotes \textbf{convergence in distribution}.}
 
   \begin{animations}
     \anim[id=a1, target=s1-sub, effect=fade-in, trigger=on-click, duration=500]
     \anim[id=a2, target=s1-eq, effect=fade-in-up, trigger=on-click, duration=600]
-    \anim[id=a3, target=s1-note, effect=fade-in, trigger=after-previous, duration=400]
   \end{animations}
 \end{slide}
 
@@ -132,6 +131,11 @@
     \anim[id=a2, target=s3c-c1, effect=fade-in, trigger=on-click, duration=450]
     \anim[id=a3, target=s3c-ceq, effect=fade-in-up, trigger=after-previous, duration=550]
   \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3cw, title={2.3b Interactive: Proof of X + Y Distribution}, bg=#ffffff]
+  \text[id=s3cw-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.3b Interactive: Visual Proof of $X + Y$ (Discrete \& Continuous)}
+  \widget[id=s3cw-widget, x=4, y=14, w=92, h=82]{widget/sum-convolution-proof.html}
 \end{slide}
 
 \begin{slide}[id=s3d, title={Convolution & Bridge to CLT}, bg=#ffffff]

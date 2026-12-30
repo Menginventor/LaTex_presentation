@@ -105,6 +105,9 @@ function serializeSlide(slide: Slide): string {
       slideOpts.push(`margin=${formatNum(slide.margin)}`);
     }
   }
+  if (slide.disabled) {
+    slideOpts.push('disabled=true');
+  }
 
   const lines: string[] = [`\\begin{slide}[${slideOpts.join(', ')}]`];
 
@@ -165,8 +168,9 @@ function serializeSlide(slide: Slide): string {
 
 export function serializeTexDeck(deck: PresentationDeck): string {
   const header = [
-    '% LaTeX Presentation Deck',
+    '% LaTeX Presentation Deck (TeXPres Format v1.0)',
     '% Edit visually in the web studio or directly in this .tex file.',
+    `\\texpres{${deck.formatVersion || '1.0'}}`,
     `\\title{${deck.title}}`,
     `\\theme{${deck.theme}}`,
     '',

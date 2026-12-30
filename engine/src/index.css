@@ -1464,3 +1464,141 @@ button {
   color: #1e293b;
   font-variant-numeric: tabular-nums;
 }
+
+/* Disabled / Skipped Slides & Undo/Redo Toolbar State */
+.btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.slide-thumb-card.is-disabled {
+  opacity: 0.58;
+  border-style: dashed;
+}
+
+.slide-thumb-card.is-disabled .slide-title-label {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.slide-disabled-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  color: #f8fafc;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Google Drive Modal */
+.gdrive-error {
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: rgba(251, 113, 133, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fda4af;
+  font-size: 12px;
+}
+
+.gdrive-setup-box,
+.gdrive-section {
+  background: var(--bg-panel-elev);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.gdrive-origin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.gdrive-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.gdrive-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.gdrive-section-header .gdrive-section-title {
+  margin-bottom: 0;
+}
+
+.gdrive-save-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gdrive-save-row input {
+  flex: 1;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-main);
+  padding: 6px 9px;
+  font-size: 13px;
+}
+
+.gdrive-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.gdrive-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--bg-app);
+  border: 1px solid var(--border);
+}
+
+.gdrive-file-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gdrive-file-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gdrive-file-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}

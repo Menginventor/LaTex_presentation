@@ -371,8 +371,12 @@ export function parseTexDeck(source: string): ParseResult {
   const warnings: string[] = [];
   const clean = stripCommentLines(source);
 
+  let formatVersion = '1.0';
   let title = 'Untitled Presentation';
   let theme: 'dark' | 'light' = 'dark';
+
+  const verMatch = clean.match(/\\texpres\{([\s\S]*?)\}/);
+  if (verMatch) formatVersion = verMatch[1].trim() || '1.0';
 
   const titleMatch = clean.match(/\\title\{([\s\S]*?)\}/);
   if (titleMatch) title = titleMatch[1].trim();
@@ -419,6 +423,7 @@ export function parseTexDeck(source: string): ParseResult {
       bg: slideOpts.bg || (theme === 'dark' ? '#0f172a' : '#ffffff'),
       layout: slideOpts.layout === 'flow' ? 'flow' : 'canvas',
       margin: slideOpts.margin ? num(slideOpts.margin, 6) : 6,
+      disabled: bool(slideOpts.disabled, false),
       elements,
       animations,
     });
@@ -439,7 +444,7 @@ export function parseTexDeck(source: string): ParseResult {
   }
 
   return {
-    deck: { title, theme, slides },
+    deck: { formatVersion, title, theme, slides },
     warnings,
   };
 }

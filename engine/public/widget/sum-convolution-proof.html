@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Proof: Distribution of X + Y (Convolution)</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #ffffff; color: #0f172a; overflow: hidden;
+    }
+    .widget {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff;
+    }
+
+    /* Top controls */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 5px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .tabs, .dist-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .tab {
+      padding: 3.5px 10px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: #475569; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: all 140ms ease;
+    }
+    .tab:hover { border-color: #94a3b8; color: #0f172a; }
+    .tab.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .tab.dist.active { background: #ecfdf5; border-color: #059669; color: #065f46; }
+
+    .z-controls { display: flex; align-items: center; gap: 8px; }
+    .z-label { font-size: 12px; font-weight: 700; color: #1e293b; min-width: 64px; }
+    input[type="range"] { width: 125px; accent-color: #2563eb; cursor: pointer; }
+    .btn {
+      padding: 3.5px 9px; border-radius: 7px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: #334155; font-size: 11px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn.playing { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+
+    /* Main split */
+    .main {
+      flex: 1 1 0; min-height: 0;
+      display: grid; grid-template-columns: 1.05fr 1fr; gap: 9px;
+    }
+    .panel {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
+      min-height: 0; overflow: hidden;
+    }
+    .panel-title {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; font-weight: 800; color: #0f172a; flex-shrink: 0; gap: 6px;
+    }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #dbeafe; color: #1d4ed8; white-space: nowrap;
+    }
+    .badge.emerald { background: #d1fae5; color: #065f46; }
+    svg.plot { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; display: block; }
+
+    .eq-box {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 5px 9px; font-size: 11.2px; line-height: 1.42; color: #1e293b;
+      flex-shrink: 0;
+    }
+    .eq-box .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 12.8px; font-weight: 600; color: #1d4ed8;
+    }
+    .eq-box .math.emerald { color: #065f46; }
+
+    /* Footer */
+    .footer {
+      padding: 5px 11px; border-radius: 8px; font-size: 11.5px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
+    }
+    .footer-tip { font-size: 10.5px; color: #047857; white-space: nowrap; }
+    .clickable-bar { cursor: pointer; }
+    .clickable-bar:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="widget">
+    <div class="topbar">
+      <div class="tabs" id="modeTabs">
+        <button class="tab active" data-mode="discrete">1. Discrete</button>
+        <button class="tab" data-mode="continuous">2. Continuous</button>
+      </div>
+      <div class="dist-pills" id="distPills"></div>
+      <div class="z-controls">
+        <span class="z-label" id="zLabel">z = 5</span>
+        <input id="zSlider" type="range" min="2" max="8" step="1" value="5" />
+        <button class="btn" id="sweepBtn">▶ Sweep</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="panel">
+        <div class="panel-title">
+          <span id="leftTitle">Joint Grid (X, Y)</span>
+          <span class="badge" id="leftBadge">p(x,y) = p_X(x)·p_Y(y)</span>
+        </div>
+        <svg id="leftSvg" class="plot" viewBox="0 0 320 232" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span id="rightTitle">Sum PMF: P(X + Y = z)</span>
+          <span class="badge emerald" id="rightBadge">P(X+Y = 5)</span>
+        </div>
+        <svg id="rightSvg" class="plot" viewBox="0 0 320 156" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="eq-box" id="proofBox"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div id="footerText"></div>
+      <div class="footer-tip" id="footerTip">Click cells/bars or drag z</div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    const DISC_DISTS = {
+      uniform: {
+        label: 'Uniform',
+        title: 'Fair 4-Sided Dice (Uniform)',
+        pX: [0.25, 0.25, 0.25, 0.25],
+        pY: [0.25, 0.25, 0.25, 0.25],
+      },
+      skewed: {
+        label: 'Skewed (Loaded)',
+        title: 'Loaded Dice (Skewed, X ≠ Y)',
+        pX: [0.50, 0.25, 0.15, 0.10],
+        pY: [0.10, 0.20, 0.30, 0.40],
+      },
+      bimodal: {
+        label: 'Bimodal (U-Shape)',
+        title: 'Bimodal Non-Uniform Dice',
+        pX: [0.40, 0.10, 0.10, 0.40],
+        pY: [0.40, 0.10, 0.10, 0.40],
+      },
+    };
+
+    function erf(x) {
+      const sign = x < 0 ? -1 : 1;
+      const ax = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * ax);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+      return sign * y;
+    }
+
+    const CONT_DISTS = {
+      uniform: {
+        label: 'Uniform(0,1)',
+        title: 'Uniform(0,1) + Uniform(0,1)',
+        domMin: 0.0,
+        domMax: 1.0,
+        zMin: 0.0,
+        zMax: 2.0,
+        zStep: 0.05,
+        zInit: 0.9,
+        fX: (x) => (x >= 0 && x <= 1 ? 1 : 0),
+        fY: (y) => (y >= 0 && y <= 1 ? 1 : 0),
+        maxJoint: 1.0,
+        fPeak: 1.15,
+        prodPeak: 1.15,
+        pdfMax: 1.15,
+        fSum: (z) => (z <= 0 || z >= 2 ? 0 : z <= 1 ? z : 2 - z),
+        cdfSum: (z) => (z <= 0 ? 0 : z <= 1 ? 0.5 * z * z : z < 2 ? 1 - 0.5 * (2 - z) * (2 - z) : 1),
+        ticks: [0, 0.5, 1, 1.5, 2],
+      },
+      skewed: {
+        label: 'Skewed (Ramp)',
+        title: 'Skewed X (2x) + Skewed Y (2(1−y))',
+        domMin: 0.0,
+        domMax: 1.0,
+        zMin: 0.0,
+        zMax: 2.0,
+        zStep: 0.05,
+        zInit: 0.9,
+        fX: (x) => (x >= 0 && x <= 1 ? 2 * x : 0),
+        fY: (y) => (y >= 0 && y <= 1 ? 2 * (1 - y) : 0),
+        maxJoint: 4.0,
+        fPeak: 2.1,
+        prodPeak: 3.1,
+        pdfMax: 1.45,
+        fSum: (z) => {
+          if (z <= 0 || z >= 2) return 0;
+          const a = Math.max(0, z - 1), b = Math.min(1, z);
+          const F = (x) => 2 * (1 - z) * x * x + (4 / 3) * x * x * x;
+          return Math.max(0, F(b) - F(a));
+        },
+        cdfSum: (z) => {
+          if (z <= 0) return 0;
+          if (z >= 2) return 1;
+          const N = 80;
+          let sum = 0;
+          const dz = z / N;
+          for (let i = 0; i < N; i++) {
+            const z0 = i * dz, z1 = (i + 1) * dz;
+            sum += 0.5 * (CONT_DISTS.skewed.fSum(z0) + CONT_DISTS.skewed.fSum(z1)) * dz;
+          }
+          return Math.min(1, sum);
+        },
+        ticks: [0, 0.5, 1, 1.5, 2],
+      },
+      exp: {
+        label: 'Exponential(1)',
+        title: 'Exp(1) + Exp(1) → Gamma(2,1)',
+        domMin: 0.0,
+        domMax: 3.5,
+        zMin: 0.0,
+        zMax: 7.0,
+        zStep: 0.15,
+        zInit: 1.5,
+        fX: (x) => (x >= 0 ? Math.exp(-x) : 0),
+        fY: (y) => (y >= 0 ? Math.exp(-y) : 0),
+        maxJoint: 1.0,
+        fPeak: 1.15,
+        prodPeak: 1.15,
+        pdfMax: 0.45,
+        fSum: (z) => (z <= 0 ? 0 : z * Math.exp(-z)),
+        cdfSum: (z) => (z <= 0 ? 0 : 1 - (1 + z) * Math.exp(-z)),
+        ticks: [0, 1, 2, 3, 4, 5, 6, 7],
+      },
+      normal: {
+        label: 'Normal(0,1)',
+        title: 'N(0,1) + N(0,1) → N(0, 2)',
+        domMin: -3.0,
+        domMax: 3.0,
+        zMin: -6.0,
+        zMax: 6.0,
+        zStep: 0.15,
+        zInit: 0.6,
+        fX: (x) => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI),
+        fY: (y) => Math.exp(-0.5 * y * y) / Math.sqrt(2 * Math.PI),
+        maxJoint: 1 / (2 * Math.PI),
+        fPeak: 0.45,
+        prodPeak: 0.18,
+        pdfMax: 0.34,
+        fSum: (z) => Math.exp(-(z * z) / 4) / Math.sqrt(4 * Math.PI),
+        cdfSum: (z) => 0.5 * (1 + erf(z / 2)),
+        ticks: [-6, -4, -2, 0, 2, 4, 6],
+      },
+    };
+
+    let mode = 'discrete';
+    let discKey = 'skewed'; // start with non-uniform or uniform? Let's default uniform and make non-uniform 1 click!
+    discKey = 'uniform';
+    let contKey = 'uniform';
+    let zDisc = 5;
+    let zCont = 0.9;
+    let sweepTimer = null;
+
+    function stopSweep() {
+      if (sweepTimer) { clearInterval(sweepTimer); sweepTimer = null; }
+      const b = document.getElementById('sweepBtn');
+      b.textContent = '▶ Sweep';
+      b.classList.remove('playing');
+    }
+
+    function toggleSweep() {
+      if (sweepTimer) { stopSweep(); return; }
+      const b = document.getElementById('sweepBtn');
+      b.textContent = '⏹ Stop';
+      b.classList.add('playing');
+
+      if (mode === 'discrete') {
+        sweepTimer = setInterval(() => {
+          zDisc = zDisc >= 8 ? 2 : zDisc + 1;
+          render();
+        }, 700);
+      } else {
+        const cfg = CONT_DISTS[contKey];
+        sweepTimer = setInterval(() => {
+          zCont = zCont >= cfg.zMax ? cfg.zMin : Number((zCont + cfg.zStep).toFixed(2));
+          render();
+        }, 90);
+      }
+    }
+
+    function renderDistPills() {
+      const wrap = document.getElementById('distPills');
+      const map = mode === 'discrete' ? DISC_DISTS : CONT_DISTS;
+      const activeKey = mode === 'discrete' ? discKey : contKey;
+      wrap.innerHTML = Object.entries(map).map(([k, v]) =>
+        `<button class="tab dist ${k === activeKey ? 'active' : ''}" data-dist="${k}">${v.label}</button>`
+      ).join('');
+      wrap.querySelectorAll('[data-dist]').forEach((btn) => {
+        btn.onclick = () => {
+          stopSweep();
+          if (mode === 'discrete') {
+            discKey = btn.dataset.dist;
+          } else {
+            contKey = btn.dataset.dist;
+            zCont = CONT_DISTS[contKey].zInit;
+          }
+          render();
+        };
+      });
+    }
+
+    // ---------- MODE 1: DISCRETE ----------
+    function renderDiscrete() {
+      const dist = DISC_DISTS[discKey];
+      const slider = document.getElementById('zSlider');
+      slider.min = 2; slider.max = 8; slider.step = 1; slider.value = zDisc;
+      document.getElementById('zLabel').textContent = `z = ${zDisc}`;
+
+      document.getElementById('leftTitle').textContent = `Joint Grid — ${dist.title}`;
+      document.getElementById('leftBadge').textContent = 'p(x,y) = p_X(x)·p_Y(y)';
+
+      // Compute full sum PMF for z=2..8
+      const sumPmf = {};
+      let maxPmf = 0;
+      for (let z = 2; z <= 8; z++) {
+        let s = 0;
+        for (let x = 1; x <= 4; x++) {
+          const y = z - x;
+          if (y >= 1 && y <= 4) s += dist.pX[x - 1] * dist.pY[y - 1];
+        }
+        sumPmf[z] = s;
+        if (s > maxPmf) maxPmf = s;
+      }
+
+      // Left SVG: 4x4 grid with marginal probabilities p_X(x) along bottom & p_Y(y) along left!
+      const svgL = document.getElementById('leftSvg');
+      const gX = 76, gY = 18, cell = 43;
+      let lh = '';
+
+      lh += `<text x="${gX + 2 * cell}" y="224" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b">X  (with marginal p_X(x))</text>`;
+      lh += `<text x="14" y="${gY + 2 * cell}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e293b" transform="rotate(-90 14 ${gY + 2 * cell})">Y  (marginal p_Y(y))</text>`;
+
+      let maxCellP = 0;
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) maxCellP = Math.max(maxCellP, dist.pX[x] * dist.pY[y]);
+
+      const matchingPairs = [];
+      for (let x = 1; x <= 4; x++) {
+        lh += `<text x="${gX + (x - 0.5) * cell}" y="${gY + 4 * cell + 13}" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">${x}</text>`;
+        lh += `<text x="${gX + (x - 0.5) * cell}" y="${gY + 4 * cell + 23}" text-anchor="middle" font-size="8.5" fill="#64748b">${dist.pX[x - 1].toFixed(2)}</text>`;
+
+        const ry = gY + (4 - x + 0.5) * cell;
+        lh += `<text x="${gX - 8}" y="${ry}" text-anchor="end" font-size="10" font-weight="800" fill="#059669">${x}</text>`;
+        lh += `<text x="${gX - 8}" y="${ry + 10}" text-anchor="end" font-size="8.5" fill="#64748b">${dist.pY[x - 1].toFixed(2)}</text>`;
+
+        for (let y = 1; y <= 4; y++) {
+          const cx = gX + (x - 1) * cell;
+          const cy = gY + (4 - y) * cell;
+          const pJoint = dist.pX[x - 1] * dist.pY[y - 1];
+          const match = x + y === zDisc;
+          if (match) matchingPairs.push({ x, y, px: dist.pX[x - 1], py: dist.pY[y - 1], p: pJoint });
+
+          const intensity = 0.08 + 0.32 * (pJoint / Math.max(0.01, maxCellP));
+          const fill = match
+            ? `rgba(37, 99, 235, ${(0.18 + 0.32 * (pJoint / Math.max(0.01, maxCellP))).toFixed(2)})`
+            : `rgba(148, 163, 184, ${intensity.toFixed(2)})`;
+
+          lh += `<g class="clickable-bar" data-z="${x + y}">
+            <rect x="${cx + 2}" y="${cy + 2}" width="${cell - 4}" height="${cell - 4}" rx="7"
+              fill="${fill}"
+              stroke="${match ? '#2563eb' : '#cbd5e1'}"
+              stroke-width="${match ? 2.4 : 1.1}"/>
+            <text x="${cx + cell / 2}" y="${cy + 18}" text-anchor="middle" font-size="10" font-weight="800" fill="${match ? '#1e3a8a' : '#475569'}">(${x},${y})</text>
+            <text x="${cx + cell / 2}" y="${cy + 33}" text-anchor="middle" font-size="9.2" font-weight="800" fill="${match ? '#065f46' : '#64748b'}">${pJoint.toFixed(3)}</text>
+          </g>`;
+        }
+      }
+
+      // Diagonal dashed line x + y = z
+      if (matchingPairs.length >= 2) {
+        const f = matchingPairs[0], l = matchingPairs[matchingPairs.length - 1];
+        lh += `<line x1="${gX + (f.x - 0.5) * cell}" y1="${gY + (4 - f.y + 0.5) * cell}" x2="${gX + (l.x - 0.5) * cell}" y2="${gY + (4 - l.y + 0.5) * cell}" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3" stroke-opacity="0.55" pointer-events="none"/>`;
+      }
+      lh += `<rect x="252" y="20" width="62" height="44" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+        <text x="283" y="38" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">x + y = ${zDisc}</text>
+        <text x="283" y="54" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">${sumPmf[zDisc].toFixed(3)}</text>`;
+
+      svgL.innerHTML = lh;
+      svgL.querySelectorAll('[data-z]').forEach((el) => {
+        el.onclick = () => { stopSweep(); zDisc = Number(el.dataset.z); render(); };
+      });
+
+      // Right SVG: PMF bar chart for z = 2..8 (unclipped dynamic yMax!)
+      const yMax = Math.max(0.32, maxPmf * 1.18);
+      document.getElementById('rightTitle').textContent = 'Resulting PMF: p_{X+Y}(z)';
+      document.getElementById('rightBadge').textContent = `P(X+Y = ${zDisc}) = ${sumPmf[zDisc].toFixed(3)}`;
+
+      const svgR = document.getElementById('rightSvg');
+      const padL = 36, padR = 12, padT = 16, padB = 26;
+      const plotW = 320 - padL - padR, plotH = 156 - padT - padB;
+      let rh = '';
+
+      for (let i = 0; i <= 4; i++) {
+        const val = (yMax * i) / 4;
+        const py = padT + plotH - (val / yMax) * plotH;
+        rh += `<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.2 : 0.9}"/>`;
+        rh += `<text x="${padL - 5}" y="${py + 3}" text-anchor="end" font-size="8.5" fill="#64748b">${val.toFixed(2)}</text>`;
+      }
+
+      const barSlot = plotW / 7;
+      for (let z = 2; z <= 8; z++) {
+        const v = sumPmf[z];
+        const bx = padL + (z - 2) * barSlot + 6;
+        const bw = barSlot - 12;
+        const bh = (v / yMax) * plotH;
+        const by = padT + plotH - bh;
+        const active = z === zDisc;
+        rh += `<g class="clickable-bar" data-z="${z}">
+          <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5"
+            fill="${active ? '#2563eb' : '#93c5fd'}" stroke="${active ? '#1e40af' : 'none'}" stroke-width="1.5"/>
+          <text x="${bx + bw / 2}" y="${by - 4}" text-anchor="middle" font-size="8.5" font-weight="800" fill="${active ? '#1d4ed8' : '#64748b'}">${v.toFixed(2)}</text>
+          <text x="${bx + bw / 2}" y="${padT + plotH + 14}" text-anchor="middle" font-size="10" font-weight="${active ? 800 : 600}" fill="${active ? '#1d4ed8' : '#475569'}">${z}</text>
+        </g>`;
+      }
+      rh += `<text x="${padL + plotW}" y="${padT + plotH + 23}" text-anchor="end" font-size="9" font-style="italic" fill="#64748b">z</text>`;
+      svgR.innerHTML = rh;
+      svgR.querySelectorAll('[data-z]').forEach((el) => {
+        el.onclick = () => { stopSweep(); zDisc = Number(el.dataset.z); render(); };
+      });
+
+      const terms = matchingPairs.map((m) => `(${m.px.toFixed(2)}×${m.py.toFixed(2)})`).join(' + ');
+      document.getElementById('proofBox').innerHTML = `
+        <div><strong>1. Partition &amp; Independence:</strong> <span class="math">P(X+Y=${zDisc}) = Σ<sub>x</sub> p<sub>X</sub>(x)·p<sub>Y</sub>(${zDisc}−x)</span></div>
+        <div><strong>2. Weighted sum:</strong> <span class="math emerald">= ${terms} = ${sumPmf[zDisc].toFixed(3)}</span></div>
+      `;
+      document.getElementById('footerText').innerHTML =
+        `<strong>Discrete Convolution (${dist.label}):</strong> Darker cells have higher joint weight <em>p<sub>X</sub>(x)p<sub>Y</sub>(y)</em> — summing the diagonal gives <strong>${sumPmf[zDisc].toFixed(3)}</strong>!`;
+      document.getElementById('footerTip').textContent = 'Switch Uniform / Skewed / Bimodal above';
+    }
+
+    // ---------- MODE 2: CONTINUOUS ----------
+    function renderContinuous() {
+      const cfg = CONT_DISTS[contKey];
+      const slider = document.getElementById('zSlider');
+      slider.min = cfg.zMin; slider.max = cfg.zMax; slider.step = cfg.zStep;
+      if (zCont < cfg.zMin) zCont = cfg.zMin;
+      if (zCont > cfg.zMax) zCont = cfg.zMax;
+      slider.value = zCont;
+      document.getElementById('zLabel').textContent = `z = ${zCont.toFixed(2)}`;
+
+      const cdf = cfg.cdfSum(zCont);
+      const pdf = cfg.fSum(zCont);
+
+      document.getElementById('leftTitle').textContent = `2D Joint Density — ${cfg.title}`;
+      document.getElementById('leftBadge').textContent = `CDF = ${cdf.toFixed(2)}`;
+
+      // Left SVG: 2D Joint Density Heatmap f_X(x)·f_Y(y) + shaded region {x+y<=z} + emerald boundary x+y=z!
+      const svgL = document.getElementById('leftSvg');
+      const ox = 56, oy = 188, sz = 148;
+      const dMin = cfg.domMin, dMax = cfg.domMax, dSpan = dMax - dMin;
+      const mx = (x) => ox + ((x - dMin) / dSpan) * sz;
+      const my = (y) => oy - ((y - dMin) / dSpan) * sz;
+
+      let lh = '';
+      // 18×18 2D joint density heatmap showing f_X(x)·f_Y(y)
+      const gridN = 18;
+      const stepD = dSpan / gridN;
+      const cellPx = sz / gridN;
+      for (let ix = 0; ix < gridN; ix++) {
+        for (let iy = 0; iy < gridN; iy++) {
+          const x = dMin + (ix + 0.5) * stepD;
+          const y = dMin + (iy + 0.5) * stepD;
+          const joint = cfg.fX(x) * cfg.fY(y);
+          const norm = Math.min(1, joint / cfg.maxJoint);
+          const inside = x + y <= zCont;
+          const alpha = (0.06 + 0.74 * norm).toFixed(2);
+          const color = inside ? `rgba(37, 99, 235, ${alpha})` : `rgba(148, 163, 184, ${(0.04 + 0.35 * norm).toFixed(2)})`;
+          lh += `<rect x="${(ox + ix * cellPx).toFixed(1)}" y="${(oy - (iy + 1) * cellPx).toFixed(1)}" width="${(cellPx + 0.4).toFixed(1)}" height="${(cellPx + 0.4).toFixed(1)}" fill="${color}"/>`;
+        }
+      }
+      lh += `<rect x="${ox}" y="${oy - sz}" width="${sz}" height="${sz}" fill="none" stroke="#94a3b8" stroke-width="1.3"/>`;
+
+      // Zero axes (when domain includes negative values, draw dashed center axes too)
+      const zeroX = mx(0), zeroY = my(0);
+      if (dMin < 0) {
+        lh += `<line x1="${ox}" y1="${zeroY}" x2="${ox + sz}" y2="${zeroY}" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>`;
+        lh += `<line x1="${zeroX}" y1="${oy}" x2="${zeroX}" y2="${oy - sz}" stroke="#475569" stroke-width="1" stroke-dasharray="3 3"/>`;
+      }
+      lh += `<line x1="${ox - 8}" y1="${oy}" x2="${ox + sz + 18}" y2="${oy}" stroke="#475569" stroke-width="1.3"/>`;
+      lh += `<line x1="${ox}" y1="${oy + 8}" x2="${ox}" y2="${oy - sz - 16}" stroke="#475569" stroke-width="1.3"/>`;
+      lh += `<text x="${ox + sz + 15}" y="${oy + 13}" font-size="11" font-style="italic" font-weight="700" fill="#334155">x</text>`;
+      lh += `<text x="${ox - 12}" y="${oy - sz - 10}" font-size="11" font-style="italic" font-weight="700" fill="#334155">y</text>`;
+      lh += `<text x="${mx(dMin)}" y="${oy + 13}" text-anchor="middle" font-size="9" fill="#64748b">${dMin}</text>`;
+      lh += `<text x="${mx(dMax)}" y="${oy + 13}" text-anchor="middle" font-size="9" fill="#64748b">${dMax}</text>`;
+      lh += `<text x="${ox - 6}" y="${my(dMax) + 4}" text-anchor="end" font-size="9" fill="#64748b">${dMax}</text>`;
+      lh += `<text x="${ox - 6}" y="${my(dMin) + 3}" text-anchor="end" font-size="9" fill="#64748b">${dMin}</text>`;
+
+      // Emerald boundary segment x + y = z clipped to [dMin, dMax]^2
+      const xStart = Math.max(dMin, zCont - dMax);
+      const xEnd = Math.min(dMax, zCont - dMin);
+      if (xEnd > xStart) {
+        const yStart = zCont - xStart;
+        const yEnd = zCont - xEnd;
+        lh += `<line x1="${mx(xStart)}" y1="${my(yStart)}" x2="${mx(xEnd)}" y2="${my(yEnd)}" stroke="#10b981" stroke-width="6.5" stroke-opacity="0.32"/>`;
+        lh += `<line x1="${mx(xStart)}" y1="${my(yStart)}" x2="${mx(xEnd)}" y2="${my(yEnd)}" stroke="#059669" stroke-width="2.6"/>`;
+      }
+
+      // Legend callout on right
+      lh += `<rect x="218" y="34" width="96" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+        <text x="266" y="49" text-anchor="middle" font-size="9" font-weight="800" fill="#334155">Heatmap: f_X·f_Y</text>
+        <rect x="226" y="58" width="12" height="10" rx="2" fill="rgba(37,99,235,0.55)" stroke="#2563eb"/>
+        <text x="243" y="66" font-size="9.2" font-weight="700" fill="#1d4ed8">Vol = CDF</text>
+        <line x1="226" y1="84" x2="238" y2="84" stroke="#059669" stroke-width="3"/>
+        <text x="243" y="87" font-size="9.2" font-weight="700" fill="#065f46">Slice = PDF</text>
+        <text x="266" y="106" text-anchor="middle" font-size="9.2" font-weight="800" fill="#475569">d(CDF)/dz</text>`;
+
+      lh += `<text x="${ox + sz / 2}" y="220" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1d4ed8">P(X+Y ≤ ${zCont.toFixed(2)}) = ${cdf.toFixed(2)}</text>`;
+      svgL.innerHTML = lh;
+
+      // Right SVG: Top = f_X(x), flipped f_Y(z-x), AND shaded product curve f_X(x)·f_Y(z-x)!
+      document.getElementById('rightTitle').textContent = 'Product f_X(x)·f_Y(z−x) → PDF f_{X+Y}(z)';
+      document.getElementById('rightBadge').textContent = `f_{X+Y}(${zCont.toFixed(2)}) = ${pdf.toFixed(2)}`;
+
+      const svgR = document.getElementById('rightSvg');
+      let rh = '';
+
+      // Top mini-plot (y: 12..66)
+      const xMin = contKey === 'normal' ? -3.6 : (contKey === 'exp' ? -0.3 : -0.2);
+      const xMax = contKey === 'normal' ? 3.6 : (contKey === 'exp' ? 4.8 : 2.2);
+      const mapX = (x) => 30 + ((x - xMin) / (xMax - xMin)) * 276;
+      const tBase = 62, tH = 42;
+
+      rh += `<line x1="30" y1="${tBase}" x2="306" y2="${tBase}" stroke="#64748b" stroke-width="1.1"/>`;
+
+      const ptsX = [], ptsY = [], ptsProd = [];
+      const steps = 140;
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const vx = cfg.fX(x);
+        const vy = cfg.fY(zCont - x);
+        const prod = vx * vy;
+        const px = mapX(x).toFixed(1);
+        ptsX.push(`${px},${(tBase - Math.min(1, vx / cfg.fPeak) * tH).toFixed(1)}`);
+        ptsY.push(`${px},${(tBase - Math.min(1, vy / cfg.fPeak) * tH).toFixed(1)}`);
+        ptsProd.push(`${px},${(tBase - Math.min(1, prod / cfg.prodPeak) * tH).toFixed(1)}`);
+      }
+
+      // Shaded product area = f_X(x) * f_Y(z - x)
+      rh += `<path d="M ${mapX(xMin).toFixed(1)},${tBase} L ${ptsProd.join(' L ')} L ${mapX(xMax).toFixed(1)},${tBase} Z" fill="#a7f3d0" fill-opacity="0.82" stroke="#059669" stroke-width="1.4"/>`;
+      rh += `<path d="M ${ptsX.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="1.8"/>`;
+      rh += `<path d="M ${ptsY.join(' L ')}" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+
+      rh += `<text x="34" y="15" font-size="8.8" font-weight="700" fill="#2563eb">f_X(x)</text>`;
+      rh += `<text x="72" y="15" font-size="8.8" font-weight="700" fill="#d97706">f_Y(z−x)</text>`;
+      rh += `<text x="122" y="15" font-size="8.8" font-weight="700" fill="#065f46">Area(f_X·f_Y) = ${pdf.toFixed(2)}</text>`;
+
+      // Bottom mini-plot (y: 84..144): Resulting PDF f_{X+Y}(z) on [zMin, zMax]
+      const bBase = 136, bH = 44;
+      const mapZ = (z) => 30 + ((z - cfg.zMin) / (cfg.zMax - cfg.zMin)) * 276;
+      rh += `<line x1="30" y1="${bBase}" x2="306" y2="${bBase}" stroke="#64748b" stroke-width="1.2"/>`;
+      cfg.ticks.forEach((v) => {
+        const px = mapZ(v);
+        rh += `<line x1="${px}" y1="${bBase}" x2="${px}" y2="${bBase + 4}" stroke="#64748b" stroke-width="1"/>`;
+        rh += `<text x="${px}" y="${bBase + 13}" text-anchor="middle" font-size="8.5" fill="#64748b">${v}</text>`;
+      });
+
+      const pdfPts = [];
+      for (let i = 0; i <= 120; i++) {
+        const zv = cfg.zMin + (i / 120) * (cfg.zMax - cfg.zMin);
+        const fv = cfg.fSum(zv);
+        pdfPts.push(`${mapZ(zv).toFixed(1)},${(bBase - (fv / cfg.pdfMax) * bH).toFixed(1)}`);
+      }
+      rh += `<path d="M ${mapZ(cfg.zMin).toFixed(1)},${bBase} L ${pdfPts.join(' L ')} L ${mapZ(cfg.zMax).toFixed(1)},${bBase} Z" fill="#ecfdf5" stroke="#059669" stroke-width="2.2"/>`;
+
+      const curX = mapZ(zCont);
+      const curY = bBase - (pdf / cfg.pdfMax) * bH;
+      rh += `<line x1="${curX}" y1="${bBase}" x2="${curX}" y2="${curY}" stroke="#059669" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+      rh += `<circle cx="${curX}" cy="${curY}" r="4.5" fill="#065f46" stroke="#ffffff" stroke-width="1.5"/>`;
+      rh += `<text x="34" y="87" font-size="9.2" font-weight="800" fill="#065f46">f_{X+Y}(z) = ∫ f_X(x) f_Y(z−x) dx</text>`;
+
+      svgR.innerHTML = rh;
+
+      document.getElementById('proofBox').innerHTML = `
+        <div><strong>1. Joint Volume (CDF):</strong> <span class="math">P(X+Y ≤ ${zCont.toFixed(2)}) = ∬<sub>x+y≤z</sub> f<sub>X</sub>(x)f<sub>Y</sub>(y) dy dx = ${cdf.toFixed(2)}</span></div>
+        <div><strong>2. Differentiate in z:</strong> <span class="math emerald">f<sub>X+Y</sub>(${zCont.toFixed(2)}) = ∫ f<sub>X</sub>(x)f<sub>Y</sub>(${zCont.toFixed(2)}−x) dx = ${pdf.toFixed(2)}</span></div>
+      `;
+      document.getElementById('footerText').innerHTML =
+        `<strong>Continuous Convolution (${cfg.label}):</strong> Darker heatmap = higher joint density <em>f<sub>X</sub>(x)f<sub>Y</sub>(y)</em>; differentiating the blue volume gives the emerald slice integral!`;
+      document.getElementById('footerTip').textContent = 'Switch Uniform / Skewed / Exponential / Normal';
+    }
+
+    function render() {
+      document.querySelectorAll('#modeTabs .tab').forEach((t) => {
+        t.classList.toggle('active', t.dataset.mode === mode);
+      });
+      renderDistPills();
+      if (mode === 'discrete') renderDiscrete();
+      else renderContinuous();
+    }
+
+    document.querySelectorAll('#modeTabs .tab').forEach((t) => {
+      t.onclick = () => { stopSweep(); mode = t.dataset.mode; render(); };
+    });
+    document.getElementById('zSlider').addEventListener('input', (e) => {
+      stopSweep();
+      if (mode === 'discrete') zDisc = Number(e.target.value);
+      else zCont = Number(e.target.value);
+      render();
+    });
+    document.getElementById('sweepBtn').onclick = toggleSweep;
+
+    render();
+  </script>
+</body>
+</html>

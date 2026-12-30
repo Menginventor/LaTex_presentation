@@ -1,5 +1,5 @@
 import React from 'react';
-import { Copy, Plus, Trash2, ArrowUp, ArrowDown } from 'lucide-react';
+import { Copy, Plus, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from 'lucide-react';
 import type { Slide } from '../parser/types';
 import { SlideStageContent } from './SlideStageContent';
 
@@ -11,6 +11,7 @@ interface SlideSidebarProps {
   onDuplicateSlide: (index: number) => void;
   onDeleteSlide: (index: number) => void;
   onMoveSlide: (index: number, direction: -1 | 1) => void;
+  onToggleDisableSlide: (index: number) => void;
 }
 
 export const SlideSidebar: React.FC<SlideSidebarProps> = ({
@@ -21,12 +22,16 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
   onDuplicateSlide,
   onDeleteSlide,
   onMoveSlide,
+  onToggleDisableSlide,
 }) => {
+  const enabledCount = slides.filter((s) => !s.disabled).length;
   return (
     <aside className="slide-sidebar">
       <div className="sidebar-header">
-        <span>Slides ({slides.length})</span>
-        <button className="btn-icon primary" onClick={onAddSlide} title="Add new slide">
+        <span>
+          Slides ({enabledCount}/{slides.length})
+        </span>
+        <button className="btn-icon primary" onClick={onAddSlide} title="Add new slide after selected">
           <Plus size={15} />
         </button>
       </div>
@@ -34,10 +39,11 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
       <div className="slide-list">
         {slides.map((slide, idx) => {
           const isActive = idx === activeSlideIndex;
+          const isDisabled = Boolean(slide.disabled);
           return (
             <div
               key={slide.id}
-              className={`slide-thumb-card ${isActive ? 'active' : ''}`}
+              className={`slide-thumb-card ${isActive ? 'active' : ''} ${isDisabled ? 'is-disabled' : ''}`}
               onClick={() => onSelectSlide(idx)}
             >
               <div className="slide-thumb-meta">
@@ -65,6 +71,13 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
                     </button>
                     <button
                       className="btn-tiny"
+                      onClick={() => onToggleDisableSlide(idx)}
+                      title={isDisabled ? 'Enable slide in Present Mode' : 'Disable slide (skip in Present Mode)'}
+                    >
+                      {isDisabled ? <Eye size={12} /> : <EyeOff size={12} />}
+                    </button>
+                    <button
+                      className="btn-tiny"
                       onClick={() => onDuplicateSlide(idx)}
                       title="Duplicate slide"
                     >
@@ -84,6 +97,7 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
 
               <div className="slide-thumb-preview" style={{ backgroundColor: slide.bg }}>
                 <SlideStageContent slide={slide} scale={0.18} />
+                {isDisabled && <div className="slide-disabled-badge">Skipped</div>}
               </div>
 
               {slide.animations.length > 0 && (

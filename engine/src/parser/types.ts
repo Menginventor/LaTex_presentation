@@ -59,11 +59,15 @@ export interface Slide {
   layout?: SlideLayout;
   /** Document margin in % of slide dimensions (used when layout='flow', default 6) */
   margin?: number;
+  /** When true, slide remains editable in studio but is skipped in Presenter Mode */
+  disabled?: boolean;
   elements: SlideElement[];
   animations: AnimationStep[];
 }
 
 export interface PresentationDeck {
+  /** Finalized .tex presentation format version (e.g. "1.0") */
+  formatVersion?: string;
   title: string;
   theme: 'dark' | 'light';
   slides: Slide[];
