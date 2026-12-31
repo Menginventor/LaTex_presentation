@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2D Joint Sampling — Independent vs. Dependent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    gap: 7px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 11px;
+  }
+  .group { display: flex; align-items: center; gap: 5px; }
+  .lbl { font-size: 12px; font-weight: 700; color: #475569; }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 4px 8px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+  .btn.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .btn.dep.active { background: #e11d48; border-color: #be123c; color: #ffffff; }
+  .btn.sample { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .btn.sample:hover { background: #d1fae5; }
+  .slider-wrap { display: flex; align-items: center; gap: 6px; }
+  input[type="range"] { width: 96px; accent-color: #2563eb; cursor: pointer; }
+  .rho-val { font-size: 12px; font-weight: 700; color: #1d4ed8; min-width: 44px; font-variant-numeric: tabular-nums; }
+  .divider { width: 1px; height: 20px; background: #cbd5e1; }
+
+  .plots {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .panel {
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-hdr {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 5px 10px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+  .canvas-box { flex: 1; position: relative; min-height: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+  #scatterCanvas { cursor: pointer; }
+
+  .indep-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #bfdbfe;
+    background: #eff6ff;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    flex-wrap: wrap;
+  }
+  .indep-bar.mismatch {
+    border-color: #fecdd3;
+    background: #fff1f2;
+  }
+  .indep-eq {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .tag-cell {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .val-joint { color: #1d4ed8; font-weight: 800; }
+  .indep-bar.mismatch .val-joint { color: #be123c; }
+  .val-prod { color: #065f46; font-weight: 800; }
+  .badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+  .badge.bad { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .card {
+    border-radius: 8px;
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .card.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .c-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #475569; }
+  .c-val { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .c-sub { font-size: 10.5px; color: #475569; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="group">
+      <span class="lbl">Preset:</span>
+      <button class="btn active" id="pIndep">Independent (ρ=0)</button>
+      <button class="btn dep" id="pPos">Pos. Dep. (ρ=0.8)</button>
+      <button class="btn dep" id="pCopy">Copied (Y=X)</button>
+      <button class="btn dep" id="pAnti">Opposite (Y=7−X)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="slider-wrap">
+      <span class="lbl">ρ:</span>
+      <input type="range" id="sliderRho" min="-1" max="1" step="0.05" value="0" />
+      <span class="rho-val" id="rhoVal">0.00</span>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <button class="btn sample" id="add1">+1</button>
+      <button class="btn sample" id="add100">+100</button>
+      <button class="btn sample" id="add1000">+1000</button>
+      <button class="btn" id="btnReset">Clear</button>
+    </div>
+  </div>
+
+  <div class="plots">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>2D Joint Samples (X, Y) — Click any cell!</span>
+        <span class="panel-sub" id="jointHint">Evenly fills all 36 cells</span>
+      </div>
+      <div class="canvas-box"><canvas id="scatterCanvas"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Resulting Sum Distribution (X + Y)</span>
+        <span class="panel-sub">Empirical PMF</span>
+      </div>
+      <div class="canvas-box"><canvas id="histCanvas"></canvas></div>
+    </div>
+  </div>
+
+  <div class="indep-bar" id="indepBar">
+    <div class="indep-eq">
+      <span class="tag-cell" id="selCellTag">Cell (4, 4)</span>
+      <span>P(X=<span id="sx1">4</span>, Y=<span id="sy1">4</span>) = <span class="val-joint" id="pJoint">0.028</span></span>
+      <span id="cmpOp" style="font-size:15px;font-weight:800;">≈</span>
+      <span>P(X=<span id="sx2">4</span>)·P(Y=<span id="sy2">4</span>) = <span id="pMargX">0.167</span> × <span id="pMargY">0.167</span> = <span class="val-prod" id="pProd">0.028</span></span>
+    </div>
+    <span class="badge ok" id="indepBadge">Product Rule Holds ✓</span>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="c-title">Samples (N)</div>
+      <div class="c-val" id="stN">0</div>
+      <div class="c-sub" id="stLast">Last: —</div>
+    </div>
+    <div class="card blue">
+      <div class="c-title">Empirical Cov(X, Y)</div>
+      <div class="c-val" id="stCov">0.00</div>
+      <div class="c-sub" id="stCorr">Sample corr r = 0.00</div>
+    </div>
+    <div class="card rose">
+      <div class="c-title">Empirical Var(X + Y)</div>
+      <div class="c-val" id="stVar">0.00</div>
+      <div class="c-sub">Indep. theory: 5.83</div>
+    </div>
+    <div class="card green">
+      <div class="c-title">Variance Formula</div>
+      <div class="c-val">Var(X)+Var(Y)+2Cov</div>
+      <div class="c-sub" id="stFormulaSub">—</div>
+    </div>
+  </div>
+
+<script>
+const scatterCanvas = document.getElementById('scatterCanvas');
+const sCtx = scatterCanvas.getContext('2d');
+const histCanvas = document.getElementById('histCanvas');
+const hCtx = histCanvas.getContext('2d');
+
+const sliderRho = document.getElementById('sliderRho');
+const rhoValEl = document.getElementById('rhoVal');
+const jointHint = document.getElementById('jointHint');
+
+let rho = 0.0;
+let samples = [];
+let selX = 4, selY = 4; // Selected cell (x, y) for P(X=x,Y=y) = P(X=x)P(Y=y) check
+let gridBox = { ox: 0, oy: 0, size: 1, cell: 1 };
+
+function samplePair() {
+  const x = Math.floor(Math.random() * 6) + 1;
+  let y;
+  const u = Math.random();
+  if (rho >= 0) {
+    y = u < rho ? x : (Math.floor(Math.random() * 6) + 1);
+  } else {
+    y = u < -rho ? (7 - x) : (Math.floor(Math.random() * 6) + 1);
+  }
+  const jx = (Math.random() - 0.5) * 0.58;
+  const jy = (Math.random() - 0.5) * 0.58;
+  return { x, y, jx, jy };
+}
+
+function addSamples(k) {
+  for (let i = 0; i < k; i++) samples.push(samplePair());
+  render();
+}
+
+function setRho(val, autoSample = true) {
+  rho = Math.max(-1, Math.min(1, val));
+  sliderRho.value = rho;
+  rhoValEl.textContent = (rho > 0 ? '+' : '') + rho.toFixed(2);
+  syncPresetButtons();
+  samples = [];
+  if (autoSample) addSamples(1000);
+  else render();
+}
+
+function syncPresetButtons() {
+  document.getElementById('pIndep').classList.toggle('active', Math.abs(rho) < 0.03);
+  document.getElementById('pPos').classList.toggle('active', Math.abs(rho - 0.8) < 0.03);
+  document.getElementById('pCopy').classList.toggle('active', Math.abs(rho - 1.0) < 0.03);
+  document.getElementById('pAnti').classList.toggle('active', Math.abs(rho + 1.0) < 0.03);
+
+  if (Math.abs(rho) < 0.05) jointHint.textContent = 'Independent: evenly fills all 36 cells';
+  else if (rho > 0.95) jointHint.textContent = 'Copied (Y = X): collapses onto diagonal!';
+  else if (rho < -0.95) jointHint.textContent = 'Opposite (Y = 7−X): anti-diagonal!';
+  else if (rho > 0) jointHint.textContent = 'Positive dependence: clusters along Y = X';
+  else jointHint.textContent = 'Negative dependence: clusters along Y = 7 − X';
+}
+
+document.getElementById('pIndep').onclick = () => setRho(0);
+document.getElementById('pPos').onclick = () => setRho(0.8);
+document.getElementById('pCopy').onclick = () => setRho(1.0);
+document.getElementById('pAnti').onclick = () => setRho(-1.0);
+sliderRho.addEventListener('input', () => setRho(parseFloat(sliderRho.value), true));
+
+document.getElementById('add1').onclick = () => addSamples(1);
+document.getElementById('add100').onclick = () => addSamples(100);
+document.getElementById('add1000').onclick = () => addSamples(1000);
+document.getElementById('btnReset').onclick = () => { samples = []; render(); };
+
+scatterCanvas.addEventListener('click', (e) => {
+  const rect = scatterCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const ix = Math.floor((mx - gridBox.ox) / gridBox.cell);
+  const iy = 5 - Math.floor((my - gridBox.oy) / gridBox.cell);
+  if (ix >= 0 && ix < 6 && iy >= 0 && iy < 6) {
+    selX = ix + 1;
+    selY = iy + 1;
+    render();
+  }
+});
+
+function drawScatter() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = scatterCanvas.parentElement.getBoundingClientRect();
+  scatterCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  scatterCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  sCtx.clearRect(0, 0, W, H);
+
+  const padL = 34, padR = 14, padT = 12, padB = 30;
+  const size = Math.min(W - padL - padR, H - padT - padB);
+  const ox = padL + (W - padL - padR - size) / 2;
+  const oy = padT + (H - padT - padB - size) / 2;
+  const cell = size / 6;
+  gridBox = { ox, oy, size, cell };
+
+  const counts = Array.from({ length: 6 }, () => Array(6).fill(0));
+  samples.forEach(s => counts[s.x - 1][s.y - 1]++);
+  const maxC = Math.max(1, ...counts.flat());
+
+  // Highlight selected column X = selX and row Y = selY
+  sCtx.fillStyle = 'rgba(59, 130, 246, 0.10)';
+  sCtx.fillRect(ox + (selX - 1) * cell, oy, cell, size);
+  sCtx.fillStyle = 'rgba(245, 158, 11, 0.10)';
+  sCtx.fillRect(ox, oy + (6 - selY) * cell, size, cell);
+
+  // Draw 6x6 cells + subtle density heat
+  for (let ix = 0; ix < 6; ix++) {
+    for (let iy = 0; iy < 6; iy++) {
+      const cx = ox + ix * cell;
+      const cy = oy + (5 - iy) * cell;
+      const frac = counts[ix][iy] / maxC;
+      if (samples.length > 0 && counts[ix][iy] > 0) {
+        const col = Math.abs(rho) < 0.05 ? `rgba(37, 99, 235, ${0.04 + frac * 0.20})` : `rgba(225, 29, 72, ${0.04 + frac * 0.22})`;
+        sCtx.fillStyle = col;
+        sCtx.fillRect(cx, cy, cell, cell);
+      }
+      sCtx.strokeStyle = '#cbd5e1';
+      sCtx.lineWidth = 1;
+      sCtx.strokeRect(cx, cy, cell, cell);
+    }
+  }
+
+  // Border
+  sCtx.strokeStyle = '#475569';
+  sCtx.lineWidth = 1.4;
+  sCtx.strokeRect(ox, oy, size, size);
+
+  // Plot dots (last 1200)
+  const startIdx = Math.max(0, samples.length - 1200);
+  const dotCol = Math.abs(rho) < 0.05 ? 'rgba(37, 99, 235, 0.65)' : 'rgba(225, 29, 72, 0.65)';
+  sCtx.fillStyle = dotCol;
+  for (let i = startIdx; i < samples.length; i++) {
+    const s = samples[i];
+    const px = ox + (s.x - 0.5 + s.jx) * cell;
+    const py = oy + (6 - s.y + 0.5 - s.jy) * cell;
+    sCtx.beginPath();
+    sCtx.arc(px, py, 2.0, 0, Math.PI * 2);
+    sCtx.fill();
+  }
+
+  // Bold outline on selected cell (selX, selY)
+  const scx = ox + (selX - 1) * cell;
+  const scy = oy + (6 - selY) * cell;
+  sCtx.strokeStyle = '#0f172a';
+  sCtx.lineWidth = 2.6;
+  sCtx.strokeRect(scx + 1, scy + 1, cell - 2, cell - 2);
+
+  // Axis labels
+  sCtx.textAlign = 'center';
+  sCtx.textBaseline = 'top';
+  for (let v = 1; v <= 6; v++) {
+    sCtx.fillStyle = v === selX ? '#1d4ed8' : '#334155';
+    sCtx.font = v === selX ? '800 12px system-ui, sans-serif' : '600 11px system-ui, sans-serif';
+    sCtx.fillText(String(v), ox + (v - 0.5) * cell, oy + size + 4);
+  }
+  sCtx.fillStyle = '#334155';
+  sCtx.font = '700 11px system-ui, sans-serif';
+  sCtx.fillText('Die X', ox + size / 2, oy + size + 17);
+
+  sCtx.textAlign = 'right';
+  sCtx.textBaseline = 'middle';
+  for (let v = 1; v <= 6; v++) {
+    sCtx.fillStyle = v === selY ? '#b45309' : '#334155';
+    sCtx.font = v === selY ? '800 12px system-ui, sans-serif' : '600 11px system-ui, sans-serif';
+    sCtx.fillText(String(v), ox - 6, oy + (6 - v + 0.5) * cell);
+  }
+  sCtx.save();
+  sCtx.translate(ox - 22, oy + size / 2);
+  sCtx.rotate(-Math.PI / 2);
+  sCtx.textAlign = 'center';
+  sCtx.fillStyle = '#334155';
+  sCtx.font = '700 11px system-ui, sans-serif';
+  sCtx.fillText('Die Y', 0, 0);
+  sCtx.restore();
+}
+
+function drawHist() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = histCanvas.parentElement.getBoundingClientRect();
+  histCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  histCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  hCtx.clearRect(0, 0, W, H);
+
+  const padL = 40, padR = 14, padT = 14, padB = 30;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const baseY = padT + ch;
+
+  const sumCounts = Array(11).fill(0);
+  samples.forEach(s => sumCounts[s.x + s.y - 2]++);
+  const N = samples.length;
+  const empP = sumCounts.map(c => (N > 0 ? c / N : 0));
+  const indepP = Array.from({ length: 11 }, (_, i) => (6 - Math.abs(i + 2 - 7)) / 36);
+
+  const maxP = Math.max(0.22, ...empP) * 1.12;
+  const toY = (p) => baseY - (p / maxP) * ch;
+  const slot = cw / 11;
+  const barW = slot * 0.68;
+
+  hCtx.font = '10px system-ui, sans-serif';
+  hCtx.fillStyle = '#64748b';
+  hCtx.textAlign = 'right';
+  hCtx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const pv = (maxP * i) / 4;
+    const yy = toY(pv);
+    hCtx.strokeStyle = '#f1f5f9';
+    hCtx.lineWidth = 1;
+    hCtx.beginPath();
+    hCtx.moveTo(padL, yy);
+    hCtx.lineTo(W - padR, yy);
+    hCtx.stroke();
+    hCtx.fillText(pv.toFixed(2), padL - 5, yy);
+  }
+
+  hCtx.strokeStyle = '#334155';
+  hCtx.lineWidth = 1.4;
+  hCtx.beginPath();
+  hCtx.moveTo(padL, baseY);
+  hCtx.lineTo(W - padR, baseY);
+  hCtx.stroke();
+
+  const fillCol = Math.abs(rho) < 0.05 ? 'rgba(37, 99, 235, 0.78)' : 'rgba(225, 29, 72, 0.78)';
+  for (let i = 0; i < 11; i++) {
+    const cx = padL + (i + 0.5) * slot;
+    if (empP[i] > 0) {
+      const yy = toY(empP[i]);
+      hCtx.fillStyle = fillCol;
+      hCtx.beginPath();
+      hCtx.roundRect(cx - barW / 2, yy, barW, baseY - yy, [3, 3, 0, 0]);
+      hCtx.fill();
+    }
+    hCtx.fillStyle = '#334155';
+    hCtx.font = '600 10.5px system-ui, sans-serif';
+    hCtx.textAlign = 'center';
+    hCtx.textBaseline = 'top';
+    hCtx.fillText(String(i + 2), cx, baseY + 5);
+  }
+  hCtx.font = '700 11px system-ui, sans-serif';
+  hCtx.fillText('Sum X + Y', padL + cw / 2, baseY + 17);
+}
+
+function updateStats() {
+  const N = samples.length;
+  document.getElementById('stN').textContent = String(N);
+  document.getElementById('selCellTag').textContent = `Cell (${selX}, ${selY})`;
+  document.getElementById('sx1').textContent = selX;
+  document.getElementById('sy1').textContent = selY;
+  document.getElementById('sx2').textContent = selX;
+  document.getElementById('sy2').textContent = selY;
+
+  if (N === 0) {
+    document.getElementById('stLast').textContent = 'Last: —';
+    document.getElementById('stCov').textContent = '—';
+    document.getElementById('stCorr').textContent = 'Sample corr r = —';
+    document.getElementById('stVar').textContent = '—';
+    document.getElementById('stFormulaSub').textContent = 'Add samples to verify';
+    document.getElementById('pJoint').textContent = '—';
+    document.getElementById('pMargX').textContent = '—';
+    document.getElementById('pMargY').textContent = '—';
+    document.getElementById('pProd').textContent = '—';
+    return;
+  }
+
+  // Independence product rule check for selected cell (selX, selY)
+  let cJoint = 0, cX = 0, cY = 0;
+  for (const s of samples) {
+    if (s.x === selX) cX++;
+    if (s.y === selY) cY++;
+    if (s.x === selX && s.y === selY) cJoint++;
+  }
+  const pJ = cJoint / N;
+  const pX = cX / N;
+  const pY = cY / N;
+  const pProd = pX * pY;
+  const diff = Math.abs(pJ - pProd);
+  const matches = diff < Math.max(0.014, 2.6 * Math.sqrt((pProd * (1 - pProd)) / N));
+
+  document.getElementById('pJoint').textContent = pJ.toFixed(3);
+  document.getElementById('pMargX').textContent = pX.toFixed(3);
+  document.getElementById('pMargY').textContent = pY.toFixed(3);
+  document.getElementById('pProd').textContent = pProd.toFixed(3);
+  document.getElementById('cmpOp').textContent = matches ? '≈' : '≠';
+
+  const bar = document.getElementById('indepBar');
+  const badge = document.getElementById('indepBadge');
+  bar.classList.toggle('mismatch', !matches);
+  badge.className = 'badge ' + (matches ? 'ok' : 'bad');
+  badge.textContent = matches ? 'Product Rule Holds ✓' : 'Product Rule FAILS ✗';
+
+  const last = samples[N - 1];
+  document.getElementById('stLast').textContent = `Last: (${last.x}, ${last.y}) → sum ${last.x + last.y}`;
+
+  const mx = samples.reduce((s, p) => s + p.x, 0) / N;
+  const my = samples.reduce((s, p) => s + p.y, 0) / N;
+  const vx = samples.reduce((s, p) => s + (p.x - mx) ** 2, 0) / N;
+  const vy = samples.reduce((s, p) => s + (p.y - my) ** 2, 0) / N;
+  const cov = samples.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / N;
+  const corr = (vx > 0 && vy > 0) ? cov / Math.sqrt(vx * vy) : 0;
+  const vs = samples.reduce((s, p) => s + ((p.x + p.y) - (mx + my)) ** 2, 0) / N;
+
+  document.getElementById('stCov').textContent = (cov >= 0 ? '+' : '') + cov.toFixed(2);
+  document.getElementById('stCorr').textContent = `Sample corr r = ${(corr >= 0 ? '+' : '') + corr.toFixed(2)}`;
+  document.getElementById('stVar').textContent = vs.toFixed(2);
+  document.getElementById('stFormulaSub').textContent = `${vx.toFixed(2)} + ${vy.toFixed(2)} + 2(${cov.toFixed(2)}) = ${(vx + vy + 2 * cov).toFixed(2)}`;
+}
+
+function render() {
+  drawScatter();
+  drawHist();
+  updateStats();
+}
+
+window.addEventListener('resize', render);
+setRho(0, true);
+</script>
+</body>
+</html>

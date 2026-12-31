@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Continuous RV Shift & Scale Explorer (Y = aX + b)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+  .grp { display: flex; align-items: center; gap: 5px; }
+  .lbl { font-size: 12px; font-weight: 700; color: #475569; }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+  .btn.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .btn.accent { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .btn.accent:hover { background: #d1fae5; }
+  .divider { width: 1px; height: 22px; background: #cbd5e1; }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 155px;
+    flex: 1;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .slider-val { color: #1d4ed8; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    min-height: 170px;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+  .legend {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.92);
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+  .card {
+    border-radius: 9px;
+    padding: 8px 11px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .card.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .c-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #475569; }
+  .c-val { font-size: 14px; font-weight: 700; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .c-sub { font-size: 11.5px; color: #475569; margin-top: 1px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <div class="grp">
+      <span class="lbl">Base PDF:</span>
+      <button class="btn active" data-dist="gaussian">Gaussian N(0,1)</button>
+      <button class="btn" data-dist="uniform">Uniform U(0,2)</button>
+      <button class="btn" data-dist="exp">Exp(1)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Scale <i>a</i></span><span class="slider-val" id="valA">a = 1.00</span></div>
+      <input type="range" id="sliderA" min="-2.5" max="3.0" step="0.02" value="1.00" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Shift <i>b</i></span><span class="slider-val" id="valB">b = +0.00</span></div>
+      <input type="range" id="sliderB" min="-5" max="5" step="0.05" value="0.00" />
+    </div>
+    <div class="divider"></div>
+    <div class="grp">
+      <button class="btn" id="pOrig">Reset</button>
+      <button class="btn" id="pHalf">0.5X</button>
+      <button class="btn" id="pDouble">2X</button>
+      <button class="btn accent" id="pStd">Standardize</button>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="legend">
+      <div class="leg-item"><span class="sw" style="background:#cbd5e1;"></span>Original f<sub>X</sub>(x)</div>
+      <div class="leg-item"><span class="sw" style="background:#2563eb;"></span>f<sub>Y</sub>(y) = (1/|a|)·f<sub>X</sub>((y−b)/a)</div>
+      <div class="leg-item"><span class="sw" style="background:#dc2626;height:3px;"></span>Mean μ<sub>Y</sub> &amp; ±σ<sub>Y</sub></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="c-title">Height Scaling (Area = 1)</div>
+      <div class="c-val" id="stScale">Height × 1.00 · ∫ f_Y(y) dy = 1.000</div>
+      <div class="c-sub" id="stScaleSub">Wider by |a| ⇒ peak divided by |a|</div>
+    </div>
+    <div class="card blue">
+      <div class="c-title">Mean (Center)</div>
+      <div class="c-val" id="stMean">E[Y] = 0.00</div>
+      <div class="c-sub" id="stMeanSub">a·μ_X + b</div>
+    </div>
+    <div class="card green">
+      <div class="c-title">Variance &amp; Std Dev (Spread)</div>
+      <div class="c-val" id="stVar">Var(Y) = 1.00 (σ = 1.00)</div>
+      <div class="c-sub" id="stVarSub">a²·Var(X) (shift b has zero effect)</div>
+    </div>
+  </div>
+
+<script>
+const DISTS = {
+  gaussian: {
+    mu: 0, vr: 1,
+    pdf: (x) => Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI)
+  },
+  uniform: {
+    mu: 1, vr: 4 / 12,
+    pdf: (x) => (x >= 0 && x <= 2 ? 0.5 : 0)
+  },
+  exp: {
+    mu: 1, vr: 1,
+    pdf: (x) => (x >= 0 ? Math.exp(-x) : 0)
+  }
+};
+
+let distKey = 'gaussian';
+let a = 1.0, b = 0.0;
+
+const sliderA = document.getElementById('sliderA');
+const sliderB = document.getElementById('sliderB');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+function safeA(v) {
+  if (Math.abs(v) < 0.25) return v < 0 ? -0.25 : 0.25;
+  return v;
+}
+
+function setParams(na, nb) {
+  a = safeA(na);
+  b = nb;
+  sliderA.value = a;
+  sliderB.value = b;
+  render();
+}
+
+document.querySelectorAll('[data-dist]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    distKey = btn.dataset.dist;
+    document.querySelectorAll('[data-dist]').forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+sliderA.addEventListener('input', () => { a = safeA(parseFloat(sliderA.value)); render(); });
+sliderB.addEventListener('input', () => { b = parseFloat(sliderB.value); render(); });
+document.getElementById('pOrig').onclick = () => setParams(1, 0);
+document.getElementById('pHalf').onclick = () => setParams(0.5, 0);
+document.getElementById('pDouble').onclick = () => setParams(2.0, 0);
+document.getElementById('pStd').onclick = () => {
+  const d = DISTS[distKey];
+  const sig = Math.sqrt(d.vr);
+  setParams(1 / sig, -d.mu / sig);
+};
+
+function render() {
+  const d = DISTS[distKey];
+  const absA = Math.abs(a);
+  const muY = a * d.mu + b;
+  const varY = a * a * d.vr;
+  const sigY = absA * Math.sqrt(d.vr);
+
+  document.getElementById('valA').textContent = `a = ${a.toFixed(2)}`;
+  document.getElementById('valB').textContent = `b = ${b >= 0 ? '+' : ''}${b.toFixed(2)}`;
+  document.getElementById('stScale').textContent = `Height × ${(1 / absA).toFixed(2)}  ·  ∫ f_Y(y) dy = 1.000`;
+  document.getElementById('stScaleSub').textContent = `Width × ${absA.toFixed(2)} ⇒ peak scaled by 1/|a| = ${(1 / absA).toFixed(2)}`;
+  document.getElementById('stMean').textContent = `E[Y] = ${muY.toFixed(2)}`;
+  document.getElementById('stMeanSub').textContent = `${a.toFixed(2)}(${d.mu.toFixed(2)}) ${b >= 0 ? '+' : '−'} ${Math.abs(b).toFixed(2)}`;
+  document.getElementById('stVar').textContent = `Var(Y) = ${varY.toFixed(2)}  (σ = ${sigY.toFixed(2)})`;
+  document.getElementById('stVarSub').textContent = `(${a.toFixed(2)})² × ${d.vr.toFixed(2)} (shift b does not change spread)`;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 46, padR = 20, padT = 36, padB = 34;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const baseY = padT + ch;
+
+  const xMin = -8, xMax = 10;
+  const yMax = distKey === 'gaussian' ? 1.65 : 2.1;
+  const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * cw;
+  const toY = (p) => baseY - (Math.min(yMax, p) / yMax) * ch;
+
+  // Grid
+  ctx.font = '10.5px system-ui, sans-serif';
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const pv = (yMax * i) / 4;
+    const yy = toY(pv);
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(W - padR, yy);
+    ctx.stroke();
+    ctx.fillText(pv.toFixed(2), padL - 6, yy);
+  }
+
+  // Zero line
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(toX(0), padT);
+  ctx.lineTo(toX(0), baseY);
+  ctx.stroke();
+
+  // X-axis
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(W - padR, baseY);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#475569';
+  for (let v = xMin; v <= xMax; v += 2) {
+    const xx = toX(v);
+    ctx.beginPath();
+    ctx.moveTo(xx, baseY);
+    ctx.lineTo(xx, baseY + 5);
+    ctx.stroke();
+    ctx.fillText(String(v), xx, baseY + 7);
+  }
+
+  const N = 450;
+  function drawCurve(fn, fillStyle, strokeStyle, lw) {
+    ctx.beginPath();
+    ctx.moveTo(toX(xMin), baseY);
+    for (let i = 0; i <= N; i++) {
+      const xv = xMin + (xMax - xMin) * (i / N);
+      ctx.lineTo(toX(xv), toY(fn(xv)));
+    }
+    ctx.lineTo(toX(xMax), baseY);
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const xv = xMin + (xMax - xMin) * (i / N);
+      const yy = toY(fn(xv));
+      if (i === 0) ctx.moveTo(toX(xv), yy);
+      else ctx.lineTo(toX(xv), yy);
+    }
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  }
+
+  // Original ghost PDF
+  drawCurve(d.pdf, 'rgba(148, 163, 184, 0.25)', '#94a3b8', 1.6);
+
+  // Transformed PDF f_Y(y) = (1/|a|) f_X((y - b)/a)
+  drawCurve((y) => (1 / absA) * d.pdf((y - b) / a), 'rgba(37, 99, 235, 0.28)', '#1d4ed8', 2.4);
+
+  // Mean & ±σ indicator
+  const muX = toX(muY);
+  const loX = Math.max(padL, toX(muY - sigY));
+  const hiX = Math.min(W - padR, toX(muY + sigY));
+  const sY = padT + 16;
+
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(loX, sY);
+  ctx.lineTo(hiX, sY);
+  ctx.moveTo(loX, sY - 5);
+  ctx.lineTo(loX, sY + 5);
+  ctx.moveTo(hiX, sY - 5);
+  ctx.lineTo(hiX, sY + 5);
+  ctx.stroke();
+
+  ctx.setLineDash([4, 3]);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(muX, sY);
+  ctx.lineTo(muX, baseY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`μY = ${muY.toFixed(2)} (±σ = ${sigY.toFixed(2)})`, Math.max(padL + 75, Math.min(W - padR - 75, muX)), sY - 5);
+}
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>

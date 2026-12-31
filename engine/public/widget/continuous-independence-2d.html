@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2D Continuous Joint Sampling — Independent vs. Dependent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 12px;
+  }
+  .grp { display: flex; align-items: center; gap: 5px; }
+  .lbl { font-size: 12px; font-weight: 700; color: #475569; }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn:hover { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+  .btn.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .btn.dep.active { background: #e11d48; border-color: #be123c; color: #ffffff; }
+  .btn.sample { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+  .btn.sample:hover { background: #d1fae5; }
+  .slider-wrap { display: flex; align-items: center; gap: 6px; }
+  input[type="range"] { width: 100px; accent-color: #2563eb; cursor: pointer; }
+  .rho-val { font-size: 12px; font-weight: 700; color: #1d4ed8; min-width: 44px; font-variant-numeric: tabular-nums; }
+  .divider { width: 1px; height: 22px; background: #cbd5e1; }
+
+  .plots {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-hdr {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-sub { font-size: 11px; font-weight: 600; color: #64748b; }
+  .canvas-box { flex: 1; position: relative; min-height: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .card {
+    border-radius: 9px;
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .card.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card.rose { background: #fff1f2; border-color: #fecdd3; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .c-title { font-size: 10.5px; font-weight: 700; text-transform: uppercase; color: #475569; }
+  .c-val { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .c-sub { font-size: 11px; color: #475569; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="grp">
+      <span class="lbl">Mode:</span>
+      <button class="btn active" id="mIndep">Independent (ρ=0)</button>
+      <button class="btn dep" id="mPos">Linear Dep. (ρ=+0.85)</button>
+      <button class="btn dep" id="mNeg">Neg. Dep. (ρ=−0.85)</button>
+      <button class="btn dep" id="mQuad">Nonlinear (Y = X²−1)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="slider-wrap">
+      <span class="lbl">ρ:</span>
+      <input type="range" id="sliderRho" min="-0.98" max="0.98" step="0.02" value="0" />
+      <span class="rho-val" id="rhoVal">0.00</span>
+    </div>
+    <div class="divider"></div>
+    <div class="grp">
+      <button class="btn sample" id="add50">+50</button>
+      <button class="btn sample" id="add500">+500</button>
+      <button class="btn" id="btnClear">Clear</button>
+    </div>
+  </div>
+
+  <div class="plots">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>2D Continuous Scatter (X, Y)</span>
+        <span class="panel-sub" id="jointHint">Circular cloud: f(x,y) = f(x)f(y)</span>
+      </div>
+      <div class="canvas-box"><canvas id="scatterCanvas"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Sum Distribution (X + Y)</span>
+        <span class="panel-sub">Dashed = Independent N(0, 2)</span>
+      </div>
+      <div class="canvas-box"><canvas id="histCanvas"></canvas></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="c-title">Samples (N)</div>
+      <div class="c-val" id="stN">0</div>
+      <div class="c-sub" id="stMode">Gaussian marginals</div>
+    </div>
+    <div class="card blue">
+      <div class="c-title">Empirical Cov(X, Y)</div>
+      <div class="c-val" id="stCov">0.00</div>
+      <div class="c-sub" id="stCorr">Sample corr r = 0.00</div>
+    </div>
+    <div class="card rose">
+      <div class="c-title">Empirical Var(X + Y)</div>
+      <div class="c-val" id="stVar">2.00</div>
+      <div class="c-sub">Indep. theory: 2.00</div>
+    </div>
+    <div class="card green">
+      <div class="c-title">Key Takeaway</div>
+      <div class="c-val" id="stNote">Independent ✓</div>
+      <div class="c-sub" id="stNoteSub">Var(X+Y) ≈ Var(X)+Var(Y)</div>
+    </div>
+  </div>
+
+<script>
+const scatterCanvas = document.getElementById('scatterCanvas');
+const sCtx = scatterCanvas.getContext('2d');
+const histCanvas = document.getElementById('histCanvas');
+const hCtx = histCanvas.getContext('2d');
+const sliderRho = document.getElementById('sliderRho');
+const rhoValEl = document.getElementById('rhoVal');
+
+let mode = 'linear'; // 'linear' | 'quad'
+let rho = 0.0;
+let samples = [];
+
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function addSamples(k) {
+  for (let i = 0; i < k; i++) {
+    const x = randn();
+    let y;
+    if (mode === 'quad') {
+      y = (x * x - 1) / Math.SQRT2 + 0.12 * randn();
+    } else {
+      const z = randn();
+      y = rho * x + Math.sqrt(Math.max(0, 1 - rho * rho)) * z;
+    }
+    samples.push({ x, y });
+  }
+  render();
+}
+
+function setMode(newMode, newRho = 0) {
+  mode = newMode;
+  rho = newRho;
+  sliderRho.value = rho;
+  rhoValEl.textContent = mode === 'quad' ? '0 (NL)' : (rho > 0 ? '+' : '') + rho.toFixed(2);
+
+  document.getElementById('mIndep').classList.toggle('active', mode === 'linear' && Math.abs(rho) < 0.03);
+  document.getElementById('mPos').classList.toggle('active', mode === 'linear' && Math.abs(rho - 0.85) < 0.03);
+  document.getElementById('mNeg').classList.toggle('active', mode === 'linear' && Math.abs(rho + 0.85) < 0.03);
+  document.getElementById('mQuad').classList.toggle('active', mode === 'quad');
+
+  const hint = document.getElementById('jointHint');
+  if (mode === 'quad') hint.textContent = 'Y = (X²−1)/√2: Cov = 0, yet strongly dependent!';
+  else if (Math.abs(rho) < 0.04) hint.textContent = 'Circular cloud: f(x,y) = f(x)f(y)';
+  else if (rho > 0) hint.textContent = 'Tilted ellipse: knowing X predicts Y (+ slope)';
+  else hint.textContent = 'Tilted ellipse: knowing X predicts Y (− slope)';
+
+  samples = [];
+  addSamples(600);
+}
+
+document.getElementById('mIndep').onclick = () => setMode('linear', 0);
+document.getElementById('mPos').onclick = () => setMode('linear', 0.85);
+document.getElementById('mNeg').onclick = () => setMode('linear', -0.85);
+document.getElementById('mQuad').onclick = () => setMode('quad', 0);
+sliderRho.addEventListener('input', () => setMode('linear', parseFloat(sliderRho.value)));
+document.getElementById('add50').onclick = () => addSamples(50);
+document.getElementById('add500').onclick = () => addSamples(500);
+document.getElementById('btnClear').onclick = () => { samples = []; render(); };
+
+function drawScatter() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = scatterCanvas.parentElement.getBoundingClientRect();
+  scatterCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  scatterCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  sCtx.clearRect(0, 0, W, H);
+  const padL = 36, padR = 16, padT = 14, padB = 30;
+  const size = Math.min(W - padL - padR, H - padT - padB);
+  const ox = padL + (W - padL - padR - size) / 2;
+  const oy = padT + (H - padT - padB - size) / 2;
+  const lim = 3.8;
+  const toX = (v) => ox + ((v + lim) / (2 * lim)) * size;
+  const toY = (v) => oy + ((lim - v) / (2 * lim)) * size;
+
+  // Grid lines
+  sCtx.strokeStyle = '#f1f5f9';
+  sCtx.lineWidth = 1;
+  for (let v = -3; v <= 3; v++) {
+    sCtx.beginPath();
+    sCtx.moveTo(toX(v), oy);
+    sCtx.lineTo(toX(v), oy + size);
+    sCtx.moveTo(ox, toY(v));
+    sCtx.lineTo(ox + size, toY(v));
+    sCtx.stroke();
+  }
+  // Zero axes
+  sCtx.strokeStyle = '#cbd5e1';
+  sCtx.lineWidth = 1.2;
+  sCtx.beginPath();
+  sCtx.moveTo(toX(0), oy);
+  sCtx.lineTo(toX(0), oy + size);
+  sCtx.moveTo(ox, toY(0));
+  sCtx.lineTo(ox + size, toY(0));
+  sCtx.stroke();
+
+  sCtx.strokeStyle = '#475569';
+  sCtx.lineWidth = 1.3;
+  sCtx.strokeRect(ox, oy, size, size);
+
+  // Axis ticks
+  sCtx.fillStyle = '#475569';
+  sCtx.font = '10px system-ui, sans-serif';
+  sCtx.textAlign = 'center';
+  sCtx.textBaseline = 'top';
+  [-3, 0, 3].forEach(v => sCtx.fillText(String(v), toX(v), oy + size + 4));
+  sCtx.font = '700 11px system-ui, sans-serif';
+  sCtx.fillText('X', ox + size / 2, oy + size + 15);
+
+  sCtx.textAlign = 'right';
+  sCtx.textBaseline = 'middle';
+  sCtx.font = '10px system-ui, sans-serif';
+  [-3, 0, 3].forEach(v => sCtx.fillText(String(v), ox - 5, toY(v)));
+  sCtx.font = '700 11px system-ui, sans-serif';
+  sCtx.fillText('Y', ox - 18, oy + size / 2);
+
+  // Points
+  const isIndep = mode === 'linear' && Math.abs(rho) < 0.04;
+  sCtx.fillStyle = isIndep ? 'rgba(37, 99, 235, 0.55)' : 'rgba(225, 29, 72, 0.55)';
+  const start = Math.max(0, samples.length - 1800);
+  for (let i = start; i < samples.length; i++) {
+    const p = samples[i];
+    if (Math.abs(p.x) > lim || Math.abs(p.y) > lim) continue;
+    sCtx.beginPath();
+    sCtx.arc(toX(p.x), toY(p.y), 2.3, 0, Math.PI * 2);
+    sCtx.fill();
+  }
+}
+
+function drawHist() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = histCanvas.parentElement.getBoundingClientRect();
+  histCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  histCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  hCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  hCtx.clearRect(0, 0, W, H);
+  const padL = 42, padR = 16, padT = 16, padB = 30;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const baseY = padT + ch;
+
+  const xMin = -6, xMax = 6;
+  const nBins = 44;
+  const binW = (xMax - xMin) / nBins;
+  const counts = Array(nBins).fill(0);
+  samples.forEach(p => {
+    const idx = Math.floor(((p.x + p.y) - xMin) / binW);
+    if (idx >= 0 && idx < nBins) counts[idx]++;
+  });
+  const N = samples.length;
+  const dens = counts.map(c => (N > 0 ? c / (N * binW) : 0));
+  const yMax = Math.max(0.45, ...dens) * 1.12;
+  const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * cw;
+  const toY = (d) => baseY - (d / yMax) * ch;
+
+  // Grid
+  hCtx.font = '10px system-ui, sans-serif';
+  hCtx.fillStyle = '#64748b';
+  hCtx.textAlign = 'right';
+  hCtx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const dv = (yMax * i) / 4;
+    const yy = toY(dv);
+    hCtx.strokeStyle = '#f1f5f9';
+    hCtx.lineWidth = 1;
+    hCtx.beginPath();
+    hCtx.moveTo(padL, yy);
+    hCtx.lineTo(W - padR, yy);
+    hCtx.stroke();
+    hCtx.fillText(dv.toFixed(2), padL - 5, yy);
+  }
+
+  hCtx.strokeStyle = '#334155';
+  hCtx.lineWidth = 1.4;
+  hCtx.beginPath();
+  hCtx.moveTo(padL, baseY);
+  hCtx.lineTo(W - padR, baseY);
+  hCtx.stroke();
+
+  hCtx.textAlign = 'center';
+  hCtx.textBaseline = 'top';
+  hCtx.fillStyle = '#475569';
+  [-6, -4, -2, 0, 2, 4, 6].forEach(v => hCtx.fillText(String(v), toX(v), baseY + 5));
+  hCtx.font = '700 11px system-ui, sans-serif';
+  hCtx.fillText('Sum X + Y', padL + cw / 2, baseY + 17);
+
+  const isIndep = mode === 'linear' && Math.abs(rho) < 0.04;
+  hCtx.fillStyle = isIndep ? 'rgba(37, 99, 235, 0.55)' : 'rgba(225, 29, 72, 0.55)';
+  dens.forEach((d, i) => {
+    if (d <= 0) return;
+    const x1 = toX(xMin + i * binW);
+    const x2 = toX(xMin + (i + 1) * binW);
+    hCtx.fillRect(x1, toY(d), Math.max(1, x2 - x1 - 0.8), baseY - toY(d));
+  });
+
+  // Independent reference N(0, 2)
+  hCtx.strokeStyle = '#0f172a';
+  hCtx.setLineDash([5, 4]);
+  hCtx.lineWidth = 1.8;
+  hCtx.beginPath();
+  const s2 = Math.sqrt(2);
+  for (let i = 0; i <= 180; i++) {
+    const xv = xMin + ((xMax - xMin) * i) / 180;
+    const gp = Math.exp(-0.5 * (xv / s2) ** 2) / (s2 * Math.sqrt(2 * Math.PI));
+    const yy = toY(gp);
+    if (i === 0) hCtx.moveTo(toX(xv), yy);
+    else hCtx.lineTo(toX(xv), yy);
+  }
+  hCtx.stroke();
+  hCtx.setLineDash([]);
+}
+
+function updateStats() {
+  const N = samples.length;
+  document.getElementById('stN').textContent = String(N);
+  if (N === 0) return;
+  const mx = samples.reduce((s, p) => s + p.x, 0) / N;
+  const my = samples.reduce((s, p) => s + p.y, 0) / N;
+  const vx = samples.reduce((s, p) => s + (p.x - mx) ** 2, 0) / N;
+  const vy = samples.reduce((s, p) => s + (p.y - my) ** 2, 0) / N;
+  const cov = samples.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0) / N;
+  const corr = (vx > 0 && vy > 0) ? cov / Math.sqrt(vx * vy) : 0;
+  const vs = samples.reduce((s, p) => s + ((p.x + p.y) - (mx + my)) ** 2, 0) / N;
+
+  document.getElementById('stCov').textContent = (cov >= 0 ? '+' : '') + cov.toFixed(2);
+  document.getElementById('stCorr').textContent = `Sample corr r = ${(corr >= 0 ? '+' : '') + corr.toFixed(2)}`;
+  document.getElementById('stVar').textContent = vs.toFixed(2);
+
+  if (mode === 'quad') {
+    document.getElementById('stNote').textContent = 'Uncorrelated ≠ Independent!';
+    document.getElementById('stNoteSub').textContent = 'r ≈ 0, but X+Y is skewed (non-Gaussian)';
+  } else if (Math.abs(rho) < 0.04) {
+    document.getElementById('stNote').textContent = 'Independent ✓';
+    document.getElementById('stNoteSub').textContent = 'Matches N(0, 2) perfectly';
+  } else if (rho > 0) {
+    document.getElementById('stNote').textContent = 'Variance Inflated (+2Cov)';
+    document.getElementById('stNoteSub').textContent = `Wider than N(0, 2): Var ≈ ${vs.toFixed(2)}`;
+  } else {
+    document.getElementById('stNote').textContent = 'Variance Cancelled (−2|Cov|)';
+    document.getElementById('stNoteSub').textContent = `Narrower than N(0, 2): Var ≈ ${vs.toFixed(2)}`;
+  }
+}
+
+function render() {
+  drawScatter();
+  drawHist();
+  updateStats();
+}
+
+window.addEventListener('resize', render);
+setMode('linear', 0);
+</script>
+</body>
+</html>
