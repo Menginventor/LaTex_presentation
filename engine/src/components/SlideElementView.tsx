@@ -460,20 +460,68 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         });
         const enteringSpan = hasEnteringTokens ? Math.max(0, enterMaxR - enterMinL) : 0;
 
+        // Check whether surviving tokens actually need to move horizontally to make room.
+        // If parentheses were already pre-widened in a prior step, skip the extra expand wait!
+        let anyNeighborMoved = false;
+        tokens.forEach((node) => {
+          const keyClass = Array.from(node.classList).find(
+            (c) => c.startsWith('m-tok-') && c !== 'm-tok'
+          );
+          const f = resolveFirstRect(keyClass);
+          if (f) {
+            const l = getVisualRect(node);
+            const moveX = Math.abs(f.left + f.width / 2 - (l.left + l.width / 2));
+            if (moveX > 8) anyNeighborMoved = true;
+          }
+        });
+
         const isExpandingSub =
-          !hasDistributedClones && hasExitingGhosts && hasEnteringTokens && enteringSpan > exitingSpan + 6;
+          !hasDistributedClones &&
+          hasExitingGhosts &&
+          hasEnteringTokens &&
+          anyNeighborMoved &&
+          enteringSpan > exitingSpan + 6;
         const isShrinkingSub =
-          !hasDistributedClones && hasExitingGhosts && enteringSpan < exitingSpan - 6;
+          !hasDistributedClones &&
+          hasExitingGhosts &&
+          anyNeighborMoved &&
+          enteringSpan < exitingSpan - 6;
 
         // Timing schedule for substitution & distribution phases
-        const distTotalDur = hasDistributedClones ? Math.round(dur * 2.1) : 0;
-        const distExpandDur = hasDistributedClones ? Math.round(distTotalDur * 0.28) : 0;
-        const distMoveDelay = hasDistributedClones ? Math.round(distTotalDur * 0.42) : 0;
-        const distMoveDur = hasDistributedClones ? Math.round(distTotalDur * 0.38) : 0;
+        // Distribution choreography:
+        //   Phase 1 (0..52%): Cloned n tokens glide from original n into their open slots while equation & parens HOLD steady.
+        //   Phase 2 (54..82%): Original n and parentheses fade out.
+        //   Phase 3 (58..100%): All terms (including landed n clones) re-adjust smoothly to centered final positions.
+        const distTotalDur = hasDistributedClones ? Math.round(dur * 1.45) : 0;
+        const distSettleDelay = hasDistributedClones ? Math.round(distTotalDur * 0.56) : 0;
+        const distSettleDur = hasDistributedClones ? Math.round(distTotalDur * 0.44) : 0;
 
-        const neighborDelay = isShrinkingSub ? Math.round(dur * 0.56) : 0;
+        // Average horizontal re-center shift of inner terms (used so n lands inside the still-unshifted slot first!)
+        let distTermShiftX = 0;
+        if (hasDistributedClones) {
+          let sumDx = 0;
+          let cntDx = 0;
+          tokens.forEach((node) => {
+            const keyClass = Array.from(node.classList).find(
+              (c) => c.startsWith('m-tok-') && c !== 'm-tok'
+            );
+            if (keyClass && firstRects.has(keyClass)) {
+              const f = firstRects.get(keyClass)!;
+              const l = getVisualRect(node);
+              sumDx += f.left + f.width / 2 - (l.left + l.width / 2);
+              cntDx++;
+            }
+          });
+          if (cntDx > 0) distTermShiftX = sumDx / cntDx;
+        }
+
+        const neighborDelay = hasDistributedClones
+          ? distSettleDelay
+          : isShrinkingSub
+          ? Math.round(dur * 0.56)
+          : 0;
         const neighborDur = hasDistributedClones
-          ? distExpandDur
+          ? distSettleDur
           : hasSymbolMorph && !hasExitingGhosts
           ? Math.round(dur * 0.55)
           : isExpandingSub
@@ -551,12 +599,13 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
               const sPrefix = pSnap.fitScale < 0.99 ? `scale(${pSnap.fitScale}) ` : '';
               if (typeof pGhost.animate === 'function') {
-                // Hold original n solidly in place while parens widen & clones move inside, then fade out
+                // Hold original n solidly in place until cloned n tokens finish moving inside, then fade out
                 const anim = pGhost.animate(
                   [
                     { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0 },
-                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0.78 },
-                    { opacity: 0, transform: `${sPrefix}translate(0px, 12px)`, offset: 1 },
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0.54 },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 10px)`, offset: 0.82 },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 10px)`, offset: 1 },
                   ],
                   {
                     duration: distTotalDur,
@@ -571,7 +620,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             });
           }
 
-          exitingSnaps.forEach((prevSnap, idx) => {
+          exitingSnaps.forEach((prevSnap) => {
             const ghost = document.createElement('span');
             ghost.className = 'm-tok-ghost';
             ghost.style.left = `${prevSnap.relLeft.toFixed(1)}px`;
@@ -583,45 +632,18 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
             const sPrefix = prevSnap.fitScale < 0.99 ? `scale(${prevSnap.fitScale}) ` : '';
             if (typeof ghost.animate === 'function') {
-              if (hasDistributedClones && distInnerMinL < distInnerMaxR) {
-                // Phase 1 (0..0.34): Move outward to allocate space for distributed clones
-                // Phase 2 (0.34..0.78): Hold solid while n moves inside
-                // Phase 3 (0.78..1.0): Fade out cleanly
-                const isLeftParen =
-                  prevSnap.text.includes('(') ||
-                  prevSnap.text.includes('[') ||
-                  (exitingSnaps.length === 2 && idx === 0);
-                const isRightParen =
-                  prevSnap.text.includes(')') ||
-                  prevSnap.text.includes(']') ||
-                  (exitingSnaps.length === 2 && idx === 1);
-                const shiftX = isLeftParen
-                  ? distInnerMinL - prevSnap.width - 3 - prevSnap.left
-                  : isRightParen
-                  ? distInnerMaxR + 3 - (prevSnap.left + prevSnap.width)
-                  : 0;
+              if (hasDistributedClones) {
+                // Hold parentheses solidly in place until n finishes moving inside, then fade out
                 const anim = ghost.animate(
                   [
                     { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0 },
-                    {
-                      opacity: 1,
-                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 0px)`,
-                      offset: 0.28,
-                    },
-                    {
-                      opacity: 1,
-                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 0px)`,
-                      offset: 0.8,
-                    },
-                    {
-                      opacity: 0,
-                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 10px)`,
-                      offset: 1,
-                    },
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0.54 },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 10px)`, offset: 0.82 },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 10px)`, offset: 1 },
                   ],
                   {
                     duration: distTotalDur,
-                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    easing: 'ease-out',
                     fill: 'forwards',
                   }
                 );
@@ -846,29 +868,59 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 }
               );
             } else if (typeof node.animate === 'function') {
-              // Distributed clones (e.g. n__1, n__2, n__3) wait during Phase 1 while parentheses
-              // allocate space, then launch into each term during Phase 2!
+              // Distributed clones (e.g. n__1, n__2, n__3) move into their open slots FIRST (0..52%),
+              // hold briefly while original n & parentheses fade out, then re-adjust with all terms (58..100%)!
               const isDistClone =
                 hasDistributedClones &&
                 Boolean(keyClass && !firstRects.has(keyClass) && keyClass.includes('__'));
               const sx = Math.max(0.4, Math.min(2.6, rawSx));
               const sy = Math.max(0.4, Math.min(2.6, rawSy));
-              node.animate(
-                [
+              if (isDistClone) {
+                node.animate(
+                  [
+                    {
+                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                      offset: 0,
+                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    },
+                    {
+                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      offset: 0.52,
+                      easing: 'linear',
+                    },
+                    {
+                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      offset: 0.56,
+                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    },
+                    {
+                      transform: 'translate(0px, 0px) scale(1, 1)',
+                      offset: 1,
+                    },
+                  ],
                   {
-                    transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                  },
+                    duration: distTotalDur,
+                    fill: 'both',
+                  }
+                );
+              } else {
+                node.animate(
+                  [
+                    {
+                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                    },
+                    {
+                      transform: 'translate(0px, 0px) scale(1, 1)',
+                    },
+                  ],
                   {
-                    transform: 'translate(0px, 0px) scale(1, 1)',
-                  },
-                ],
-                {
-                  duration: isDistClone ? distMoveDur : neighborDur,
-                  delay: isDistClone ? distMoveDelay : neighborDelay,
-                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                  fill: 'both',
-                }
-              );
+                    duration: neighborDur,
+                    delay: neighborDelay,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'both',
+                  }
+                );
+              }
             } else {
               const sx = Math.max(0.4, Math.min(2.6, rawSx));
               const sy = Math.max(0.4, Math.min(2.6, rawSy));
@@ -910,6 +962,70 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             node.style.opacity = '0';
             node.style.transform = 'translateY(-36px)';
             entering.push(node);
+          }
+        });
+
+        // Also animate KaTeX .frac-line elements so fraction bars NEVER appear statically or teleport:
+        // - If all tokens inside .mfrac are entering: drop the fraction bar vertically with them.
+        // - If a token inside .mfrac is surviving (e.g. \frac{\m{n__2}{n}}{\m{d2}{2}}): glide the bar in lockstep!
+        const enteringSet = new Set(enteringNodes);
+        inner.querySelectorAll<HTMLElement>('.mfrac').forEach((mfrac) => {
+          const innerToks = Array.from(mfrac.querySelectorAll<HTMLElement>('.m-tok'));
+          if (innerToks.length === 0) return;
+
+          if (innerToks.every((t) => enteringSet.has(t))) {
+            mfrac.querySelectorAll<HTMLElement>('.frac-line').forEach((line) => {
+              line.style.display = 'inline-block';
+              if (typeof line.animate === 'function') {
+                line.animate(
+                  [
+                    { opacity: 0, transform: 'translate(0px, -36px)' },
+                    { opacity: 1, transform: 'translate(0px, 0px)' },
+                  ],
+                  {
+                    duration: enterDur,
+                    delay: enterDelay,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'both',
+                  }
+                );
+              }
+            });
+          } else {
+            // Find a surviving (non-distributed-clone) token inside this .mfrac to match its horizontal glide
+            const survivingTok = innerToks.find((t) => {
+              const kc = Array.from(t.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
+              return Boolean(kc && firstRects.has(kc));
+            });
+            if (survivingTok) {
+              const kc = Array.from(survivingTok.classList).find(
+                (c) => c.startsWith('m-tok-') && c !== 'm-tok'
+              );
+              const f = kc ? firstRects.get(kc) : undefined;
+              const l = kc ? nextStageRects.get(kc) : undefined;
+              if (f && l) {
+                const fracDx = f.left + f.width / 2 - (l.left + l.width / 2);
+                if (Math.abs(fracDx) > 0.5) {
+                  mfrac.querySelectorAll<HTMLElement>('.frac-line').forEach((line) => {
+                    line.style.display = 'inline-block';
+                    if (typeof line.animate === 'function') {
+                      line.animate(
+                        [
+                          { transform: `translate(${fracDx.toFixed(1)}px, 0px)` },
+                          { transform: 'translate(0px, 0px)' },
+                        ],
+                        {
+                          duration: neighborDur,
+                          delay: neighborDelay,
+                          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                          fill: 'both',
+                        }
+                      );
+                    }
+                  });
+                }
+              }
+            }
           }
         });
 
