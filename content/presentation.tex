@@ -945,14 +945,14 @@
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\hl{\m{lnR}{\ln}\m{lp}{\big(}\m{one}{1} \m{plus}{+} \m{z0}{z}\m{rp}{\big)}}
     \morphstep
-    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lp2}{\Bigg(}\m{z1}{z} \m{m2}{-}\,\frac{\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(z^4)}\m{rp2}{\Bigg)}
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lp2}{\Bigg(}\m{z1}{z} \m{m2}{-}\,\frac{\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{z4v}{z^4)}\m{rp2}{\Bigg)}
     \morphstep
-    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp2}{\Bigg(}\m{z1}{z} \m{m2}{-}\,\frac{\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(z^4)}\m{rp2}{\Bigg)}
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp2}{\Bigg(}\m{z1}{z} \m{m2}{-}\,\frac{\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{z4v}{z^4)}\m{rp2}{\Bigg)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp2}{\Bigg(}\phantom{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\phantom{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\phantom{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\phantom{n}\,\m{z4v}{z^4)}\m{rp2}{\Bigg)}
     \morphauto
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{lp2}{\Bigg(}\m{n__1}{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\m{n__2}{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{n__3}{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{n__4}{n}\,\m{z4v}{z^4)}\m{rp2}{\Bigg)}
-    \morphstep
+    \morphauto
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n__1}{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\m{n__2}{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{n__3}{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{n__4}{n}\,\m{z4v}{z^4)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n__1}{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\m{n__2}{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \hl{\m{p3}{+}\,\frac{\m{n__3}{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{n__4}{n}\,\m{z4v}{z^4)}}
@@ -993,11 +993,11 @@
   }
   \vspace[id=s17m1-v3, h=2]
   \text[id=s17m1-hint, size=17, color=#065f46, bg=#ecfdf5, align=center]{
-    Log form from Step 5.1b.
+    Log form from Step 5.3.
     \morphstep
-    Substitute the scaled Taylor expansion from Step 5.6b.
+    Substitute the scaled Taylor expansion from Step 5.8.
     \morphstep
-    Make room inside $\ln(\cdot)$ for the scaled Taylor expansion.
+    Substitute the scaled Taylor expansion from Step 5.8.
     \morphstep
     Expanded $\varphi_Y(t/\sqrt{n})$ inside $\ln(\cdot)$.
     \morphstep
@@ -1013,11 +1013,11 @@
     \morphstep
     Distribute $n$ across the series ($z^k = O(n^{-k})$).
     \morphstep
-    Expand inside the parentheses to make room for $n$ in each term.
+    Distribute $n$ across each term: orders become $O(1)$, $O(n^{-1})$, $O(n^{-2})$.
     \morphstep
     Orders after multiplying by $n$: $O(1)$, $O(n^{-1})$, $O(n^{-2})$.
     \morphstep
-    Remove the outer parentheses.
+    Orders after multiplying by $n$: $O(1)$, $O(n^{-1})$, $O(n^{-2})$.
     \morphstep
     Since $n z^3 = O(n^{-2})$, cubic and higher powers are $o(1/n)$.
     \morphstep
@@ -1077,9 +1077,9 @@
     \morphstep
     \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{expR}{\exp\!\Big\{}\m{r2}{-\,\frac{t^2}{2}}\m{expRr}{\Big\}}
     \morphstep
-    \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{expR}{\exp\!\big\{}\m{r2}{-t^2/2}\m{expRr}{\big\}}
+    \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{expR}{\exp\!\big\{}\m{r2s}{-t^2/2}\m{expRr}{\big\}}
     \morphstep
-    \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{expF}{e}^{\m{r2}{-t^2/2}}
+    \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{expF}{e}^{\m{r2s}{-t^2/2}}
   }
   \vspace[id=s17m2-v2b, h=1]
   \eq[id=s17m2-eq2, size=19, color=#92400e, bg=#fffbeb]{
@@ -1403,14 +1403,21 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s20, title={Reading List — Topics Used in This Presentation}, bg=#ffffff]
-  \text[id=s20-title, x=5, y=4, w=90, h=8, size=29, color=#0f172a, bold=true]{Reading List — Topics Used in This Presentation}
-  \text[id=s20-c1, x=5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{1. Taylor Expansion} \\ • Taylor and Maclaurin series \\ • Taylor's theorem and remainder terms \\ • Expansion of complex-valued functions}
-  \text[id=s20-c2, x=5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{2. Asymptotic Notation} \\ • Big-O notation: $O(\cdot)$ \\ • Little-o notation: $o(\cdot)$ \\ • Algebra of asymptotic expressions}
-  \text[id=s20-c3, x=5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{3. Fourier Analysis} \\ • Fourier transform \\ • Convolution theorem \\ • Fourier transform of the Gaussian distribution}
-  \text[id=s20-c4, x=51.5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{4. Characteristic Functions} \\ • Definition and properties \\ • Characteristic function of sums of independent RVs \\ • Relationship between CFs and probability distributions}
-  \text[id=s20-c5, x=51.5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{5. Lévy's Continuity Theorem} \\ • Pointwise convergence of characteristic functions \\ • Continuity at zero \\ • Implications for convergence in distribution}
-  \text[id=s20-c6, x=51.5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{6. Convergence of Random Variables} \\ • Convergence in distribution \\ • Weak convergence of probability distributions}
+\begin{slide}[id=s20a, title={Reading List (1/2) — Measure-Theoretic Foundations}, bg=#ffffff]
+  \text[id=s20a-title, x=5, y=4, w=90, h=8, size=28, color=#0f172a, bold=true]{Reading List (1/2) — Measure-Theoretic Foundations}
+  \text[id=s20a-c1, x=5, y=14, w=90, h=24.5, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{1. Sigma-Algebras} \\ • Definition and properties of a $\sigma$-algebra \quad • Borel $\sigma$-algebra $\mathcal{B}(\mathbb{R})$ \\ • Generation of Borel sets from open sets \quad • Relationship between Borel and Lebesgue $\sigma$-algebras}
+  \text[id=s20a-c2, x=5, y=41, w=90, h=24.5, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{2. Lebesgue Measure} \\ • Definition and properties of Lebesgue measure \quad • Measurable sets \\ • Lebesgue measure versus probability measure \quad • Lebesgue integration}
+  \text[id=s20a-c3, x=5, y=68, w=90, h=24.5, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{3. Measurable Functions and Random Variables} \\ • Measurable functions \quad • Random variables as measurable mappings \\ • Preimages of Borel sets \quad • Why measurability is required to define probability distributions}
+\end{slide}
+
+\begin{slide}[id=s20, title={Reading List (2/2) — Analysis, Fourier & Limit Theorems}, bg=#ffffff]
+  \text[id=s20-title, x=5, y=4, w=90, h=8, size=28, color=#0f172a, bold=true]{Reading List (2/2) — Analysis, Fourier \& Limit Theorems}
+  \text[id=s20-c1, x=5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{4. Taylor Expansion} \\ • Taylor and Maclaurin series \\ • Taylor's theorem and remainder terms \\ • Expansion of complex-valued functions}
+  \text[id=s20-c2, x=5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{5. Asymptotic Notation} \\ • Big-O notation: $O(\cdot)$ \\ • Little-o notation: $o(\cdot)$ \\ • Algebra of asymptotic expressions}
+  \text[id=s20-c3, x=5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{6. Fourier Analysis} \\ • Fourier transform \\ • Convolution theorem \\ • Fourier transform of the Gaussian distribution}
+  \text[id=s20-c4, x=51.5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{7. Characteristic Functions} \\ • Definition and properties \\ • Characteristic function of sums of independent RVs \\ • Relationship between CFs and probability distributions}
+  \text[id=s20-c5, x=51.5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{8. Lévy's Continuity Theorem} \\ • Pointwise convergence of characteristic functions \\ • Continuity at zero \\ • Implications for convergence in distribution}
+  \text[id=s20-c6, x=51.5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{9. Convergence of Random Variables} \\ • Convergence in distribution \\ • Weak convergence of probability distributions}
 \end{slide}
 
 \begin{slide}[id=s21, title={Thank You!}, bg=#ffffff]
