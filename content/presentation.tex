@@ -486,10 +486,10 @@
     \morphstep
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\hl{\m{zvar}{z}}}\,\m{fyl}{f_Y(}\hl{\m{zxvar}{z-x}}\m{fyr}{)}\,\m{dpre}{d}\hl{\m{dzvar}{z}}\m{rp}{\Big)}\,\m{dx}{dx}
     \morphstep
-    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\phantom{(x}\mathclap{\hl{\m{zvar}{z}}}\phantom{+y)}}\,\m{fyl}{f_Y(}\hl{\m{zxvar}{z-x}}\m{fyr}{)}\,\m{dpre}{d}\hl{\m{dzvar}{z}}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}\,\m{fyl}{f_Y(}\phantom{z-}\mathclap{\m{yvar}{y}}\phantom{x}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\mathrlap{\phantom{(x\mkern4mu}\mathclap{\hl{\m{zvar}{z}}}}\phantom{(x+y)}}\,\m{fyl}{f_Y(}\hl{\m{zxvar}{z-x}}\m{fyr}{)}\,\m{dpre}{d}\hl{\m{dzvar}{z}}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphauto
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}\,\m{fyl}{f_Y(}\mathrlap{\phantom{z\mkern6mu}\mathclap{\m{yvar}{y}}}\phantom{z-x}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphauto
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
     \morphstep
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \hl{\m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
@@ -502,6 +502,8 @@
     \morphstep
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \hl{\m{lpx}{\Big(}\m{intx}{\int_{-\infty}^{\infty}} \m{eitx}{e^{itx}}\,\m{fx}{f_X(x)}\,\m{dx}{dx}\m{rpx}{\Big)}}\,\hl{\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{eity}{e^{ity}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}}
     \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \phantom{\Big(\int_{-\infty}^{\infty} e^{itx}}\mathclap{\m{phix}{\varphi_X(t)}}\phantom{f_X(x)\,dx\Big)}\,\phantom{\Big(\int_{-\infty}^{\infty} e^{ity}}\mathclap{\m{phiy}{\varphi_Y(t)}}\phantom{f_Y(y)\,dy\Big)}
+    \morphauto
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{phix}{\varphi_X(t)}\,\m{phiy}{\varphi_Y(t)}
   }
   \vspace[id=s6m-v2, h=1]
@@ -535,6 +537,8 @@
     \hide
     \morphstep
     \hide
+    \morphstep
+    \hide
   }
   \vspace[id=s6m-v3, h=1]
   \text[id=s6m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
@@ -550,11 +554,11 @@
     \morphstep
     Shift the inner variable: let $y = z - x$ so $z = x + y$ and $dz = dy$.
     \morphstep
-    Make room in the exponent for $(x + y)$ while keeping $z$ in place.
+    Substitute $z = x + y$, $z - x = y$, and $dz = dy$.
     \morphstep
-    Substitute $z \to (x+y)$, $z-x \to y$, and $dz \to dy$ cleanly in place.
+    Substitute $z = x + y$, $z - x = y$, and $dz = dy$.
     \morphstep
-    Tighten spacing around $f_Y(y)$.
+    Substituted $z = x + y$, $z - x = y$, and $dz = dy$.
     \morphstep
     Factor the complex exponential $e^{it(x+y)}$.
     \morphstep
@@ -565,6 +569,8 @@
     The double integral separates completely into a product of two independent 1D integrals!
     \morphstep
     Recognize each factor as the Fourier transform (CF) of $X$ and $Y$.
+    \morphstep
+    Convolution Theorem proved: $\mathcal{F}\{f_X * f_Y\}(t) = \varphi_X(t)\,\varphi_Y(t)$!
     \morphstep
     Convolution Theorem proved: $\mathcal{F}\{f_X * f_Y\}(t) = \varphi_X(t)\,\varphi_Y(t)$!
   }
@@ -928,7 +934,7 @@
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\hl{\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}}\m{rp}{\Bigg)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\phantom{1 -\,\frac{t^2}{2n} -\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3}\mathclap{\hl{\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}}}\phantom{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 +\,o\!\left(\frac{1}{n^2}\right)}\m{rp}{\Bigg)}
-    \morphstep
+    \morphauto
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\m{one}{1} \m{q2}{-\,\frac{t^2}{2n}} \m{q3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{q4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o\!\left(\frac{1}{n^2}\right)}\m{rp}{\Bigg)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\hl{\m{lnR}{\ln}}\m{lp}{\Bigg(}\m{one}{1} \m{q2}{-\,\frac{t^2}{2n}} \m{q3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{q4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o\!\left(\frac{1}{n^2}\right)}\m{rp}{\Bigg)}
@@ -944,7 +950,7 @@
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp2}{\Bigg(}\m{z1}{z} \m{m2}{-}\,\frac{\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(z^4)}\m{rp2}{\Bigg)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp2}{\Bigg(}\phantom{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\phantom{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\phantom{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\phantom{n}\,\m{z4v}{z^4)}\m{rp2}{\Bigg)}
-    \morphstep
+    \morphauto
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{lp2}{\Bigg(}\m{n__1}{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\m{n__2}{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{n__3}{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{n__4}{n}\,\m{z4v}{z^4)}\m{rp2}{\Bigg)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n__1}{n}\,\m{z1}{z} \m{m2}{-}\,\frac{\m{n__2}{n}\,\m{z2v}{z^2}}{\m{d2}{2}} \m{p3}{+}\,\frac{\m{n__3}{n}\,\m{z3v}{z^3}}{\m{d3}{3}} \m{dots}{+\,O(}\m{n__4}{n}\,\m{z4v}{z^4)}
@@ -1036,7 +1042,7 @@
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{nz1}{n z}} \m{nz2}{-\,\frac{n}{2}z^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \phantom{-\,\frac{t^2}{2} -\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}}\mathclap{\hl{\m{nz1}{n z}}}\phantom{\,t^3 +\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \m{nz2}{-\,\frac{n}{2}z^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
-    \morphstep
+    \morphauto
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \m{nz2}{-\,\frac{n}{2}z^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
     \morphstep
     \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \hl{\m{nz2}{-\,\frac{n}{2}z^2}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
@@ -1064,7 +1070,7 @@
     \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}}
     \morphstep
     \m{lim}{\lim_{n \to \infty}}\phantom{\exp\!\Big\{}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)}\phantom{\Big\}} \m{eq}{=} \phantom{\exp\!\Big\{}\m{r2}{-\,\frac{t^2}{2}}\phantom{\Big\}}
-    \morphstep
+    \morphauto
     \m{lim}{\lim_{n \to \infty}}\m{expL}{\exp\!\Big\{}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)}\m{expLr}{\Big\}} \m{eq}{=} \m{expR}{\exp\!\Big\{}\m{r2}{-\,\frac{t^2}{2}}\m{expRr}{\Big\}}
     \morphstep
     \m{lim}{\lim_{n \to \infty}}\hl{\m{expL}{\exp\!\Big\{}\m{lnL}{\ln\!\big(}}\m{lhs}{\varphi_{Z_n}(t)}\hl{\m{lnLr}{\big)}\m{expLr}{\Big\}}} \m{eq}{=} \m{expR}{\exp\!\Big\{}\m{r2}{-\,\frac{t^2}{2}}\m{expRr}{\Big\}}

@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SlideElement } from '../parser/types';
 import type { ElementRenderState } from '../engine/animationEngine';
-import { renderEquationHtml, renderRichTextHtml, splitMorphStages } from '../utils/latexRender';
+import { hasMorphStages, renderEquationHtml, renderRichTextHtml, splitMorphStages } from '../utils/latexRender';
 import { resolveAssetUrl } from '../services/contentStorage';
 
 function resolveWidgetUrl(raw: string): string {
@@ -84,7 +84,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
   const isMorphHidden = useMemo(() => {
     if (element.type !== 'equation' && element.type !== 'text') return false;
-    if (!element.content.includes('\\morphstep')) return false;
+    if (!hasMorphStages(element.content)) return false;
     const stages = splitMorphStages(element.content);
     const idx = Math.max(0, Math.min(stages.length - 1, renderState?.morphStage ?? 0));
     return (stages[idx] ?? '').trim() === '\\hide';
@@ -133,6 +133,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     html: string;
     text: string;
     fitScale: number;
+    fontSize: string;
     isTopLevel: boolean;
   };
 
@@ -207,6 +208,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           html: node.outerHTML,
           text: (node.textContent || '').replace(/\s+/g, ''),
           fitScale: eqFitScale,
+          fontSize: window.getComputedStyle(node).fontSize,
           isTopLevel: !node.parentElement?.closest('.m-tok'),
         });
       }
@@ -593,7 +595,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               pGhost.style.left = `${pSnap.relLeft.toFixed(1)}px`;
               pGhost.style.top = `${pSnap.relTop.toFixed(1)}px`;
               pGhost.style.transformOrigin = 'top left';
-              pGhost.innerHTML = `<span class="katex"><span class="katex-html">${pSnap.html}</span></span>`;
+              pGhost.innerHTML = `<span class="katex" style="font-size:${pSnap.fontSize};line-height:1;"><span class="katex-html">${pSnap.html}</span></span>`;
               boxEl.appendChild(pGhost);
               ghosts.push(pGhost);
 
@@ -626,7 +628,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             ghost.style.left = `${prevSnap.relLeft.toFixed(1)}px`;
             ghost.style.top = `${prevSnap.relTop.toFixed(1)}px`;
             ghost.style.transformOrigin = 'top left';
-            ghost.innerHTML = `<span class="katex"><span class="katex-html">${prevSnap.html}</span></span>`;
+            ghost.innerHTML = `<span class="katex" style="font-size:${prevSnap.fontSize};line-height:1;"><span class="katex-html">${prevSnap.html}</span></span>`;
             boxEl.appendChild(ghost);
             ghosts.push(ghost);
 
@@ -735,7 +737,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 const gOriginX = firstRect.left + firstRect.width / 2 - firstRect.boxLeft;
                 const gOriginY = firstRect.top + firstRect.height / 2 - firstRect.boxTop;
                 ghost.style.transformOrigin = `${gOriginX.toFixed(1)}px ${gOriginY.toFixed(1)}px`;
-                ghost.innerHTML = `<span class="katex"><span class="katex-html">${firstRect.html}</span></span>`;
+                ghost.innerHTML = `<span class="katex" style="font-size:${firstRect.fontSize};line-height:1;"><span class="katex-html">${firstRect.html}</span></span>`;
                 boxEl.appendChild(ghost);
                 ghosts.push(ghost);
 

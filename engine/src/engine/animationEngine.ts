@@ -5,7 +5,12 @@ import {
   isEntranceEffect,
   isExitEffect,
 } from '../parser/types';
-import { countEquationLines, splitMorphStages } from '../utils/latexRender';
+import {
+  countEquationLines,
+  getMorphAutoSteps,
+  hasMorphStages,
+  splitMorphStages,
+} from '../utils/latexRender';
 
 export interface ScheduledAnimation extends AnimationStep {
   /** 1-based click step index (first click for byLine/morph animations) */
@@ -43,21 +48,27 @@ export interface ElementRenderState {
 export interface SlideElementCounts {
   lines: Record<string, number>;
   morphStages: Record<string, number>;
+  morphAutoSteps?: Record<string, boolean[]>;
 }
 
 /** Build maps of elementId -> line count and morph stage count for equations and morphing text on a slide. */
 export function getSlideLineCounts(elements: SlideElement[]): SlideElementCounts {
   const lines: Record<string, number> = {};
   const morphStages: Record<string, number> = {};
+  const morphAutoSteps: Record<string, boolean[]> = {};
   for (const el of elements) {
     if (el.type === 'equation') {
       lines[el.id] = countEquationLines(el.content);
       morphStages[el.id] = splitMorphStages(el.content).length;
-    } else if (el.type === 'text' && el.content.includes('\\morphstep')) {
+      if (hasMorphStages(el.content)) {
+        morphAutoSteps[el.id] = getMorphAutoSteps(el.content);
+      }
+    } else if (el.type === 'text' && hasMorphStages(el.content)) {
       morphStages[el.id] = splitMorphStages(el.content).length;
+      morphAutoSteps[el.id] = getMorphAutoSteps(el.content);
     }
   }
-  return { lines, morphStages };
+  return { lines, morphStages, morphAutoSteps };
 }
 
 /**
@@ -224,4 +235,50 @@ export function computeSlideElementStates(
   }
 
   return states;
+}
+
+/**
+ * If any active morph animation at `currentStep` sits on a stage terminated by `\morphauto`,
+ * return the wait delay (ms) after which playback should automatically advance to `currentStep + 1`.
+ * Returns `null` if the slide should wait for a manual click.
+ */
+export function getAutoContinueDelay(
+  animations: AnimationStep[],
+  currentStep: number,
+  counts?: SlideElementCounts
+): number | null {
+  if (currentStep <= 0) return null;
+  const { scheduled, totalSteps } = buildAnimationSchedule(animations, counts);
+  if (currentStep >= totalSteps) return null;
+
+  let waitMs: number | null = null;
+  for (const anim of scheduled) {
+    if (anim.effect !== 'morph') continue;
+    const autoMask = counts?.morphAutoSteps?.[anim.targetId];
+    if (!autoMask) continue;
+    if (currentStep >= anim.clickStep && currentStep <= anim.endClickStep) {
+      const stageIdx = currentStep - anim.clickStep + 1;
+      if (autoMask[stageIdx]) {
+        const finishMs = anim.computedDelay + Math.max(250, anim.duration) + 80;
+        waitMs = waitMs === null ? finishMs : Math.max(waitMs, finishMs);
+      }
+    }
+  }
+  return waitMs;
+}
+
+/**
+ * Compute the previous manual resting step when stepping backward,
+ * skipping over transient `\morphauto` stages so Back doesn't re-trigger auto-advance.
+ */
+export function getPrevManualStep(
+  animations: AnimationStep[],
+  currentStep: number,
+  counts?: SlideElementCounts
+): number {
+  let s = Math.max(0, currentStep - 1);
+  while (s > 0 && getAutoContinueDelay(animations, s, counts) !== null) {
+    s--;
+  }
+  return s;
 }

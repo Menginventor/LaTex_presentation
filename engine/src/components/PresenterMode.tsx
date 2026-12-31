@@ -4,6 +4,8 @@ import type { PresentationDeck } from '../parser/types';
 import {
   buildAnimationSchedule,
   computeSlideElementStates,
+  getAutoContinueDelay,
+  getPrevManualStep,
   getSlideLineCounts,
 } from '../engine/animationEngine';
 import { SlideStageContent } from './SlideStageContent';
@@ -73,7 +75,7 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
 
   const prev = useCallback(() => {
     if (step > 0) {
-      setStep((s) => s - 1);
+      setStep(getPrevManualStep(slide.animations, step, lineCounts));
       setPlayTransition(false);
     } else if (pos > 0) {
       const prevSlide = deck.slides[enabledIndices[pos - 1]];
@@ -83,12 +85,24 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
       setStep(prevTotal);
       setPlayTransition(false);
     }
-  }, [step, pos, enabledIndices, deck.slides]);
+  }, [step, pos, enabledIndices, deck.slides, slide.animations, lineCounts]);
 
   const restartSlide = useCallback(() => {
     setStep(0);
     setPlayTransition(false);
   }, []);
+
+  // Automatically continue after \morphauto stages finish animating
+  useEffect(() => {
+    if (!playTransition || step <= 0) return;
+    const autoDelay = getAutoContinueDelay(slide.animations, step, lineCounts);
+    if (autoDelay === null) return;
+    const timer = window.setTimeout(() => {
+      setStep((s) => (s < totalSteps ? s + 1 : s));
+      setPlayTransition(true);
+    }, autoDelay);
+    return () => window.clearTimeout(timer);
+  }, [slide.animations, step, lineCounts, playTransition, totalSteps]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

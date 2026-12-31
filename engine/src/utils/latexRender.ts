@@ -38,14 +38,36 @@ export function countEquationLines(latex: string): number {
   return Math.max(1, rows.length);
 }
 
-/** Split an action equation into morph stages separated by \morphstep */
+/** Check whether a LaTeX string contains action equation morph separators (\morphstep or \morphauto) */
+export function hasMorphStages(latex: string): boolean {
+  return /\\morph(?:step|auto)\b/.test(latex);
+}
+
+/** Split an action equation into morph stages separated by \morphstep or \morphauto */
 export function splitMorphStages(latex: string): string[] {
-  if (!latex.includes('\\morphstep')) return [latex.trim()];
+  if (!hasMorphStages(latex)) return [latex.trim()];
   const parts = latex
-    .split(/\\morphstep\b/)
+    .split(/\\morph(?:step|auto)\b/)
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
   return parts.length > 0 ? parts : [latex.trim()];
+}
+
+/**
+ * Return a boolean mask of length `stages.length` where `mask[i] === true` means
+ * stage `i` is followed by `\morphauto` and should automatically advance to stage `i + 1`
+ * after its motion finishes.
+ */
+export function getMorphAutoSteps(latex: string): boolean[] {
+  if (!hasMorphStages(latex)) return [false];
+  const re = /\\morph(step|auto)\b/g;
+  const seps: boolean[] = [];
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(latex)) !== null) {
+    seps.push(match[1] === 'auto');
+  }
+  const stages = splitMorphStages(latex);
+  return stages.map((_, idx) => Boolean(seps[idx]));
 }
 
 /** Expand \m{key}{body} morph token macros and \hl{body} highlight macros into KaTeX \htmlClass */
@@ -209,7 +231,7 @@ export function renderRichTextHtml(
 ): string {
   let source = input;
   let stepBadgeHtml = '';
-  if (input.includes('\\morphstep')) {
+  if (hasMorphStages(input)) {
     const stages = splitMorphStages(input);
     const stageIdx = Math.max(0, Math.min(stages.length - 1, opts?.morphStage ?? 0));
     source = stages[stageIdx] ?? '';

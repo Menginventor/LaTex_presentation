@@ -27,6 +27,11 @@ import { parseTexDeck } from './parser/parseTex';
 import { serializeTexDeck } from './parser/serializeTex';
 import { deriveSlideTitle, extractPlainTitle, findSlideTitleElement } from './parser/slideTitle';
 import {
+  buildAnimationSchedule,
+  getAutoContinueDelay,
+  getSlideLineCounts,
+} from './engine/animationEngine';
+import {
   detectServerStatus,
   downloadTexFile,
   loadInitialDeckTex,
@@ -84,6 +89,22 @@ export const App: React.FC = () => {
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string>('');
+
+  // Auto-continue \morphauto stages in studio preview mode too
+  useEffect(() => {
+    if (!deck || !playTransition || previewStep === null || previewStep <= 0) return;
+    const curSlide = deck.slides[activeSlideIndex];
+    if (!curSlide) return;
+    const counts = getSlideLineCounts(curSlide.elements);
+    const autoDelay = getAutoContinueDelay(curSlide.animations, previewStep, counts);
+    if (autoDelay === null) return;
+    const { totalSteps } = buildAnimationSchedule(curSlide.animations, counts);
+    const timer = window.setTimeout(() => {
+      setPreviewStep((s) => (s !== null && s < totalSteps ? s + 1 : s));
+      setPlayTransition(true);
+    }, autoDelay);
+    return () => window.clearTimeout(timer);
+  }, [deck, activeSlideIndex, previewStep, playTransition]);
 
   // File-level Undo / Redo history storing full .tex file snapshots (max 80 steps)
   interface HistoryEntry {
