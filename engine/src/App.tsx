@@ -804,19 +804,25 @@ export const App: React.FC = () => {
         />
 
         <main className={`main-stage mode-${viewMode}`}>
-          {viewMode !== 'code' && (
-            <SlideCanvas
-              slide={activeSlide}
-              slideNumber={activeSlideIndex + 1}
-              totalSlides={deck.slides.length}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              onUpdateElement={handleUpdateElement}
-              onOpenEquationModal={(id) => setEquationModalId(id)}
-              previewStep={previewStep}
-              playTransition={playTransition}
-            />
-          )}
+          {viewMode !== 'code' && (() => {
+            const enabledTotal = deck.slides.filter((s) => !s.disabled).length;
+            const enabledPos = activeSlide.disabled
+              ? undefined
+              : deck.slides.slice(0, activeSlideIndex + 1).filter((s) => !s.disabled).length;
+            return (
+              <SlideCanvas
+                slide={activeSlide}
+                slideNumber={enabledPos}
+                totalSlides={enabledTotal}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                onUpdateElement={handleUpdateElement}
+                onOpenEquationModal={(id) => setEquationModalId(id)}
+                previewStep={previewStep}
+                playTransition={playTransition}
+              />
+            );
+          })()}
 
           {viewMode !== 'visual' && (
             <CodeEditorPanel

@@ -349,7 +349,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17b, title={5.7 Interactive Substitution (Experimental)}, bg=#ffffff]
+\begin{slide}[id=s17b, title={5.7 Interactive Substitution (Experimental)}, bg=#ffffff, disabled=true]
   \text[id=s17b-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{5.7 Interactive Substitution (Experimental): Visual Derivation}
   \widget[id=s17b-widget, x=4, y=14, w=92, h=82]{widget/interactive-substitution.html}
 \end{slide}
@@ -478,13 +478,34 @@
   \widget[id=s18bw-widget, x=4, y=14, w=92, h=82]{widget/sample-mean-simulator.html}
 \end{slide}
 
-\begin{slide}[id=s18c, title={7.3 Uncertainty & Sample Size}, bg=#ffffff, layout=flow]
-  \text[id=s18c-title, size=30, color=#0f172a, bold=true]{7.3 Quantifying Uncertainty \& Deciding Sample Size}
-  \text[id=s18c-p6, size=19, color=#1e293b]{\textbf{From Distribution to Decision:} Using $\bar{X}_n \approx \mathcal{N}(\mu, \sigma^2/n)$, we bound the estimation error at confidence level $1 - \alpha$ and solve for the required sample size $n$:}
-  \eq[id=s18c-eq1, size=22, color=#1d4ed8, bg=#f8fafc]{\mathbf{P}\!\left(|\bar{X}_n - \mu| \le z_{\alpha/2}\frac{\sigma}{\sqrt{n}}\right) \approx 1 - \alpha \quad \Longrightarrow \quad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}}
-  \text[id=s18c-ex, size=18, color=#334155, bg=#eff6ff]{\textbf{Concrete Example:} For $95\%$ confidence ($z_{0.025}=1.96$), pilot noise estimate $\hat{\sigma} = 2.0\text{ mV}$, and tolerance $\varepsilon = 0.5\text{ mV}$: $\; n \ge \left(\frac{1.96 \times 2.0}{0.5}\right)^2 = 61.47 \implies \mathbf{62}$ measurements.}
-  \vspace[id=s18c-v1, h=1]
-  \text[id=s18c-takeaway, size=18, color=#065f46, bg=#ecfdf5, align=center]{\textbf{Why the CLT Matters in Engineering:} Beyond explaining why Gaussian curves appear in nature, the CLT gives engineers a \textbf{mathematical framework for deciding how much experimental data they need}.}
+\begin{slide}[id=s18c0, title={7.3 From Sampling Distribution to CI}, bg=#ffffff, layout=flow]
+  \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{7.3 From Sampling Distribution to Confidence Interval}
+  \text[id=s18c0-goal, size=18, color=#1e293b]{\textbf{Goal:} Require the estimation error to stay within tolerance $\varepsilon$ with confidence $1 - \alpha$: $\;\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha$.}
+  \eq[id=s18c0-std, size=19, color=#1d4ed8, bg=#f8fafc]{
+    \mathbf{P}\!\left(\left|\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}}\right| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)
+    \;\approx\;
+    \mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)
+    \;\approx\; 1 - \alpha
+  }
+  \text[id=s18c0-q, size=18, color=#1e293b]{Comparing with the standard normal quantile $\mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha$ gives the error-bound condition:}
+  \eq[id=s18c0-cond, size=22, color=#065f46, bg=#ecfdf5]{\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}
+  \text[id=s18c0-freq, size=15, color=#b45309, bg=#fffbeb]{\textbf{Frequentist Interpretation:} A $95\%$ confidence level does \textit{not} mean the fixed true $\mu$ is random — it means that if we repeat the experiment many times, $\approx 95\%$ of the intervals $\bar{X}_n \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$ will contain $\mu$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s18c0-std, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s18c0-q, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a3, target=s18c0-cond, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a4, target=s18c0-freq, effect=fade-in, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18c, title={7.4 Required Sample Size}, bg=#ffffff, layout=flow]
+  \text[id=s18c-title, size=30, color=#0f172a, bold=true]{7.4 Solving for Required Sample Size $n$}
+  \eq[id=s18c-flow, size=17, color=#475569, bg=#f8fafc]{\text{Sampling distribution} \;\longrightarrow\; \text{Probability of estimation error} \;\longrightarrow\; \text{Required sample size}}
+  \text[id=s18c-p6, size=18, color=#1e293b]{Rearranging $\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}$ solves directly for the minimum number of measurements:}
+  \eq[id=s18c-eq1, size=23, color=#1d4ed8, bg=#eff6ff]{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2} \quad \Longrightarrow \quad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}}
+  \text[id=s18c-ex, size=17, color=#334155, bg=#f8fafc]{\textbf{Concrete Example:} For $95\%$ confidence ($z_{0.025}=1.96$), pilot noise estimate $\hat{\sigma} = 2.0\text{ mV}$, and tolerance $\varepsilon = 0.5\text{ mV}$: $\; n \ge \left(\frac{1.96 \times 2.0}{0.5}\right)^2 = 61.47 \implies \mathbf{62}$ measurements.}
+  \text[id=s18c-takeaway, size=17, color=#065f46, bg=#ecfdf5, align=center]{\textbf{Why the CLT Matters in Engineering:} Beyond explaining why Gaussian curves appear in nature, the CLT gives engineers a \textbf{mathematical framework for deciding how much experimental data they need}.}
 
   \begin{animations}
     \anim[id=a1, target=s18c-eq1, effect=fade-in-up, trigger=on-click, duration=550]
@@ -493,7 +514,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18cw, title={7.3b Interactive: Sample Size Calculator}, bg=#ffffff]
-  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{7.3b Interactive: Quantifying Uncertainty \& Required Sample Size $n$}
+\begin{slide}[id=s18cw, title={7.4b Interactive: Random 95% CI & Sample Size}, bg=#ffffff]
+  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{7.4b Interactive: Repeated 95\% CIs on 7.2b Skewed Population}
   \widget[id=s18cw-widget, x=4, y=14, w=92, h=82]{widget/sample-size-calculator.html}
 \end{slide}

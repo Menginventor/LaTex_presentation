@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interactive Sample Size & Uncertainty Calculator</title>
+  <title>7.4b Interactive: Solve for n, CI, or Tolerance ε</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -23,28 +23,45 @@
       padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
       flex-shrink: 0;
     }
-    .ctrl-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    .mode-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
     }
-    .pill-group, .slider-group { display: flex; align-items: center; gap: 6px; }
-    .ctrl-label { font-size: 11.5px; font-weight: 700; color: #334155; white-space: nowrap; }
-    .pill {
-      padding: 3px 9px; border-radius: 999px; border: 1.5px solid #cbd5e1;
-      background: #ffffff; color: #475569; font-size: 11px; font-weight: 700; cursor: pointer;
+    .mode-pill {
+      padding: 4px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #ffffff; color: #475569; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .pill:hover { border-color: #94a3b8; color: #0f172a; }
-    .pill.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
-    .btn-snap {
-      padding: 3px 9px; border-radius: 7px; border: 1.5px solid #059669;
-      background: #ecfdf5; color: #065f46; font-size: 11px; font-weight: 700; cursor: pointer;
+    .mode-pill:hover { border-color: #94a3b8; color: #0f172a; }
+    .mode-pill.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+
+    .params-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
-    .btn-snap:hover { background: #d1fae5; }
-    input[type="range"] { width: 105px; accent-color: #2563eb; cursor: pointer; }
+    .param-card {
+      display: flex; flex-direction: column; gap: 4px;
+      padding: 5px 9px; border-radius: 8px;
+      background: #ffffff; border: 1.5px solid #e2e8f0;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .param-card.is-solved {
+      background: #ecfdf5; border-color: #059669;
+    }
+    .param-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #334155;
+    }
+    .param-card.is-solved .param-head { color: #065f46; }
+    .lock-tag {
+      font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+      background: #059669; color: #ffffff; display: none;
+    }
+    .param-card.is-solved .lock-tag { display: inline-block; }
+    .param-card input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; margin: 0; }
+    .param-card.is-solved input[type="range"] { accent-color: #059669; cursor: not-allowed; opacity: 0.72; }
 
     /* Charts grid */
     .charts-grid {
       flex: 1 1 0; min-height: 0;
-      display: grid; grid-template-columns: 1.05fr 1fr; gap: 9px;
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 9px;
     }
     .card {
       background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px;
@@ -56,89 +73,98 @@
       font-size: 11.5px; font-weight: 800; color: #0f172a; flex-shrink: 0;
     }
     .badge {
-      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; white-space: nowrap;
     }
-    .badge.ok { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
-    .badge.warn { background: #fef2f2; color: #be123c; border: 1px solid #fecdd3; }
-    .badge.blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .badge.ok { background: #d1fae5; color: #065f46; border-color: #6ee7b7; }
+    .badge.blue { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
 
     svg.plot { flex: 1 1 0; width: 100%; height: 100%; min-height: 0; display: block; }
 
-    .formula-box {
-      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px;
-      padding: 5px 9px; font-size: 11.5px; color: #1e293b; text-align: center; flex-shrink: 0;
+    .stats-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex-shrink: 0;
     }
-    .formula-box strong { color: #1d4ed8; }
-    .formula-box.ok { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
-    .formula-box.ok strong { color: #065f46; }
+    .stat-box {
+      background: #ffffff; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 5px 8px; font-size: 11px; line-height: 1.38; color: #1e293b;
+    }
+    .stat-box.calc { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .stat-box.info { border-color: #93c5fd; background: #eff6ff; color: #1e3a8a; }
+    .stat-title { font-weight: 800; font-size: 9.8px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 1.5px; }
 
     /* Footer */
     .footer {
       padding: 5px 11px; border-radius: 8px; font-size: 11.5px;
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0;
-      border: 1px solid #a7f3d0; background: #ecfdf5; color: #065f46;
     }
-    .footer.warn { border-color: #fecdd3; background: #fef2f2; color: #9f1239; }
-    .footer-tip { font-size: 10.5px; opacity: 0.85; white-space: nowrap; }
+    .footer-tip { font-size: 10.5px; color: #047857; white-space: nowrap; }
   </style>
 </head>
 <body>
   <div class="widget">
     <div class="controls">
-      <div class="ctrl-row">
-        <div class="pill-group" id="confPills">
-          <span class="ctrl-label">Confidence (1−α):</span>
-          <button class="pill" data-conf="0.90" data-z="1.645">90%</button>
-          <button class="pill active" data-conf="0.95" data-z="1.960">95%</button>
-          <button class="pill" data-conf="0.99" data-z="2.576">99%</button>
-          <button class="pill" data-conf="0.997" data-z="3.000">99.7%</button>
-        </div>
-
-        <div class="slider-group">
-          <span class="ctrl-label">Your <em>n</em> = <strong id="nVal">62</strong></span>
-          <input id="nSlider" type="range" min="5" max="250" step="1" value="62" />
-          <button class="btn-snap" id="snapBtn">Snap n = n_req</button>
-        </div>
+      <div class="mode-row" id="modeGroup">
+        <button class="mode-pill active" data-mode="findN">1. Fix CI &amp; ε → Find n</button>
+        <button class="mode-pill" data-mode="findCI">2. Fix ε &amp; n → Find CI</button>
+        <button class="mode-pill" data-mode="findEps">3. Fix n &amp; CI → Find ε</button>
       </div>
 
-      <div class="ctrl-row">
-        <div class="slider-group">
-          <span class="ctrl-label">Sensor Noise σ̂ = <strong id="sigVal">2.0</strong> mV</span>
-          <input id="sigSlider" type="range" min="0.5" max="4.0" step="0.1" value="2.0" />
+      <div class="params-grid">
+        <div class="param-card" id="cardCI">
+          <div class="param-head">
+            <span>CI = <strong id="ciVal">95.0%</strong></span>
+            <span class="lock-tag">SOLVED</span>
+          </div>
+          <input id="ciSlider" type="range" min="80" max="99.5" step="0.1" value="95" />
         </div>
 
-        <div class="slider-group">
-          <span class="ctrl-label">Target Tolerance ε = ±<strong id="epsVal">0.50</strong> mV</span>
-          <input id="epsSlider" type="range" min="0.2" max="1.5" step="0.05" value="0.50" />
+        <div class="param-card" id="cardEps">
+          <div class="param-head">
+            <span>Tolerance ε = <strong id="epsVal">±0.50</strong></span>
+            <span class="lock-tag">SOLVED</span>
+          </div>
+          <input id="epsSlider" type="range" min="0.20" max="1.20" step="0.005" value="0.50" />
+        </div>
+
+        <div class="param-card is-solved" id="cardN">
+          <div class="param-head">
+            <span>Sample <em>n</em> = <strong id="nVal">45</strong></span>
+            <span class="lock-tag">SOLVED</span>
+          </div>
+          <input id="nSlider" type="range" min="5" max="250" step="1" value="45" disabled />
         </div>
       </div>
     </div>
 
     <div class="charts-grid">
-      <!-- Left: Error Distribution Xbar - mu vs Tolerance Band [-eps, +eps] -->
+      <!-- Left: 7.2b Skewed Double-Hump Population + Tolerance Band on Population Scale -->
       <div class="card">
         <div class="card-head">
-          <span>Error Distribution: x̄_n − μ ~ N(0, σ²/n)</span>
-          <span class="badge ok" id="covBadge">P(|err| ≤ ε) = 95.1%</span>
+          <span>Population (7.2b Skewed Double-Hump)</span>
+          <span class="badge">μ = 2.95, σ = 1.70</span>
         </div>
-        <svg id="errSvg" class="plot" viewBox="0 0 330 165" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="formula-box" id="ciBox"></div>
+        <svg id="popSvg" class="plot" viewBox="0 0 310 175" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="stat-box" id="popScaleBox"></div>
       </div>
 
-      <!-- Right: Margin of Error E(n) = z * sigma / sqrt(n) vs n -->
+      <!-- Right: Sampling Distribution of x̄_n with Shaded CI & Tail Areas -->
       <div class="card">
         <div class="card-head">
-          <span>Margin of Error vs. Sample Size (1/√n Law)</span>
-          <span class="badge blue" id="nReqBadge">n_req = 62</span>
+          <span>Sample Mean PDF: x̄_n ~ N(μ, σ²/n)</span>
+          <span class="badge ok" id="seBadge">SE = 0.253</span>
         </div>
-        <svg id="curveSvg" class="plot" viewBox="0 0 320 165" preserveAspectRatio="xMidYMid meet"></svg>
-        <div class="formula-box ok" id="nReqBox"></div>
+        <svg id="meanSvg" class="plot" viewBox="0 0 340 160" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="stats-row">
+          <div class="stat-box calc" id="calcBox"></div>
+          <div class="stat-box info" id="bandBox"></div>
+        </div>
       </div>
     </div>
 
-    <div class="footer" id="footerBar">
+    <div class="footer">
       <div id="footerText"></div>
-      <div class="footer-tip">Try halving ε → watch n_req jump 4×!</div>
+      <div class="footer-tip">Drag the 2 free sliders to see the 3rd solved live</div>
     </div>
   </div>
 
@@ -151,6 +177,15 @@
       }
     });
 
+    // Exact same Skewed Double-Hump Population as Slide 7.2b
+    const W1 = 0.72, MU1 = 2.0, SD1 = 0.65;
+    const W2 = 0.28, MU2 = 5.4, SD2 = 0.95;
+    const POP_MU = W1 * MU1 + W2 * MU2; // 2.952
+    const POP_VAR =
+      W1 * (SD1 * SD1 + (MU1 - POP_MU) ** 2) +
+      W2 * (SD2 * SD2 + (MU2 - POP_MU) ** 2); // 2.887396
+    const POP_SD = Math.sqrt(POP_VAR); // 1.69923
+
     function erf(x) {
       const sign = x < 0 ? -1 : 1;
       const ax = Math.abs(x);
@@ -159,180 +194,463 @@
       return sign * y;
     }
 
-    function normalPdf(x, sd) {
-      return Math.exp(-0.5 * (x / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));
+    // Acklam's inverse standard normal CDF Φ^{-1}(p), accurate to < 1e-9
+    function invNorm(p) {
+      const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+      const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+      const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+      const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+      const pLow = 0.02425, pHigh = 1 - pLow;
+      let q, r;
+      if (p < pLow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
+      }
+      if (p <= pHigh) {
+        q = p - 0.5;
+        r = q * q;
+        return (((((a[0]*r + a[1])*r + a[2])*r + a[3])*r + a[4])*r + a[5]) * q / (((((b[0]*r + b[1])*r + b[2])*r + b[3])*r + b[4])*r + 1);
+      }
+      q = Math.sqrt(-2 * Math.log(1 - p));
+      return -(((((c[0]*q + c[1])*q + c[2])*q + c[3])*q + c[4])*q + c[5]) / ((((d[0]*q + d[1])*q + d[2])*q + d[3])*q + 1);
     }
 
-    let conf = 0.95;
-    let zCrit = 1.96;
-    let sigma = 2.0;
-    let eps = 0.50;
-    let n = 62;
-    let autoSnap = false;
+    function zFromConf(conf) {
+      return invNorm(0.5 + conf / 2);
+    }
 
-    function getNReqExact() {
-      return ((zCrit * sigma) / eps) ** 2;
+    function normalPdf(x, mu, sd) {
+      const z = (x - mu) / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    }
+
+    function popPdf(x) {
+      return W1 * normalPdf(x, MU1, SD1) + W2 * normalPdf(x, MU2, SD2);
+    }
+
+    let mode = 'findN'; // 'findN' | 'findCI' | 'findEps'
+    let ciPct = 95;     // 80..99
+    let eps = 0.50;     // 0.20..1.20
+    let n = 45;         // 5..250
+
+    // Deferred y-axis rescaling: lock yMax while dragging, then physically slide & cross-fade y-axis grid lines on release!
+    let isDragging = false;
+    let currentYMax = null;
+    let rescaleRaf = null;
+    let rescaleAnim = null; // { oldTicks, newTicks, progress }
+
+    function computeNiceTicks(yMax) {
+      const rawStep = yMax / 3.2;
+      const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1e-6, rawStep))));
+      const norm = rawStep / mag;
+      const niceNorm = norm <= 1.2 ? 1 : norm <= 2.5 ? 2 : norm <= 6 ? 5 : 10;
+      const step = niceNorm * mag;
+      const ticks = [0];
+      for (let v = step; v <= yMax * 1.05; v += step) {
+        ticks.push(Number(v.toFixed(4)));
+      }
+      return ticks;
+    }
+
+    function getTargetYMax(st) {
+      const calcSE = POP_SD / Math.sqrt(st.n);
+      const cltPeak = normalPdf(POP_MU, POP_MU, calcSE);
+      return Math.max(0.45, cltPeak * 1.2);
+    }
+
+    function cancelRescale() {
+      if (rescaleRaf !== null) {
+        cancelAnimationFrame(rescaleRaf);
+        rescaleRaf = null;
+      }
+      rescaleAnim = null;
+    }
+
+    function animateYMaxToTarget() {
+      cancelRescale();
+      const st = getSolvedState();
+      const startY = currentYMax ?? getTargetYMax(st);
+      const endY = getTargetYMax(st);
+      if (Math.abs(endY - startY) < 1e-4) {
+        currentYMax = endY;
+        rescaleAnim = null;
+        renderMeans(st);
+        return;
+      }
+      const oldTicks = computeNiceTicks(startY);
+      const newTicks = computeNiceTicks(endY);
+      const duration = 560;
+      const t0 = performance.now();
+      function step(now) {
+        const u = Math.min(1, (now - t0) / duration);
+        // Smooth cubic ease-in-out so the axis motion feels tactile and deliberate
+        const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        currentYMax = startY + (endY - startY) * eased;
+        rescaleAnim = { oldTicks, newTicks, progress: eased };
+        renderMeans(getSolvedState());
+        if (u < 1) {
+          rescaleRaf = requestAnimationFrame(step);
+        } else {
+          rescaleRaf = null;
+          currentYMax = endY;
+          rescaleAnim = null;
+          renderMeans(getSolvedState());
+        }
+      }
+      rescaleRaf = requestAnimationFrame(step);
+    }
+
+    function getSolvedState() {
+      if (mode === 'findN') {
+        const conf = ciPct / 100;
+        const z = zFromConf(conf);
+        const nExact = ((z * POP_SD) / eps) ** 2;
+        const nSolved = Math.max(2, Math.ceil(nExact));
+        return { n: nSolved, nExact, conf, z, eps };
+      }
+      if (mode === 'findCI') {
+        const se = POP_SD / Math.sqrt(n);
+        const z = eps / se;
+        const conf = erf(z / Math.SQRT2);
+        return { n, nExact: n, conf, z, eps };
+      }
+      // mode === 'findEps'
+      const conf = ciPct / 100;
+      const z = zFromConf(conf);
+      const epsSolved = z * (POP_SD / Math.sqrt(n));
+      return { n, nExact: n, conf, z, eps: epsSolved };
+    }
+
+    function syncControls(st) {
+      document.querySelectorAll('#modeGroup .mode-pill').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+      });
+
+      const cardCI = document.getElementById('cardCI');
+      const cardEps = document.getElementById('cardEps');
+      const cardN = document.getElementById('cardN');
+      const ciSlider = document.getElementById('ciSlider');
+      const epsSlider = document.getElementById('epsSlider');
+      const nSlider = document.getElementById('nSlider');
+
+      cardCI.classList.toggle('is-solved', mode === 'findCI');
+      cardEps.classList.toggle('is-solved', mode === 'findEps');
+      cardN.classList.toggle('is-solved', mode === 'findN');
+
+      ciSlider.disabled = mode === 'findCI';
+      epsSlider.disabled = mode === 'findEps';
+      nSlider.disabled = mode === 'findN';
+
+      const displayCI = st.conf * 100;
+      document.getElementById('ciVal').textContent = `${displayCI.toFixed(1)}%`;
+      document.getElementById('epsVal').textContent = `±${st.eps.toFixed(2)}`;
+      document.getElementById('nVal').textContent = `${st.n}`;
+
+      if (mode === 'findCI') ciSlider.value = Math.max(80, Math.min(99.5, Number(displayCI.toFixed(1))));
+      if (mode === 'findEps') epsSlider.value = Math.max(0.20, Math.min(1.20, st.eps));
+      if (mode === 'findN') nSlider.value = Math.max(5, Math.min(250, st.n));
+    }
+
+    function renderPop(st) {
+      const svg = document.getElementById('popSvg');
+      const W = 310, H = 175, padL = 30, padR = 12, padT = 16, padB = 26;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xMin = -0.5, xMax = 8.5;
+      const mapX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+
+      const yMax = 0.50;
+      const mapY = (y) => padT + plotH - (y / yMax) * plotH;
+
+      let h = '';
+      for (const xv of [0, 2, 4, 6, 8]) {
+        const px = mapX(xv);
+        h += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="0.9"/>`;
+        h += `<text x="${px}" y="${padT + plotH + 14}" text-anchor="middle" font-size="9" fill="#64748b">${xv}</text>`;
+      }
+      for (const yv of [0, 0.2, 0.4]) {
+        const py = mapY(yv);
+        h += `<line x1="${padL}" y1="${py}" x2="${padL + plotW}" y2="${py}" stroke="${yv === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${yv === 0 ? 1.2 : 0.9}"/>`;
+        h += `<text x="${padL - 4}" y="${py + 3}" text-anchor="end" font-size="8.5" fill="#64748b">${yv.toFixed(1)}</text>`;
+      }
+
+      // Shaded tolerance band [mu - eps, mu + eps] on population scale for comparison
+      const xL = mapX(Math.max(xMin, POP_MU - st.eps));
+      const xR = mapX(Math.min(xMax, POP_MU + st.eps));
+      h += `<rect x="${xL.toFixed(1)}" y="${padT}" width="${Math.max(1, xR - xL).toFixed(1)}" height="${plotH}" fill="#6ee7b7" fill-opacity="0.32"/>`;
+      h += `<line x1="${xL.toFixed(1)}" y1="${padT}" x2="${xL.toFixed(1)}" y2="${padT + plotH}" stroke="#059669" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+      h += `<line x1="${xR.toFixed(1)}" y1="${padT}" x2="${xR.toFixed(1)}" y2="${padT + plotH}" stroke="#059669" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+
+      // Population PDF curve
+      const pts = [];
+      for (let i = 0; i <= 180; i++) {
+        const x = xMin + (i / 180) * (xMax - xMin);
+        pts.push(`${mapX(x).toFixed(1)},${mapY(popPdf(x)).toFixed(1)}`);
+      }
+      h += `<path d="M ${mapX(xMin).toFixed(1)},${mapY(0).toFixed(1)} L ${pts.join(' L ')} L ${mapX(xMax).toFixed(1)},${mapY(0).toFixed(1)} Z" fill="#fef3c7" fill-opacity="0.62" stroke="#d97706" stroke-width="2.2"/>`;
+
+      // True μ vertical dashed line
+      const muX = mapX(POP_MU);
+      h += `<line x1="${muX.toFixed(1)}" y1="${padT}" x2="${muX.toFixed(1)}" y2="${padT + plotH}" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+      h += `<text x="${(muX + 4).toFixed(1)}" y="${padT + 11}" font-size="9.2" font-weight="800" fill="#b45309">True μ = ${POP_MU.toFixed(2)}</text>`;
+      h += `<text x="${padL + plotW}" y="${padT + plotH + 22}" text-anchor="end" font-size="9" font-style="italic" fill="#64748b">x</text>`;
+      svg.innerHTML = h;
+
+      document.getElementById('popScaleBox').innerHTML =
+        `<strong>Population spread (σ = ${POP_SD.toFixed(2)})</strong> vs. green estimation band <strong>μ ± ${st.eps.toFixed(2)}</strong> — averaging <strong>n = ${st.n}</strong> observations shrinks uncertainty by √${st.n} = ${Math.sqrt(st.n).toFixed(2)}×!`;
+    }
+
+    function renderMeans(st) {
+      const svg = document.getElementById('meanSvg');
+      const W = 340, H = 160, padL = 34, padR = 12, padT = 26, padB = 22;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xMin = 0, xMax = 6;
+      const mapX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+
+      const calcSE = POP_SD / Math.sqrt(st.n);
+      const ciLo = POP_MU - st.eps;
+      const ciHi = POP_MU + st.eps;
+      const cltPeak = normalPdf(POP_MU, POP_MU, calcSE);
+
+      const targetYMax = Math.max(0.45, cltPeak * 1.2);
+      if (currentYMax === null) currentYMax = targetYMax;
+      const yMax = currentYMax;
+      const mapY = (y) => padT + plotH - (y / yMax) * plotH;
+
+      let h = `<defs>
+        <clipPath id="clipMean"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}"/></clipPath>
+        <clipPath id="clipYAxis"><rect x="0" y="${padT - 5}" width="${W}" height="${plotH + 10}"/></clipPath>
+      </defs>`;
+      for (const xv of [0, 1, 2, 3, 4, 5, 6]) {
+        const px = mapX(xv);
+        h += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="0.9"/>`;
+        h += `<text x="${px}" y="${padT + plotH + 13}" text-anchor="middle" font-size="9" fill="#64748b">${xv}</text>`;
+      }
+
+      // Vertical axis spine
+      h += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#94a3b8" stroke-width="1.1"/>`;
+
+      // Animated moving + cross-fading Y grid lines & tick labels!
+      const drawTick = (yv, opacity, color = '#e2e8f0', textColor = '#64748b') => {
+        const py = mapY(yv);
+        if (py < padT - 4 || py > padT + plotH + 2) return '';
+        const isZero = Math.abs(yv) < 1e-6;
+        const lbl = yv === 0 ? '0' : (yv >= 1 ? yv.toFixed(1) : yv.toFixed(2));
+        return `<g opacity="${opacity.toFixed(3)}">
+          <line x1="${padL - 3}" y1="${py.toFixed(1)}" x2="${padL}" y2="${py.toFixed(1)}" stroke="#64748b" stroke-width="1.1"/>
+          <line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="${isZero ? '#64748b' : color}" stroke-width="${isZero ? 1.2 : 0.95}"/>
+          <text x="${padL - 5}" y="${(py + 3).toFixed(1)}" text-anchor="end" font-size="8.5" fill="${textColor}">${lbl}</text>
+        </g>`;
+      };
+
+      h += `<g clip-path="url(#clipYAxis)">`;
+      if (rescaleAnim) {
+        const { oldTicks, newTicks, progress } = rescaleAnim;
+        const newSet = new Set(newTicks);
+        const oldSet = new Set(oldTicks);
+        // Old ticks physically move with currentYMax and fade out (unless shared with newTicks)
+        for (const yv of oldTicks) {
+          if (newSet.has(yv)) {
+            h += drawTick(yv, 1.0, '#cbd5e1', '#475569');
+          } else {
+            const fadeOut = Math.max(0, 1 - progress * 1.15);
+            if (fadeOut > 0.02) h += drawTick(yv, fadeOut, '#93c5fd', '#2563eb');
+          }
+        }
+        // New ticks physically move into place and fade in
+        for (const yv of newTicks) {
+          if (!oldSet.has(yv)) {
+            const fadeIn = Math.min(1, Math.max(0, (progress - 0.12) / 0.88));
+            if (fadeIn > 0.02) h += drawTick(yv, fadeIn, '#e2e8f0', '#64748b');
+          }
+        }
+      } else {
+        const ticks = computeNiceTicks(yMax);
+        for (const yv of ticks) {
+          h += drawTick(yv, 1.0);
+        }
+      }
+      h += `</g>`;
+
+      // Shaded tail & CI regions + PDF curve clipped cleanly to plot box while yMax is locked during drag
+      h += `<g clip-path="url(#clipMean)">`;
+      const ciStart = Math.max(xMin, ciLo), ciEnd = Math.min(xMax, ciHi);
+      if (ciStart > xMin) {
+        const lTail = [];
+        for (let i = 0; i <= 50; i++) {
+          const x = xMin + (i / 50) * (ciStart - xMin);
+          lTail.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, POP_MU, calcSE)).toFixed(1)}`);
+        }
+        h += `<path d="M ${mapX(xMin).toFixed(1)},${mapY(0).toFixed(1)} L ${lTail.join(' L ')} L ${mapX(ciStart).toFixed(1)},${mapY(0).toFixed(1)} Z" fill="#fda4af" fill-opacity="0.68"/>`;
+      }
+      if (ciEnd < xMax) {
+        const rTail = [];
+        for (let i = 0; i <= 50; i++) {
+          const x = ciEnd + (i / 50) * (xMax - ciEnd);
+          rTail.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, POP_MU, calcSE)).toFixed(1)}`);
+        }
+        h += `<path d="M ${mapX(ciEnd).toFixed(1)},${mapY(0).toFixed(1)} L ${rTail.join(' L ')} L ${mapX(xMax).toFixed(1)},${mapY(0).toFixed(1)} Z" fill="#fda4af" fill-opacity="0.68"/>`;
+      }
+
+      // Shaded central CI region [mu - eps, mu + eps] (crisp emerald)
+      const ciPts = [];
+      for (let i = 0; i <= 120; i++) {
+        const x = ciStart + (i / 120) * (ciEnd - ciStart);
+        ciPts.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, POP_MU, calcSE)).toFixed(1)}`);
+      }
+      h += `<path d="M ${mapX(ciStart).toFixed(1)},${mapY(0).toFixed(1)} L ${ciPts.join(' L ')} L ${mapX(ciEnd).toFixed(1)},${mapY(0).toFixed(1)} Z" fill="#6ee7b7" fill-opacity="0.64"/>`;
+
+      // Smooth CLT Normal PDF curve
+      const cltPts = [];
+      for (let i = 0; i <= 200; i++) {
+        const x = xMin + (i / 200) * (xMax - xMin);
+        cltPts.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, POP_MU, calcSE)).toFixed(1)}`);
+      }
+      h += `<path d="M ${cltPts.join(' L ')}" fill="none" stroke="#059669" stroke-width="2.4"/>`;
+      h += `</g>`;
+
+      // CI boundary vertical lines
+      [ciLo, ciHi].forEach((xv) => {
+        if (xv >= xMin && xv <= xMax) {
+          const px = mapX(xv).toFixed(1);
+          h += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="#059669" stroke-width="1.6" stroke-dasharray="3 2"/>`;
+        }
+      });
+
+      // Tolerance bracket + pill cleanly ABOVE the plot
+      const xL = mapX(Math.max(xMin, ciLo));
+      const xR = mapX(Math.min(xMax, ciHi));
+      const arrY = 16;
+      const midX = (xL + xR) / 2;
+      if (xR - xL > 4) {
+        h += `<line x1="${xL.toFixed(1)}" y1="${arrY}" x2="${xR.toFixed(1)}" y2="${arrY}" stroke="#065f46" stroke-width="1.8"/>`;
+        h += `<line x1="${xL.toFixed(1)}" y1="${arrY - 3.5}" x2="${xL.toFixed(1)}" y2="${arrY + 3.5}" stroke="#065f46" stroke-width="1.8"/>`;
+        h += `<line x1="${xR.toFixed(1)}" y1="${arrY - 3.5}" x2="${xR.toFixed(1)}" y2="${arrY + 3.5}" stroke="#065f46" stroke-width="1.8"/>`;
+      }
+      const lblW = 108;
+      h += `<rect x="${(midX - lblW / 2).toFixed(1)}" y="1" width="${lblW}" height="13" rx="6.5" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>`;
+      h += `<text x="${midX.toFixed(1)}" y="10.2" text-anchor="middle" font-size="8.3" font-weight="800" fill="#065f46">Tolerance ε = ±${st.eps.toFixed(2)}</text>`;
+
+      // Vertical dashed line at real population mean μ
+      const muX = mapX(POP_MU);
+      h += `<line x1="${muX.toFixed(1)}" y1="${padT}" x2="${muX.toFixed(1)}" y2="${padT + plotH}" stroke="#d97706" stroke-width="1.7" stroke-dasharray="4 3"/>`;
+
+      // Legend in upper-right corner inside the figure
+      const ciPctStr = (st.conf * 100).toFixed(1);
+      const tailPctStr = ((1 - st.conf) * 100).toFixed(1);
+      const legX = padL + plotW - 92;
+      const legY = padT + 4;
+      h += `<g font-size="8.1" fill="#334155">
+        <rect x="${legX}" y="${legY}" width="90" height="40" rx="5" fill="#ffffff" fill-opacity="0.9" stroke="#e2e8f0" stroke-width="0.9"/>
+        <rect x="${legX + 6}" y="${legY + 6}" width="9" height="7" rx="1.5" fill="#6ee7b7" stroke="#059669" stroke-width="0.7"/>
+        <text x="${legX + 19}" y="${legY + 12.5}">${ciPctStr}% CI Area</text>
+        <rect x="${legX + 6}" y="${legY + 18}" width="9" height="7" rx="1.5" fill="#fda4af" stroke="#e11d48" stroke-width="0.7"/>
+        <text x="${legX + 19}" y="${legY + 24.5}">${tailPctStr}% Tails</text>
+        <line x1="${legX + 6}" y1="${legY + 33}" x2="${legX + 15}" y2="${legY + 33}" stroke="#d97706" stroke-width="1.7" stroke-dasharray="3 2"/>
+        <text x="${legX + 19}" y="${legY + 35.8}" font-weight="800" fill="#b45309">μ = ${POP_MU.toFixed(2)}</text>
+      </g>`;
+
+      h += `<text x="${padL + plotW}" y="${padT + plotH + 19}" text-anchor="end" font-size="9" font-style="italic" fill="#64748b">x̄_n</text>`;
+      svg.innerHTML = h;
+
+      document.getElementById('seBadge').textContent = `SE = ${calcSE.toFixed(3)}`;
+
+      if (mode === 'findN') {
+        document.getElementById('calcBox').innerHTML = `
+          <div class="stat-title">Solved Sample Size</div>
+          <div>n ≥ (${st.z.toFixed(2)} × ${POP_SD.toFixed(2)} / ${st.eps.toFixed(2)})² = ${st.nExact.toFixed(1)}</div>
+          <div>Required: <strong>n = ${st.n}</strong></div>
+        `;
+      } else if (mode === 'findCI') {
+        document.getElementById('calcBox').innerHTML = `
+          <div class="stat-title">Solved Confidence</div>
+          <div>z = ε√n / σ = <strong>${st.z.toFixed(2)}</strong></div>
+          <div>CI = P(|Z| ≤ z) = <strong>${ciPctStr}%</strong></div>
+        `;
+      } else {
+        document.getElementById('calcBox').innerHTML = `
+          <div class="stat-title">Solved Tolerance</div>
+          <div>ε = z · σ / √n = ${st.z.toFixed(2)} × ${calcSE.toFixed(3)}</div>
+          <div>Tolerance: <strong>ε = ±${st.eps.toFixed(3)}</strong></div>
+        `;
+      }
+
+      document.getElementById('bandBox').innerHTML = `
+        <div class="stat-title">Sampling Distribution Summary</div>
+        <div>z<sub>α/2</sub> = <strong>${st.z.toFixed(3)}</strong>, &nbsp; SE = <strong>${calcSE.toFixed(3)}</strong></div>
+        <div>Interval: <strong>[${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]</strong></div>
+      `;
+
+      document.getElementById('footerText').innerHTML =
+        mode === 'findN'
+          ? `<strong>Fix CI &amp; ε → Find n:</strong> Tightening tolerance ε or raising CI forces <strong>n = ${st.n}</strong> up so the PDF shrinks enough to keep ${ciPctStr}% inside ±${st.eps.toFixed(2)}.`
+          : mode === 'findCI'
+          ? `<strong>Fix ε &amp; n → Find CI:</strong> With fixed ±${st.eps.toFixed(2)}, increasing <strong>n</strong> shrinks the PDF so more area (<strong>${ciPctStr}%</strong>) packs inside the same tolerance!`
+          : `<strong>Fix n &amp; CI → Find ε:</strong> Higher CI only widens the shaded area on the <em>same</em> PDF (larger ±ε), while larger <strong>n</strong> shrinks the PDF itself (higher accuracy at the same CI)!`;
     }
 
     function render() {
-      const nExact = getNReqExact();
-      const nReq = Math.ceil(nExact);
-      if (autoSnap) {
-        n = Math.min(250, Math.max(5, nReq));
-        autoSnap = false;
-      }
-
-      document.getElementById('sigVal').textContent = sigma.toFixed(1);
-      document.getElementById('epsVal').textContent = eps.toFixed(2);
-      document.getElementById('nVal').textContent = n;
-      document.getElementById('sigSlider').value = sigma;
-      document.getElementById('epsSlider').value = eps;
-      document.getElementById('nSlider').value = n;
-
-      const se = sigma / Math.sqrt(n);
-      const halfWidth = zCrit * se;
-      const probInTol = erf(eps / (se * Math.SQRT2));
-      const passes = n >= nReq;
-
-      // ---------- Left Chart: Error Distribution N(0, SE^2) ----------
-      const svgE = document.getElementById('errSvg');
-      const W = 330, H = 165, padL = 30, padR = 12, padT = 18, padB = 26;
-      const plotW = W - padL - padR, plotH = H - padT - padB;
-      const xLim = Math.max(1.6, eps * 2.2, halfWidth * 1.45);
-      const mapX = (x) => padL + ((x + xLim) / (2 * xLim)) * plotW;
-
-      const peak = normalPdf(0, se);
-      const yMax = peak * 1.22;
-      const mapY = (y) => padT + plotH - (y / yMax) * plotH;
-
-      let eh = '';
-      // Grid lines
-      const xStep = xLim <= 2.2 ? 0.5 : 1.0;
-      for (let xv = -Math.floor(xLim / xStep) * xStep; xv <= xLim + 1e-6; xv += xStep) {
-        const px = mapX(xv);
-        eh += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${padT + plotH}" stroke="${Math.abs(xv) < 1e-6 ? '#94a3b8' : '#e2e8f0'}" stroke-width="${Math.abs(xv) < 1e-6 ? 1.1 : 0.9}" ${Math.abs(xv) < 1e-6 ? 'stroke-dasharray="3 3"' : ''}/>`;
-        eh += `<text x="${px}" y="${padT + plotH + 14}" text-anchor="middle" font-size="8.5" fill="#64748b">${xv.toFixed(1)}</text>`;
-      }
-      eh += `<line x1="${padL}" y1="${mapY(0)}" x2="${padL + plotW}" y2="${mapY(0)}" stroke="#64748b" stroke-width="1.2"/>`;
-
-      // Shaded tolerance region [-eps, +eps] under the curve
-      const tolPts = [];
-      const steps = 160;
-      for (let i = 0; i <= steps; i++) {
-        const x = -eps + (i / steps) * (2 * eps);
-        tolPts.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, se)).toFixed(1)}`);
-      }
-      const shadeFill = passes ? '#a7f3d0' : '#fecdd3';
-      eh += `<path d="M ${mapX(-eps).toFixed(1)},${mapY(0).toFixed(1)} L ${tolPts.join(' L ')} L ${mapX(eps).toFixed(1)},${mapY(0).toFixed(1)} Z" fill="${shadeFill}" fill-opacity="0.72"/>`;
-
-      // Full Gaussian curve
-      const fullPts = [];
-      for (let i = 0; i <= 200; i++) {
-        const x = -xLim + (i / 200) * (2 * xLim);
-        fullPts.push(`${mapX(x).toFixed(1)},${mapY(normalPdf(x, se)).toFixed(1)}`);
-      }
-      eh += `<path d="M ${fullPts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-
-      // Vertical dashed lines at ±eps (target tolerance)
-      for (const sgn of [-1, 1]) {
-        const px = mapX(sgn * eps);
-        eh += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${mapY(0)}" stroke="${passes ? '#059669' : '#e11d48'}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
-      }
-      eh += `<text x="${mapX(eps) + 3}" y="${padT + 10}" font-size="8.8" font-weight="800" fill="${passes ? '#065f46' : '#be123c'}">+ε</text>`;
-      eh += `<text x="${mapX(-eps) - 3}" y="${padT + 10}" text-anchor="end" font-size="8.8" font-weight="800" fill="${passes ? '#065f46' : '#be123c'}">−ε</text>`;
-
-      // Horizontal bracket showing actual (1-alpha) CI half-width ±z*SE
-      const ciL = Math.max(padL, mapX(-halfWidth));
-      const ciR = Math.min(padL + plotW, mapX(halfWidth));
-      eh += `<line x1="${ciL}" y1="${padT + 4}" x2="${ciR}" y2="${padT + 4}" stroke="#1d4ed8" stroke-width="2.2"/>`;
-      eh += `<line x1="${ciL}" y1="${padT + 1}" x2="${ciL}" y2="${padT + 7}" stroke="#1d4ed8" stroke-width="2"/>`;
-      eh += `<line x1="${ciR}" y1="${padT + 1}" x2="${ciR}" y2="${padT + 7}" stroke="#1d4ed8" stroke-width="2"/>`;
-      eh += `<text x="${padL + plotW}" y="${padT + plotH + 22}" text-anchor="end" font-size="8.5" fill="#64748b">mV</text>`;
-      svgE.innerHTML = eh;
-
-      const covBadge = document.getElementById('covBadge');
-      covBadge.textContent = `P(|err| ≤ ε) = ${(probInTol * 100).toFixed(1)}% ${passes ? '✓' : '(< ' + (conf * 100).toFixed(0) + '%)'}`;
-      covBadge.className = 'badge ' + (passes ? 'ok' : 'warn');
-
-      document.getElementById('ciBox').innerHTML =
-        `At <strong>n = ${n}</strong>: SE = ${se.toFixed(3)} mV, ${(conf * 100).toFixed(conf === 0.997 ? 1 : 0)}% CI half-width = <strong>±${halfWidth.toFixed(3)} mV</strong> (target ±${eps.toFixed(2)} mV)`;
-
-      // ---------- Right Chart: Margin of Error E(n) = z * sigma / sqrt(n) vs n ----------
-      const svgC = document.getElementById('curveSvg');
-      const CW = 320, CH = 165, cPadL = 34, cPadR = 14, cPadT = 16, cPadB = 26;
-      const cPlotW = CW - cPadL - cPadR, cPlotH = CH - cPadT - cPadB;
-      const nMaxPlot = Math.max(250, Math.min(600, Math.ceil(nReq * 1.25 / 50) * 50));
-      const mapN = (nv) => cPadL + (nv / nMaxPlot) * cPlotW;
-
-      const eMax = Math.max(eps * 2.4, (zCrit * sigma) / Math.sqrt(10));
-      const mapE = (ev) => cPadT + cPlotH - (Math.min(eMax, ev) / eMax) * cPlotH;
-
-      let ch = `<defs><clipPath id="clipC"><rect x="${cPadL}" y="${cPadT}" width="${cPlotW}" height="${cPlotH}"/></clipPath></defs>`;
-      for (let i = 0; i <= 5; i++) {
-        const nv = Math.round((nMaxPlot * i) / 5);
-        const px = mapN(nv);
-        ch += `<line x1="${px}" y1="${cPadT}" x2="${px}" y2="${cPadT + cPlotH}" stroke="#e2e8f0" stroke-width="0.9"/>`;
-        ch += `<text x="${px}" y="${cPadT + cPlotH + 14}" text-anchor="middle" font-size="8.5" fill="#64748b">${nv}</text>`;
-      }
-      for (let i = 0; i <= 3; i++) {
-        const ev = (eMax * i) / 3;
-        const py = mapE(ev);
-        ch += `<line x1="${cPadL}" y1="${py}" x2="${cPadL + cPlotW}" y2="${py}" stroke="${i === 0 ? '#64748b' : '#e2e8f0'}" stroke-width="${i === 0 ? 1.2 : 0.9}"/>`;
-        ch += `<text x="${cPadL - 4}" y="${py + 3}" text-anchor="end" font-size="8.5" fill="#64748b">${ev.toFixed(1)}</text>`;
-      }
-
-      // Target tolerance horizontal dashed line y = eps
-      const epsY = mapE(eps);
-      ch += `<line x1="${cPadL}" y1="${epsY}" x2="${cPadL + cPlotW}" y2="${epsY}" stroke="#059669" stroke-width="1.6" stroke-dasharray="5 3"/>`;
-      ch += `<text x="${cPadL + cPlotW - 3}" y="${epsY - 4}" text-anchor="end" font-size="8.8" font-weight="800" fill="#065f46">Target ε = ${eps.toFixed(2)}</text>`;
-
-      // Curve E(n) = z * sigma / sqrt(n)
-      const cPts = [];
-      for (let nv = 4; nv <= nMaxPlot; nv += 2) {
-        cPts.push(`${mapN(nv).toFixed(1)},${mapE((zCrit * sigma) / Math.sqrt(nv)).toFixed(1)}`);
-      }
-      ch += `<g clip-path="url(#clipC)">`;
-      ch += `<path d="M ${cPts.join(' L ')}" fill="none" stroke="#2563eb" stroke-width="2.3"/>`;
-      ch += `</g>`;
-
-      // Intersection marker at n_req
-      if (nReq <= nMaxPlot) {
-        const rx = mapN(nReq);
-        ch += `<line x1="${rx}" y1="${epsY}" x2="${rx}" y2="${cPadT + cPlotH}" stroke="#059669" stroke-width="1.4" stroke-dasharray="3 2"/>`;
-        ch += `<circle cx="${rx}" cy="${epsY}" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>`;
-      }
-
-      // Current user n marker
-      const ux = mapN(Math.min(nMaxPlot, n));
-      const uy = mapE(halfWidth);
-      ch += `<circle cx="${ux}" cy="${uy}" r="5" fill="${passes ? '#2563eb' : '#e11d48'}" stroke="#ffffff" stroke-width="1.8"/>`;
-      ch += `<text x="${cPadL + cPlotW}" y="${cPadT + cPlotH + 22}" text-anchor="end" font-size="8.5" font-style="italic" fill="#64748b">n</text>`;
-      svgC.innerHTML = ch;
-
-      document.getElementById('nReqBadge').textContent = `n_req = ${nReq}`;
-      document.getElementById('nReqBox').innerHTML =
-        `n ≥ (${zCrit.toFixed(2)} × ${sigma.toFixed(1)} / ${eps.toFixed(2)})² = ${nExact.toFixed(2)} &nbsp;⇒&nbsp; <strong>n_req = ${nReq}</strong>`;
-
-      const fb = document.getElementById('footerBar');
-      fb.className = 'footer' + (passes ? '' : ' warn');
-      document.getElementById('footerText').innerHTML = passes
-        ? `<strong>✓ Spec Met (n = ${n} ≥ ${nReq}):</strong> Your sample mean falls within ±${eps.toFixed(2)} mV with <strong>${(probInTol * 100).toFixed(1)}%</strong> confidence!`
-        : `<strong>⚠ Under-Sampled (n = ${n} &lt; ${nReq}):</strong> Only <strong>${(probInTol * 100).toFixed(1)}%</strong> chance of staying within ±${eps.toFixed(2)} mV — need at least <strong>${nReq - n}</strong> more measurements!`;
+      const st = getSolvedState();
+      syncControls(st);
+      renderPop(st);
+      renderMeans(st);
     }
 
-    document.querySelectorAll('#confPills .pill').forEach((btn) => {
-      btn.onclick = () => {
-        document.querySelectorAll('#confPills .pill').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        conf = Number(btn.dataset.conf);
-        zCrit = Number(btn.dataset.z);
+    let renderScheduled = false;
+    function scheduleRender() {
+      if (renderScheduled) return;
+      renderScheduled = true;
+      requestAnimationFrame(() => {
+        renderScheduled = false;
         render();
+      });
+    }
+
+    document.querySelectorAll('#modeGroup .mode-pill').forEach((b) => {
+      b.onclick = () => {
+        const prev = getSolvedState();
+        ciPct = Math.max(80, Math.min(99.5, Number((prev.conf * 100).toFixed(1))));
+        eps = Math.max(0.20, Math.min(1.20, Number(prev.eps.toFixed(3))));
+        n = Math.max(5, Math.min(250, prev.n));
+        mode = b.dataset.mode;
+        render();
+        animateYMaxToTarget();
       };
     });
-    document.getElementById('sigSlider').addEventListener('input', (e) => { sigma = Number(e.target.value); render(); });
-    document.getElementById('epsSlider').addEventListener('input', (e) => { eps = Number(e.target.value); render(); });
-    document.getElementById('nSlider').addEventListener('input', (e) => { n = Number(e.target.value); render(); });
-    document.getElementById('snapBtn').onclick = () => { autoSnap = true; render(); };
+
+    function wireSlider(id, setter) {
+      const el = document.getElementById(id);
+      const startDrag = () => {
+        isDragging = true;
+        cancelRescale();
+      };
+      const endDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        animateYMaxToTarget();
+      };
+      el.addEventListener('pointerdown', startDrag);
+      el.addEventListener('mousedown', startDrag);
+      el.addEventListener('touchstart', startDrag, { passive: true });
+      el.addEventListener('input', (e) => {
+        setter(Number(e.target.value));
+        scheduleRender();
+      });
+      el.addEventListener('change', endDrag);
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('mouseup', endDrag);
+      el.addEventListener('touchend', endDrag);
+    }
+
+    wireSlider('ciSlider', (v) => { ciPct = v; });
+    wireSlider('epsSlider', (v) => { eps = v; });
+    wireSlider('nSlider', (v) => { n = v; });
+
+    window.addEventListener('pointerup', () => {
+      if (isDragging) {
+        isDragging = false;
+        animateYMaxToTarget();
+      }
+    });
 
     render();
   </script>

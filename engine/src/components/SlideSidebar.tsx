@@ -37,17 +37,22 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
       </div>
 
       <div className="slide-list">
-        {slides.map((slide, idx) => {
-          const isActive = idx === activeSlideIndex;
-          const isDisabled = Boolean(slide.disabled);
-          return (
-            <div
-              key={slide.id}
-              className={`slide-thumb-card ${isActive ? 'active' : ''} ${isDisabled ? 'is-disabled' : ''}`}
-              onClick={() => onSelectSlide(idx)}
-            >
-              <div className="slide-thumb-meta">
-                <span className="slide-num">{idx + 1}</span>
+        {(() => {
+          let enabledSeq = 0;
+          return slides.map((slide, idx) => {
+            const isActive = idx === activeSlideIndex;
+            const isDisabled = Boolean(slide.disabled);
+            const displayNum = isDisabled ? '—' : ++enabledSeq;
+            return (
+              <div
+                key={slide.id}
+                className={`slide-thumb-card ${isActive ? 'active' : ''} ${isDisabled ? 'is-disabled' : ''}`}
+                onClick={() => onSelectSlide(idx)}
+              >
+                <div className="slide-thumb-meta">
+                  <span className="slide-num" title={isDisabled ? 'Skipped in Present Mode' : `Page ${displayNum}`}>
+                    {displayNum}
+                  </span>
                 <span className="slide-title-label" title={slide.title}>
                   {slide.title}
                 </span>
@@ -107,7 +112,8 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
               )}
             </div>
           );
-        })}
+        });
+        })()}
       </div>
     </aside>
   );

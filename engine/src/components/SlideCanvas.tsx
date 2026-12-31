@@ -8,8 +8,8 @@ import { SlideStageContent } from './SlideStageContent';
 
 interface SlideCanvasProps {
   slide: Slide;
-  slideNumber: number;
-  totalSlides: number;
+  slideNumber?: number;
+  totalSlides?: number;
   selectedElementId: string | null;
   onSelectElement: (id: string | null) => void;
   onUpdateElement: (id: string, patch: Partial<SlideElement>) => void;
