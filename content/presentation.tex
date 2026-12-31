@@ -844,8 +844,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18a, title={7.1 Engineering Problem: How Many Measurements Are Enough?}, bg=#ffffff, layout=flow]
-  \text[id=s18a-title, size=30, color=#0f172a, bold=true]{7.1 Engineering Problem: How Many Measurements Are Enough?}
+\begin{slide}[id=s18a, title={7.1 How Many Samples Sizes Are Enough?}, bg=#ffffff, layout=flow]
+  \text[id=s18a-title, size=30, color=#0f172a, bold=true]{7.1 How Many Samples Sizes Are Enough?}
   \vspace[id=s18a-v1, h=1]
   \text[id=s18a-q, size=18, color=#1d4ed8, bg=#eff6ff, align=center, bold=true]{Core Question: How many measurements are enough to estimate an unknown physical quantity's mean $\mu$ and spread $\sigma$?}
   \vspace[id=s18a-v2, h=1]
@@ -934,23 +934,15 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18c2, title={7.5 From Confidence Level to Normal Quantile}, bg=#ffffff, layout=flow]
-  \text[id=s18c2-title, size=29, color=#0f172a, bold=true]{7.5 From Confidence Level to Normal Quantile}
-  \text[id=s18c2-sym, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Symmetry of $\mathcal{N}(0, 1)$:} The failure probability $\alpha$ is split equally between the two tails: $$\underbrace{\frac{\alpha}{2}}_{\text{Left tail}} \;+\; \underbrace{1 - \alpha}_{\text{Central region}} \;+\; \underbrace{\frac{\alpha}{2}}_{\text{Right tail}} \;=\; 1$$}
-  \begin{columns}[id=s18c2-row, gap=2]
-    \begin{column}[w=54]
-      \text[id=s18c2-q, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Upper-tail normal quantile $z_{\alpha/2}$:} \\ Defined by $\mathbf{P}(Z > z_{\alpha/2}) = \frac{\alpha}{2}$, so: $$\boxed{\mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha}$$}
-    \end{column}
-    \begin{column}[w=44]
-      \text[id=s18c2-ex, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Example (95\% confidence):} \\ $\alpha = 0.05,\quad \frac{\alpha}{2} = 0.025$ $$z_{0.025} \approx 1.96$$}
-    \end{column}
-  \end{columns}
-  \text[id=s18c2-bound, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Comparing} $\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx \mathbf{P}(|Z| \le z_{\alpha/2})$ connects accuracy ($\varepsilon$), confidence ($z_{\alpha/2}$), and sample size ($n$): $$\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}$$}
+\begin{slide}[id=s18c2, title={7.5 From Confidence Level to Normal Quantile}, bg=#ffffff]
+  \text[id=s18c2-title, x=5, y=3, w=90, h=6.5, size=28, color=#0f172a, bold=true]{7.5 From Confidence Level to Normal Quantile}
+  \img[id=s18c2-fig, x=5, y=11, w=44, h=43]{assets/normal-quantile-shaded.svg}
+  \text[id=s18c2-q, x=51, y=11, w=44, h=43, size=14, color=#1e293b, bg=#eff6ff]{\textbf{Finding the Quantile $z_{\alpha/2}$:} \\ Symmetry gives $\mathbf{P}(Z \le z_{\alpha/2}) = 1 - \frac{\alpha}{2}$, so: $$\boxed{z_{\alpha/2} = \Phi^{-1}\!\left(1 - \frac{\alpha}{2}\right)}, \quad \Phi(z) = \int_{-\infty}^{z} \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,du$$ Look up $1 - \frac{\alpha}{2}$ in a $z$-table or inverse-CDF (\textit{e.g.} NORM.S.INV / norm.ppf): \\ • $90\%\;(\alpha=0.10) \to \Phi^{-1}(0.95) \approx 1.645$ \\ • $95\%\;(\alpha=0.05) \to \Phi^{-1}(0.975) \approx \mathbf{1.960}$ \\ • $99\%\;(\alpha=0.01) \to \Phi^{-1}(0.995) \approx 2.576$}
+  \text[id=s18c2-bound, x=5, y=57, w=90, h=34, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Comparing} $\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx \mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha$ connects accuracy ($\varepsilon$), confidence ($z_{\alpha/2}$), and sample size ($n$): $$\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}$$}
 
   \begin{animations}
     \anim[id=a1, target=s18c2-q, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s18c2-ex, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s18c2-bound, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a2, target=s18c2-bound, effect=fade-in-up, trigger=on-click, duration=550]
   \end{animations}
 \end{slide}
 
