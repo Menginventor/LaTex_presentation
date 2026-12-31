@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Weighted Die Explorer — PMF, Mean & Variance</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    gap: 10px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .face-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-right: 4px;
+  }
+  .face-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .face-btn:hover { border-color: #f59e0b; background: #fffbeb; }
+  .face-btn.active {
+    background: #d97706;
+    border-color: #b45309;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 210px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .slider-val {
+    color: #b45309;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #d97706;
+    cursor: pointer;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    min-height: 185px;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.92);
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .card {
+    border-radius: 9px;
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .card.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card.amber { background: #fffbeb; border-color: #fde68a; }
+  .card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+    margin-bottom: 3px;
+  }
+  .card-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <div class="face-group">
+      <span class="group-label">Weighted Face:</span>
+      <button class="face-btn" data-face="1">1</button>
+      <button class="face-btn" data-face="2">2</button>
+      <button class="face-btn" data-face="3">3</button>
+      <button class="face-btn" data-face="4">4</button>
+      <button class="face-btn" data-face="5">5</button>
+      <button class="face-btn active" data-face="6">6</button>
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span id="weightLabel">Probability p(6)</span>
+        <span class="slider-val" id="weightVal">0.50</span>
+      </div>
+      <input type="range" id="sliderP" min="0" max="1" step="0.01" value="0.50" />
+    </div>
+    <button class="btn" id="btnFair">Reset to Fair Die (1/6)</button>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="legend">
+      <div class="leg-item"><span class="swatch" style="background:#d97706;"></span>Weighted Face</div>
+      <div class="leg-item"><span class="swatch" style="background:#60a5fa;"></span>Other Faces</div>
+      <div class="leg-item"><span class="swatch" style="background:#94a3b8;height:2px;"></span>Fair Baseline (1/6)</div>
+      <div class="leg-item"><span class="swatch" style="background:#dc2626;height:3px;"></span>Mean μ &amp; ±σ</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card blue">
+      <div class="card-title">Expected Value (Mean)</div>
+      <div class="card-val" id="statMean">E[X] = 4.50</div>
+      <div class="card-sub" id="statMeanSub">Fair die: 3.50 (Δ = +1.00)</div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Variance &amp; Std Dev (Spread)</div>
+      <div class="card-val" id="statVar">Var(X) = 3.25  (σ = 1.80)</div>
+      <div class="card-sub" id="statVarSub">Fair die: 2.92 (Δ = +0.33)</div>
+    </div>
+    <div class="card amber">
+      <div class="card-title">Distribution Profile</div>
+      <div class="card-val" id="statMode">Mode = 6 (p = 0.50)</div>
+      <div class="card-sub" id="statOther">Other 5 faces: p = 0.10 each · Σp = 1.00</div>
+    </div>
+  </div>
+
+<script>
+const FAIR_MU = 3.5;
+const FAIR_VAR = 35 / 12;
+
+let weightedFace = 6;
+let pWeight = 0.50;
+
+const faceBtns = Array.from(document.querySelectorAll('.face-btn'));
+const sliderP = document.getElementById('sliderP');
+const weightLabel = document.getElementById('weightLabel');
+const weightVal = document.getElementById('weightVal');
+const statMean = document.getElementById('statMean');
+const statMeanSub = document.getElementById('statMeanSub');
+const statVar = document.getElementById('statVar');
+const statVarSub = document.getElementById('statVarSub');
+const statMode = document.getElementById('statMode');
+const statOther = document.getElementById('statOther');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+faceBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    weightedFace = parseInt(btn.dataset.face, 10);
+    faceBtns.forEach(b => b.classList.toggle('active', b === btn));
+    render();
+  });
+});
+
+sliderP.addEventListener('input', () => {
+  pWeight = parseFloat(sliderP.value);
+  render();
+});
+
+document.getElementById('btnFair').addEventListener('click', () => {
+  pWeight = 1 / 6;
+  sliderP.value = pWeight.toFixed(2);
+  render();
+});
+
+function getProbs() {
+  const other = (1 - pWeight) / 5;
+  return [1, 2, 3, 4, 5, 6].map(f => (f === weightedFace ? pWeight : other));
+}
+
+function render() {
+  const probs = getProbs();
+  const otherP = (1 - pWeight) / 5;
+  const mu = probs.reduce((s, p, i) => s + (i + 1) * p, 0);
+  const variance = probs.reduce((s, p, i) => s + (i + 1 - mu) ** 2 * p, 0);
+  const sigma = Math.sqrt(Math.max(0, variance));
+
+  weightLabel.textContent = `Probability p(${weightedFace})`;
+  weightVal.textContent = pWeight.toFixed(2);
+
+  const dMu = mu - FAIR_MU;
+  const dVar = variance - FAIR_VAR;
+  statMean.textContent = `E[X] = ${mu.toFixed(2)}`;
+  statMeanSub.textContent = `Fair die: 3.50 (Δ = ${dMu >= 0 ? '+' : ''}${dMu.toFixed(2)})`;
+  statVar.textContent = `Var(X) = ${variance.toFixed(2)}  (σ = ${sigma.toFixed(2)})`;
+  statVarSub.textContent = `Fair die: 2.92 (Δ = ${dVar >= 0 ? '+' : ''}${dVar.toFixed(2)})`;
+
+  if (Math.abs(pWeight - 1 / 6) < 0.008) {
+    statMode.textContent = 'Uniform — No single mode';
+  } else if (pWeight > 1 / 6) {
+    statMode.textContent = `Mode = ${weightedFace} (p = ${pWeight.toFixed(2)})`;
+  } else {
+    statMode.textContent = `Least likely = ${weightedFace} (p = ${pWeight.toFixed(2)})`;
+  }
+  statOther.textContent = `Other 5 faces: p = ${otherP.toFixed(3)} each · Σp = 1.00`;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 52, padR = 26, padT = 44, padB = 38;
+  const cw = W - padL - padR;
+  const ch = H - padT - padB;
+  const baseY = padT + ch;
+  const maxP = 1.05;
+  const toY = (p) => baseY - (p / maxP) * ch;
+  const slot = cw / 6;
+  const xCenter = (face) => padL + (face - 0.5) * slot;
+  const xVal = (v) => padL + (v - 0.5) * slot;
+
+  // Grid & Y ticks
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(p => {
+    const yy = toY(p);
+    ctx.strokeStyle = '#f1f5f9';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(W - padR, yy);
+    ctx.stroke();
+    ctx.fillStyle = '#64748b';
+    ctx.fillText(p.toFixed(2), padL - 8, yy);
+  });
+
+  // Fair baseline dashed line at 1/6
+  const yFair = toY(1 / 6);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.setLineDash([5, 4]);
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(padL, yFair);
+  ctx.lineTo(W - padR, yFair);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'right';
+  ctx.fillText('1/6', padL - 8, yFair);
+
+  // X-axis
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(W - padR, baseY);
+  ctx.stroke();
+
+  // Bars
+  const barW = Math.min(72, slot * 0.56);
+  probs.forEach((p, idx) => {
+    const face = idx + 1;
+    const cx = xCenter(face);
+    const yy = toY(p);
+    const bh = baseY - yy;
+    const isW = face === weightedFace;
+    ctx.fillStyle = isW ? '#d97706' : '#60a5fa';
+    ctx.beginPath();
+    ctx.roundRect(cx - barW / 2, yy, barW, bh, [5, 5, 0, 0]);
+    ctx.fill();
+
+    // Value label on top
+    ctx.fillStyle = isW ? '#b45309' : '#1e40af';
+    ctx.font = 'bold 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(p.toFixed(2), cx, Math.max(padT + 14, yy - 4));
+
+    // Face label below axis
+    ctx.fillStyle = isW ? '#b45309' : '#334155';
+    ctx.font = isW ? 'bold 14px system-ui, sans-serif' : '600 13px system-ui, sans-serif';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`Face ${face}`, cx, baseY + 10);
+  });
+
+  // Mean & ±σ spread bracket
+  const muX = xVal(mu);
+  const loX = Math.max(padL, xVal(mu - sigma));
+  const hiX = Math.min(W - padR, xVal(mu + sigma));
+  const spreadY = padT + 12;
+
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(loX, spreadY);
+  ctx.lineTo(hiX, spreadY);
+  ctx.moveTo(loX, spreadY - 5);
+  ctx.lineTo(loX, spreadY + 5);
+  ctx.moveTo(hiX, spreadY - 5);
+  ctx.lineTo(hiX, spreadY + 5);
+  ctx.stroke();
+
+  ctx.setLineDash([5, 3]);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(muX, spreadY);
+  ctx.lineTo(muX, baseY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 12.5px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`μ = ${mu.toFixed(2)}  (±σ = ${sigma.toFixed(2)})`, Math.max(padL + 75, Math.min(W - padR - 75, muX)), spreadY - 6);
+}
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>

@@ -117,18 +117,102 @@
   \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=2.1}
 \end{slide}
 
-\begin{slide}[id=s3b, title={2.2 Distribution (PMF / PDF), Mean & Variance}, bg=#ffffff]
-  \text[id=s3b-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{2.2 Distribution (PMF / PDF), Mean \& Variance}
-  \text[id=s3b-pmf, x=6, y=21, w=88, h=18, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Discrete — PMF:} $\; p_X(x) = \mathbf{P}(X = x)$\\ \textit{2 Coin Tosses ($X =$ number of Heads):} $\; p_X(0) = \frac{1}{4}, \quad p_X(1) = \frac{1}{2}, \quad p_X(2) = \frac{1}{4}$.}
-  \text[id=s3b-pdf, x=6, y=42, w=88, h=16, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Continuous — PDF:} $\; \mathbf{P}(a \le X \le b) = \int_a^b f_X(x)\,dx$\\ \textit{Example:} Standard Normal density $\; \phi(z) = \frac{1}{\sqrt{2\pi}}\,e^{-z^2/2}$.}
-  \text[id=s3b-mom-lbl, x=6, y=62, w=88, h=8, size=20, color=#1e293b]{\textbf{Expectation (Mean)} and \textbf{Variance} measure center and spread:}
-  \eq[id=s3b-mom-eq, x=6, y=71, w=88, h=18, size=27, color=#065f46, bg=#ecfdf5]{\mu = \mathbf{E}[X] = \int_{\Omega} X\,d\mathbf{P}, \qquad \sigma^2 = \operatorname{Var}(X) = \mathbf{E}\!\left[(X - \mu)^2\right]}
+\begin{slide}[id=s3b0, title={2.2a1 Discrete Random Variables & PMF (Fair vs. Weighted Die)}, bg=#ffffff]
+  \text[id=s3b0-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.2a1 Discrete Random Variables \& PMF (Fair vs. Weighted Die)}
+  \text[id=s3b0-def, x=5, y=11, w=90, h=9, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Probability Mass Function (PMF):} $\; p_X(x) = \mathbf{P}(X = x)$ assigns probability directly to each discrete value ($\sum_x p_X(x) = 1$). Notice how weighting a die shifts the probabilities and center:}
+  \img[id=s3b0-fig, x=5, y=21.5, w=90, h=37]{assets/fair-vs-weighted-die.svg}
+  \text[id=s3b0-mom, x=5, y=60, w=90, h=17, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Mean (Center) \& Variance (Spread):} $$\mu = \mathbf{E}[X] = \sum_{x} x\,p_X(x), \qquad \sigma^2 = \operatorname{Var}(X) = \sum_{x} (x - \mu)^2\,p_X(x)$$}
+  \text[id=s3b0-note, x=5, y=79, w=90, h=13, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Intuition:} The \textbf{mean} $\mu$ is the balance point (center of mass) of the PMF bars, while the \textbf{variance} $\sigma^2$ measures how widely the probability mass is spread around $\mu$.}
 
   \begin{animations}
-    \anim[id=a1, target=s3b-pmf, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3b-pdf, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a3, target=s3b-mom-lbl, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a4, target=s3b-mom-eq, effect=fade-in-up, trigger=after-previous, duration=550]
+    \anim[id=a1, target=s3b0-fig, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b0-mom, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s3b0-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b0w, title={2.2a1b Interactive: Weighted Die — Face, Weight, Mean & Variance}, bg=#ffffff]
+  \text[id=s3b0w-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{2.2a1b Interactive: Weighted Die — Face, Weight, Mean \& Variance}
+  \widget[id=s3b0w-widget, x=4, y=14, w=92, h=82]{widget/weighted-die-explorer.html}
+\end{slide}
+
+\begin{slide}[id=s3b1c, title={2.2a2 Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow]
+  \text[id=s3b1c-title, size=29, color=#0f172a, bold=true]{2.2a2 Shifting \& Scaling a Discrete RV ($aX + b$)}
+  \begin{columns}[id=s3b1c-row, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3b1c-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Adding a Constant ($Y = X + b$):} \\ • PMF shifts by $b$: $\;p_{X+b}(y) = p_X(y - b)$ \\ • Mean shifts: $\;\mathbf{E}[X + b] = \mathbf{E}[X] + b$ \\ • Variance unchanged: $\;\operatorname{Var}(X + b) = \operatorname{Var}(X)$ \\ \textit{1 die $+ 10$:} values $11\text{–}16$, $\mu = 13.5$, $\operatorname{Var} = 2.92$.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3b1c-mul, size=15, color=#1e293b, bg=#f8fafc]{\textbf{2. Multiplying by a Constant ($Y = aX$, $a \ne 0$):} \\ • PMF stretches by $|a|$: $\;p_{aX}(y) = p_X(y / a)$ \\ • Mean scales by $a$: $\;\mathbf{E}[aX] = a\,\mathbf{E}[X]$ \\ • Variance scales by $a^2$: $\;\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$ \\ \textit{$2 \times$ 1 die:} values $2,4,\dots,12$, $\mu = 7.0$, $\operatorname{Var} = 11.67$.}
+    \end{column}
+  \end{columns}
+  \text[id=s3b1c-comb, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Combined Affine Transformation ($Y = aX + b$):} $$\boxed{\mathbf{E}[aX + b] = a\,\mathbf{E}[X] + b, \qquad \operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)}$$}
+  \text[id=s3b1c-std, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Bridge to Standardization:} Choosing $a = \frac{1}{\sigma}$ and $b = -\frac{\mu}{\sigma}$ produces $Y = \frac{X - \mu}{\sigma}$ with $\mathbf{E}[Y] = 0$ and $\operatorname{Var}(Y) = 1$ , the exact transformation we will use in the CLT proof!}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b1c-add, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3b1c-mul, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3b1c-comb, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s3b1c-std, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b1cw, title={2.2a2b Interactive: Shifting & Scaling a Single Die (Y = aX + b)}, bg=#ffffff]
+  \text[id=s3b1cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{2.2a2b Interactive: Shifting \& Scaling a Single Die ($Y = aX + b$)}
+  \widget[id=s3b1cw-widget, x=4, y=14, w=92, h=82]{widget/dice-affine-explorer.html}
+\end{slide}
+
+\begin{slide}[id=s3b, title={2.2a3 Discrete Addition: Sum of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
+  \text[id=s3b-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.2a3 Discrete Addition: Sum of $1, 2, 3, 4$ Fair Dice}
+  \text[id=s3b-deriv, x=5, y=10.5, w=90, h=18, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Derivation of Sum PMF ($Z = X + Y$, independent):} Partition $\{X + Y = z\}$ over all values $x$ and apply independence: $$\boxed{p_{X+Y}(z) = \sum_{x} \mathbf{P}(X = x,\; Y = z - x) = \sum_{x} p_X(x)\,p_Y(z - x)} \quad \text{\textit{e.g.} } p_{X_2}(7) = \frac{6}{36} \text{ via } (1,6),\dots,(6,1)$$}
+  \img[id=s3b-fig, x=5, y=30, w=90, h=39]{assets/dice-sum-pmf.svg}
+  \text[id=s3b-obs, x=5, y=71, w=90, h=22, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Key Observation ($X_n = D_1 + \cdots + D_n$):} Repeating the convolution $n$ times turns a flat uniform distribution ($X_1$) into a triangle ($X_2$) and rapidly into a smooth \textbf{bell curve} ($X_3, X_4$). The distribution becomes increasingly concentrated around its center $\mu = 3.5n$, while the variance of the sum increases linearly: $\operatorname{Var}(X_n) = n \cdot \frac{35}{12}$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b-deriv, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b-fig, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s3b-obs, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b1, title={2.2a4 Discrete Product: Product of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
+  \text[id=s3b1-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.2a4 Discrete Product: Product of $1, 2, 3, 4$ Fair Dice}
+  \text[id=s3b1-def, x=5, y=11, w=90, h=9, size=16, color=#1e293b, bg=#f8fafc]{\textbf{What if we multiply instead of add?} Let $P_n = D_1 \cdot D_2 \cdots D_n$ be the \textbf{product} of $1, 2, 3, 4$ independent fair dice ($p_{P_n}(x) = \mathbf{P}(P_n = x)$).}
+  \img[id=s3b1-fig, x=5, y=21.5, w=90, h=38]{assets/dice-product-pmf.svg}
+  \text[id=s3b1-stats, x=5, y=60.5, w=90, h=16, size=14.5, color=#1e293b, bg=#eff6ff]{\textbf{Mean \& Variance explode multiplicatively:} \\ • $P_1$: $\mu = 3.5$, $\operatorname{Var} = 2.92$ \quad • $P_2$: $\mu = 12.25$, $\operatorname{Var} \approx 80$ \quad • $P_3$: $\mu = 42.9$, $\operatorname{Var} \approx 1650$ \quad • $P_4$: $\mu = 150.1$, $\operatorname{Var} \approx 30{,}394$.}
+  \text[id=s3b1-obs, x=5, y=78, w=90, h=15, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Why This Contrast Matters:} Unlike the \textbf{sum} $X_n$ (which turns symmetric and bell-shaped), the \textbf{product} $P_n$ becomes strongly \textbf{right-skewed} (approaching a \textit{log-normal} shape). The Central Limit Theorem is specifically a theorem about \textbf{sums} of independent random variables!}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b1-fig, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b1-stats, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3b1-obs, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b1w, title={2.2a4b Interactive: Sum & Product of 1–4 Dice (Custom PMF & Outcomes)}, bg=#ffffff]
+  \text[id=s3b1w-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{2.2a4b Interactive: Sum \& Product of $1\text{–}4$ Dice (Custom PMF \& Outcomes)}
+  \widget[id=s3b1w-widget, x=4, y=14, w=92, h=82]{widget/dice-sum-product-explorer.html?mode=sum}
+\end{slide}
+
+\begin{slide}[id=s3b2, title={2.2b Continuous Random Variables & PDF}, bg=#ffffff, layout=flow]
+  \text[id=s3b2-title, size=29, color=#0f172a, bold=true]{2.2b Continuous Random Variables \& PDF}
+  \text[id=s3b2-def, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Probability Density Function (PDF):} The continuous counterpart $f_X(x) \ge 0$ of the PMF — replacing sums with integrals.}
+  \begin{columns}[id=s3b2-row, gap=2]
+    \begin{column}[w=54]
+      \text[id=s3b2-int, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Interval Probability:} $$\boxed{\mathbf{P}(a \le X \le b) = \int_{a}^{b} f_X(x)\,dx}$$}
+    \end{column}
+    \begin{column}[w=44]
+      \text[id=s3b2-norm, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Normalization:} $$\boxed{\int_{-\infty}^{\infty} f_X(x)\,dx = 1}$$}
+    \end{column}
+  \end{columns}
+  \text[id=s3b2-mom, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Mean (Center) \& Variance (Spread) — Summation $\longrightarrow$ Integration:} $$\mu = \mathbf{E}[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad \sigma^2 = \operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2\,f_X(x)\,dx$$}
+  \text[id=s3b2-dist, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{PMF vs. PDF:} A PMF gives probabilities at individual values ($\mathbf{P}(X=x) = p_X(x)$), whereas a PDF represents \textit{probability density} and probabilities come from integration. Next: how distributions combine when we \textbf{sum independent random variables}.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b2-int, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3b2-norm, effect=fade-in-up, trigger=with-previous, duration=450]
+    \anim[id=a3, target=s3b2-mom, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s3b2-dist, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dice Sum & Product PMF Explorer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 12px;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-right: 2px;
+  }
+  .pill {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .pill:hover { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+  .pill.active {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+  .pill.mode-prod.active {
+    background: #d97706;
+    border-color: #b45309;
+    color: #ffffff;
+  }
+  .divider {
+    width: 1px;
+    height: 22px;
+    background: #cbd5e1;
+  }
+
+  .main-row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 185px 1fr;
+    gap: 10px;
+    min-height: 0;
+  }
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .base-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: #f8fafc;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .box-hdr {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+  }
+  #baseCanvas {
+    width: 100%;
+    height: 92px;
+    display: block;
+  }
+  .stat-card {
+    border-radius: 9px;
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .stat-card.mode-card { background: #eff6ff; border-color: #bfdbfe; }
+  .stat-card.low-card { background: #fff1f2; border-color: #fecdd3; }
+  .stat-card.mean-card { background: #ecfdf5; border-color: #a7f3d0; }
+  .stat-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-sub {
+    font-size: 11.5px;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+  .chart-wrap {
+    flex: 1.35;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    min-height: 150px;
+  }
+  #mainCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+  .legend {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    display: flex;
+    gap: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.92);
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    pointer-events: none;
+  }
+  .leg-item { display: flex; align-items: center; gap: 4px; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+  .hint-badge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #475569;
+    background: rgba(248,250,252,0.92);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    pointer-events: none;
+  }
+
+  .outcomes-panel {
+    flex: 0.85;
+    min-height: 92px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow: hidden;
+  }
+  .outcomes-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0f172a;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .outcomes-meta {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1d4ed8;
+    font-variant-numeric: tabular-nums;
+  }
+  .outcomes-grid {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 4px;
+    padding-right: 4px;
+  }
+  .tuple-chip {
+    font-size: 11.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: #1e293b;
+    white-space: nowrap;
+  }
+  .tuple-chip span {
+    color: #64748b;
+    font-size: 10.5px;
+    margin-left: 3px;
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Operation:</span>
+      <button class="pill active" data-op="sum">Sum (Xₙ)</button>
+      <button class="pill mode-prod" data-op="product">Product (Pₙ)</button>
+    </div>
+    <div class="divider"></div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Dice (n):</span>
+      <button class="pill" data-n="1">1</button>
+      <button class="pill active" data-n="2">2</button>
+      <button class="pill" data-n="3">3</button>
+      <button class="pill" data-n="4">4</button>
+    </div>
+    <div class="divider"></div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Base Die PMF:</span>
+      <button class="pill active" data-shape="uniform">Uniform</button>
+      <button class="pill" data-shape="left">Left Sawtooth</button>
+      <button class="pill" data-shape="right">Right Sawtooth</button>
+      <button class="pill" data-shape="triangle">Triangle</button>
+    </div>
+  </div>
+
+  <div class="main-row">
+    <div class="side-panel">
+      <div class="base-box">
+        <div class="box-hdr">Base 1-Die PMF</div>
+        <canvas id="baseCanvas"></canvas>
+      </div>
+      <div class="stat-card mode-card">
+        <div class="box-hdr">Mode (Highest Prob)</div>
+        <div class="stat-val" id="statMode">—</div>
+        <div class="stat-sub" id="statModeSub">—</div>
+      </div>
+      <div class="stat-card low-card">
+        <div class="box-hdr">Lowest Probability</div>
+        <div class="stat-val" id="statLow">—</div>
+        <div class="stat-sub" id="statLowSub">—</div>
+      </div>
+      <div class="stat-card mean-card">
+        <div class="box-hdr">Mean &amp; Variance</div>
+        <div class="stat-val" id="statMean">—</div>
+        <div class="stat-sub" id="statVar">—</div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="chart-wrap">
+        <canvas id="mainCanvas"></canvas>
+        <div class="hint-badge">Click any bar to inspect all outcomes in that event</div>
+        <div class="legend">
+          <div class="leg-item"><span class="sw" style="background:#2563eb;"></span>Mode</div>
+          <div class="leg-item"><span class="sw" style="background:#e11d48;"></span>Lowest</div>
+          <div class="leg-item"><span class="sw" style="background:#93c5fd;"></span>Other</div>
+          <div class="leg-item"><span class="sw" style="background:#0f172a;height:3px;"></span>Mean μ</div>
+        </div>
+      </div>
+
+      <div class="outcomes-panel">
+        <div class="outcomes-hdr">
+          <span id="outTitle">Click a bar above to inspect event outcomes</span>
+          <span class="outcomes-meta" id="outMeta"></span>
+        </div>
+        <div class="outcomes-grid" id="outGrid"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const SHAPES = {
+  uniform:  [1, 1, 1, 1, 1, 1],
+  left:     [6, 5, 4, 3, 2, 1],
+  right:    [1, 2, 3, 4, 5, 6],
+  triangle: [1, 2, 3, 3, 2, 1],
+};
+
+const params = new URLSearchParams(window.location.search);
+let op = params.get('mode') === 'product' ? 'product' : 'sum';
+let nDice = 2;
+let shape = 'uniform';
+let selectedVal = null;
+let hoverVal = null;
+let barHitboxes = []; // { val, x, w, y, h }
+let currentData = null;
+
+const mainCanvas = document.getElementById('mainCanvas');
+const mainCtx = mainCanvas.getContext('2d');
+const baseCanvas = document.getElementById('baseCanvas');
+const baseCtx = baseCanvas.getContext('2d');
+
+function getBaseProbs() {
+  const w = SHAPES[shape];
+  const s = w.reduce((a, b) => a + b, 0);
+  return w.map(v => v / s);
+}
+
+function computeDist() {
+  const base = getBaseProbs();
+  const map = new Map(); // val -> { val, prob, outcomes: [{ tuple, prob }] }
+
+  function recurse(depth, curVal, curProb, tuple) {
+    if (depth === nDice) {
+      let entry = map.get(curVal);
+      if (!entry) {
+        entry = { val: curVal, prob: 0, outcomes: [] };
+        map.set(curVal, entry);
+      }
+      entry.prob += curProb;
+      entry.outcomes.push({ tuple: tuple.slice(), prob: curProb });
+      return;
+    }
+    for (let f = 1; f <= 6; f++) {
+      const nextVal = depth === 0 ? f : (op === 'sum' ? curVal + f : curVal * f);
+      tuple.push(f);
+      recurse(depth + 1, nextVal, curProb * base[f - 1], tuple);
+      tuple.pop();
+    }
+  }
+
+  recurse(0, 0, 1, []);
+  const arr = Array.from(map.values()).sort((a, b) => a.val - b.val);
+  const maxP = Math.max(...arr.map(d => d.prob));
+  const minP = Math.min(...arr.map(d => d.prob));
+  const eps = 1e-12;
+  const modes = arr.filter(d => Math.abs(d.prob - maxP) < eps);
+  const lows = arr.filter(d => Math.abs(d.prob - minP) < eps);
+  const mean = arr.reduce((s, d) => s + d.val * d.prob, 0);
+  const variance = arr.reduce((s, d) => s + (d.val - mean) ** 2 * d.prob, 0);
+  const totalOutcomes = Math.pow(6, nDice);
+
+  return { arr, map, maxP, minP, modes, lows, mean, variance, totalOutcomes };
+}
+
+function fmtP(p) {
+  if (p >= 0.01) return p.toFixed(4);
+  if (p >= 0.0001) return p.toFixed(5);
+  return p.toExponential(2);
+}
+
+function drawBasePMF() {
+  const base = getBaseProbs();
+  const dpr = window.devicePixelRatio || 1;
+  const rect = baseCanvas.getBoundingClientRect();
+  baseCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  baseCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  baseCtx.clearRect(0, 0, W, H);
+  const padL = 8, padR = 8, padT = 14, padB = 18;
+  const cw = W - padL - padR, ch = H - padT - padB;
+  const baseY = padT + ch;
+  const maxP = Math.max(...base) * 1.15;
+  const slot = cw / 6;
+  const bw = slot * 0.65;
+
+  baseCtx.strokeStyle = '#94a3b8';
+  baseCtx.lineWidth = 1;
+  baseCtx.beginPath();
+  baseCtx.moveTo(padL, baseY);
+  baseCtx.lineTo(W - padR, baseY);
+  baseCtx.stroke();
+
+  base.forEach((p, i) => {
+    const cx = padL + (i + 0.5) * slot;
+    const bh = (p / maxP) * ch;
+    baseCtx.fillStyle = op === 'sum' ? '#3b82f6' : '#f59e0b';
+    baseCtx.beginPath();
+    baseCtx.roundRect(cx - bw / 2, baseY - bh, bw, bh, [2, 2, 0, 0]);
+    baseCtx.fill();
+
+    baseCtx.fillStyle = '#334155';
+    baseCtx.font = '600 10px system-ui, sans-serif';
+    baseCtx.textAlign = 'center';
+    baseCtx.textBaseline = 'top';
+    baseCtx.fillText(String(i + 1), cx, baseY + 3);
+  });
+}
+
+function renderOutcomes() {
+  const titleEl = document.getElementById('outTitle');
+  const metaEl = document.getElementById('outMeta');
+  const gridEl = document.getElementById('outGrid');
+
+  if (selectedVal === null || !currentData.map.has(selectedVal)) {
+    // Auto-select first mode
+    selectedVal = currentData.modes[0].val;
+  }
+
+  const entry = currentData.map.get(selectedVal);
+  const sym = op === 'sum' ? `X_${nDice}` : `P_${nDice}`;
+  const niceSym = op === 'sum' ? `X${'₁₂₃₄'[nDice - 1]}` : `P${'₁₂₃₄'[nDice - 1]}`;
+  const isMode = currentData.modes.some(m => m.val === entry.val);
+  const isLow = currentData.lows.some(l => l.val === entry.val);
+  const tag = isMode ? ' [MODE]' : isLow ? ' [LOWEST]' : '';
+
+  titleEl.textContent = `Event { ${niceSym} = ${entry.val} }${tag}`;
+  metaEl.textContent = `P = ${fmtP(entry.prob)} (${(entry.prob * 100).toFixed(2)}%) · ${entry.outcomes.length} / ${currentData.totalOutcomes} outcomes`;
+
+  const showIndivP = shape !== 'uniform';
+  const frag = document.createDocumentFragment();
+  entry.outcomes.forEach(o => {
+    const chip = document.createElement('div');
+    chip.className = 'tuple-chip';
+    if (showIndivP) {
+      chip.innerHTML = `(${o.tuple.join(',')})<span>${fmtP(o.prob)}</span>`;
+    } else {
+      chip.textContent = `(${o.tuple.join(',')})`;
+    }
+    frag.appendChild(chip);
+  });
+  gridEl.innerHTML = '';
+  gridEl.appendChild(frag);
+}
+
+function drawMainChart() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = mainCanvas.parentElement.getBoundingClientRect();
+  mainCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  mainCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  mainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  mainCtx.clearRect(0, 0, W, H);
+
+  const padL = 48, padR = 18, padT = 36, padB = 34;
+  const cw = W - padL - padR;
+  const ch = H - padT - padB;
+  const baseY = padT + ch;
+
+  const { arr, maxP, modes, lows, mean } = currentData;
+  const modeSet = new Set(modes.map(m => m.val));
+  const lowSet = new Set(lows.map(l => l.val));
+  const yMax = maxP * 1.18;
+  const toY = (p) => baseY - (p / yMax) * ch;
+
+  // Horizontal grid
+  mainCtx.strokeStyle = '#f1f5f9';
+  mainCtx.lineWidth = 1;
+  mainCtx.font = '10.5px system-ui, sans-serif';
+  mainCtx.fillStyle = '#64748b';
+  mainCtx.textAlign = 'right';
+  mainCtx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const pv = (yMax * i) / 4;
+    const yy = toY(pv);
+    mainCtx.beginPath();
+    mainCtx.moveTo(padL, yy);
+    mainCtx.lineTo(W - padR, yy);
+    mainCtx.stroke();
+    mainCtx.fillText(pv.toFixed(pv < 0.05 ? 3 : 2), padL - 6, yy);
+  }
+
+  // X-axis
+  mainCtx.strokeStyle = '#334155';
+  mainCtx.lineWidth = 1.4;
+  mainCtx.beginPath();
+  mainCtx.moveTo(padL, baseY);
+  mainCtx.lineTo(W - padR, baseY);
+  mainCtx.stroke();
+
+  // Categorical evenly-spaced bars for every reachable value so every single outcome is clickable!
+  const nBars = arr.length;
+  const slot = cw / nBars;
+  const barW = Math.max(3, Math.min(36, slot * 0.76));
+  barHitboxes = [];
+
+  const labelStep = nBars <= 24 ? 1 : nBars <= 45 ? 2 : Math.ceil(nBars / 22);
+
+  arr.forEach((d, i) => {
+    const cx = padL + (i + 0.5) * slot;
+    const yy = toY(d.prob);
+    const bh = Math.max(2, baseY - yy);
+    const bx = cx - barW / 2;
+
+    barHitboxes.push({ val: d.val, x: padL + i * slot, w: slot, y: padT, h: ch });
+
+    const isMode = modeSet.has(d.val);
+    const isLow = lowSet.has(d.val) && !(modeSet.size === arr.length);
+    const isSel = d.val === selectedVal;
+    const isHov = d.val === hoverVal;
+
+    let fill = op === 'sum' ? '#93c5fd' : '#fcd34d';
+    if (isMode) fill = '#2563eb';
+    else if (isLow) fill = '#e11d48';
+
+    mainCtx.fillStyle = fill;
+    mainCtx.beginPath();
+    mainCtx.roundRect(bx, yy, barW, bh, [2, 2, 0, 0]);
+    mainCtx.fill();
+
+    if (isSel || isHov) {
+      mainCtx.strokeStyle = isSel ? '#0f172a' : '#475569';
+      mainCtx.lineWidth = isSel ? 2.2 : 1.4;
+      mainCtx.strokeRect(bx - 1, yy - 1, barW + 2, bh + 1);
+    }
+
+    // X tick label
+    const showTick = (i % labelStep === 0) || i === nBars - 1 || isSel || isMode;
+    if (showTick) {
+      mainCtx.fillStyle = isSel ? '#0f172a' : isMode ? '#1d4ed8' : isLow ? '#be123c' : '#475569';
+      mainCtx.font = (isSel || isMode) ? 'bold 10.5px system-ui, sans-serif' : '10px system-ui, sans-serif';
+      mainCtx.textAlign = 'center';
+      mainCtx.textBaseline = 'top';
+      mainCtx.fillText(String(d.val), cx, baseY + 6);
+    }
+  });
+
+  // Mean dashed vertical marker (interpolated across discrete bar centers)
+  let meanIdx = arr.length - 1;
+  for (let i = 0; i < arr.length - 1; i++) {
+    if (mean >= arr[i].val && mean <= arr[i + 1].val) {
+      const t = (mean - arr[i].val) / (arr[i + 1].val - arr[i].val);
+      meanIdx = i + t;
+      break;
+    }
+  }
+  const meanX = padL + (meanIdx + 0.5) * slot;
+  mainCtx.strokeStyle = '#0f172a';
+  mainCtx.setLineDash([4, 3]);
+  mainCtx.lineWidth = 1.6;
+  mainCtx.beginPath();
+  mainCtx.moveTo(meanX, padT + 4);
+  mainCtx.lineTo(meanX, baseY);
+  mainCtx.stroke();
+  mainCtx.setLineDash([]);
+}
+
+function updateAll(resetSelection = false) {
+  currentData = computeDist();
+  if (resetSelection || selectedVal === null || !currentData.map.has(selectedVal)) {
+    selectedVal = currentData.modes[0].val;
+  }
+
+  // Update stat cards
+  const modeVals = currentData.modes.map(m => m.val).join(', ');
+  document.getElementById('statMode').textContent =
+    currentData.modes.length === currentData.arr.length ? 'All equal (flat)' : `Value: ${modeVals}`;
+  document.getElementById('statModeSub').textContent = `P = ${fmtP(currentData.maxP)} (${(currentData.maxP * 100).toFixed(2)}%)`;
+
+  const lowVals = currentData.lows.map(l => l.val).join(', ');
+  document.getElementById('statLow').textContent =
+    currentData.lows.length === currentData.arr.length ? 'All equal (flat)' : `Value: ${lowVals}`;
+  document.getElementById('statLowSub').textContent = `P = ${fmtP(currentData.minP)} (${(currentData.minP * 100).toFixed(3)}%)`;
+
+  document.getElementById('statMean').textContent = `μ = ${currentData.mean.toFixed(2)}`;
+  document.getElementById('statVar').textContent = `Var = ${currentData.variance.toFixed(2)} (σ = ${Math.sqrt(currentData.variance).toFixed(2)})`;
+
+  drawBasePMF();
+  drawMainChart();
+  renderOutcomes();
+}
+
+// Button wiring
+function syncButtons() {
+  document.querySelectorAll('[data-op]').forEach(b => b.classList.toggle('active', b.dataset.op === op));
+  document.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('active', Number(b.dataset.n) === nDice));
+  document.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === shape));
+}
+
+document.querySelectorAll('[data-op]').forEach(btn => {
+  btn.addEventListener('click', () => { op = btn.dataset.op; syncButtons(); updateAll(true); });
+});
+document.querySelectorAll('[data-n]').forEach(btn => {
+  btn.addEventListener('click', () => { nDice = Number(btn.dataset.n); syncButtons(); updateAll(true); });
+});
+document.querySelectorAll('[data-shape]').forEach(btn => {
+  btn.addEventListener('click', () => { shape = btn.dataset.shape; syncButtons(); updateAll(true); });
+});
+
+function hitTest(evt) {
+  const rect = mainCanvas.getBoundingClientRect();
+  const mx = evt.clientX - rect.left;
+  const my = evt.clientY - rect.top;
+  for (const hb of barHitboxes) {
+    if (mx >= hb.x && mx <= hb.x + hb.w && my >= hb.y && my <= hb.y + hb.h) {
+      return hb.val;
+    }
+  }
+  return null;
+}
+
+mainCanvas.addEventListener('mousemove', (e) => {
+  const hv = hitTest(e);
+  if (hv !== hoverVal) {
+    hoverVal = hv;
+    drawMainChart();
+  }
+});
+mainCanvas.addEventListener('mouseleave', () => {
+  if (hoverVal !== null) { hoverVal = null; drawMainChart(); }
+});
+mainCanvas.addEventListener('click', (e) => {
+  const cv = hitTest(e);
+  if (cv !== null) {
+    selectedVal = cv;
+    drawMainChart();
+    renderOutcomes();
+  }
+});
+
+window.addEventListener('resize', () => { drawBasePMF(); drawMainChart(); });
+
+syncButtons();
+updateAll(true);
+</script>
+</body>
+</html>

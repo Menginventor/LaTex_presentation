@@ -274,6 +274,8 @@ export function renderRichTextHtml(
   html = html.replace(/\\LaTeX\b/g, '<span class="latex-logo">L<sup>A</sup>T<sub>E</sub>X</span>');
   html = html.replace(/\\&amp;/g, '&amp;');
   html = html.replace(/\\%/g, '%');
+  html = html.replace(/\\qquad\b/g, '&emsp;&emsp;');
+  html = html.replace(/\\quad\b/g, '&emsp;');
   html = html.replace(/\\\\/g, '<br/>');
   html = html.replace(/\n/g, '<br/>');
 

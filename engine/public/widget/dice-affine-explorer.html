@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Single Die Affine Transform Explorer (Y = aX + b)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 14px;
+    gap: 10px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 195px;
+    flex: 1;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .slider-val {
+    color: #1d4ed8;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .presets {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; }
+  .btn.accent {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .btn.accent:hover { background: #d1fae5; }
+
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    min-height: 180px;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.92);
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid #e2e8f0;
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .card {
+    border-radius: 9px;
+    padding: 9px 12px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .card.blue { background: #eff6ff; border-color: #bfdbfe; }
+  .card.green { background: #ecfdf5; border-color: #a7f3d0; }
+  .card-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #475569;
+    margin-bottom: 3px;
+  }
+  .card-val {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Scale <i>a</i> (multiply)</span>
+        <span class="slider-val" id="valA">a = 1.00</span>
+      </div>
+      <input type="range" id="sliderA" min="-2.5" max="3.0" step="0.01" value="1.00" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label">
+        <span>Shift <i>b</i> (add)</span>
+        <span class="slider-val" id="valB">b = 0.00</span>
+      </div>
+      <input type="range" id="sliderB" min="-10" max="12" step="0.05" value="0.00" />
+    </div>
+    <div class="presets">
+      <button class="btn" id="pOrig">Original (X)</button>
+      <button class="btn" id="pShift">Shift (X + 10)</button>
+      <button class="btn" id="pScale">Scale (2X)</button>
+      <button class="btn accent" id="pStd">Standardize (X−μ)/σ</button>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="canvas"></canvas>
+    <div class="legend">
+      <div class="leg-item"><span class="swatch" style="background:#cbd5e1;"></span>Original X</div>
+      <div class="leg-item"><span class="swatch" style="background:#2563eb;"></span>Y = aX + b</div>
+      <div class="leg-item"><span class="swatch" style="background:#dc2626;height:3px;"></span>Mean μ<sub>Y</sub> &amp; ±σ<sub>Y</sub></div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <div class="card-title">Transformation</div>
+      <div class="card-val" id="statEq">Y = 1.00·X + 0.00</div>
+      <div class="card-sub" id="statVals">Values: {1, 2, 3, 4, 5, 6}</div>
+    </div>
+    <div class="card blue">
+      <div class="card-title">Mean (Center)</div>
+      <div class="card-val" id="statMean">E[Y] = 3.50</div>
+      <div class="card-sub" id="statMeanSub">a·E[X] + b = 1.00(3.5) + 0.00</div>
+    </div>
+    <div class="card green">
+      <div class="card-title">Variance &amp; Std Dev (Spread)</div>
+      <div class="card-val" id="statVar">Var(Y) = 2.92  (σ = 1.71)</div>
+      <div class="card-sub" id="statVarSub">a²·Var(X) = 1.00² × 2.92 (shift b has no effect!)</div>
+    </div>
+  </div>
+
+<script>
+const X_VALS = [1, 2, 3, 4, 5, 6];
+const MU_X = 3.5;
+const VAR_X = 35 / 12; // 2.9166667
+const SIG_X = Math.sqrt(VAR_X); // 1.7078251
+
+const sliderA = document.getElementById('sliderA');
+const sliderB = document.getElementById('sliderB');
+const valA = document.getElementById('valA');
+const valB = document.getElementById('valB');
+const statEq = document.getElementById('statEq');
+const statVals = document.getElementById('statVals');
+const statMean = document.getElementById('statMean');
+const statMeanSub = document.getElementById('statMeanSub');
+const statVar = document.getElementById('statVar');
+const statVarSub = document.getElementById('statVarSub');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+
+let a = 1.0, b = 0.0;
+
+function fmt(v, d = 2) {
+  const r = Math.abs(v) < 1e-9 ? 0 : v;
+  return r.toFixed(d);
+}
+
+function setParams(newA, newB) {
+  a = newA;
+  b = newB;
+  sliderA.value = a;
+  sliderB.value = b;
+  render();
+}
+
+sliderA.addEventListener('input', () => { a = parseFloat(sliderA.value); render(); });
+sliderB.addEventListener('input', () => { b = parseFloat(sliderB.value); render(); });
+
+document.getElementById('pOrig').onclick = () => setParams(1, 0);
+document.getElementById('pShift').onclick = () => setParams(1, 10);
+document.getElementById('pScale').onclick = () => setParams(2, 0);
+document.getElementById('pStd').onclick = () => setParams(1 / SIG_X, -MU_X / SIG_X);
+
+function render() {
+  valA.textContent = `a = ${fmt(a, 2)}`;
+  valB.textContent = `b = ${b >= 0 ? '+' : ''}${fmt(b, 2)}`;
+
+  const muY = a * MU_X + b;
+  const varY = a * a * VAR_X;
+  const sigY = Math.abs(a) * SIG_X;
+
+  const signB = b >= 0 ? '+' : '−';
+  statEq.textContent = `Y = ${fmt(a, 2)}·X ${signB} ${fmt(Math.abs(b), 2)}`;
+  const yList = X_VALS.map(x => fmt(a * x + b, Math.abs(a - Math.round(a)) < 1e-3 && Math.abs(b - Math.round(b)) < 1e-3 ? 0 : 1));
+  statVals.textContent = `Values: {${yList.join(', ')}}`;
+  statMean.textContent = `E[Y] = ${fmt(muY, 2)}`;
+  statMeanSub.textContent = `a·E[X] + b = ${fmt(a, 2)}(3.5) ${signB} ${fmt(Math.abs(b), 2)}`;
+  statVar.textContent = `Var(Y) = ${fmt(varY, 2)}  (σ = ${fmt(sigY, 2)})`;
+  statVarSub.textContent = `a²·Var(X) = (${fmt(a, 2)})² × 2.92  (b does not affect spread)`;
+
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 48, padR = 24, padT = 36, padB = 42;
+  const cw = W - padL - padR;
+  const ch = H - padT - padB;
+  const baseY = padT + ch;
+
+  // Fixed numeric range [-12, 20] so shifting & scaling are immediately perceptible
+  const xMin = -12, xMax = 20;
+  const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * cw;
+  const maxP = Math.abs(a) < 1e-4 ? 1.05 : 0.30;
+  const toY = (p) => baseY - (p / maxP) * ch;
+
+  // Grid & Y-axis ticks
+  ctx.strokeStyle = '#f1f5f9';
+  ctx.lineWidth = 1;
+  const yTicks = Math.abs(a) < 1e-4 ? [0, 0.25, 0.5, 0.75, 1.0] : [0, 1/12, 1/6, 0.25];
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  yTicks.forEach(p => {
+    const yy = toY(p);
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(W - padR, yy);
+    ctx.stroke();
+    const lbl = Math.abs(p - 1/6) < 0.005 ? '1/6' : Math.abs(p - 1/12) < 0.005 ? '1/12' : p.toFixed(2);
+    ctx.fillText(lbl, padL - 7, yy);
+  });
+
+  // Zero vertical line
+  const x0 = toX(0);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(x0, padT);
+  ctx.lineTo(x0, baseY);
+  ctx.stroke();
+
+  // X-axis
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padL, baseY);
+  ctx.lineTo(W - padR, baseY);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#475569';
+  for (let v = xMin; v <= xMax; v += 2) {
+    const xx = toX(v);
+    ctx.beginPath();
+    ctx.moveTo(xx, baseY);
+    ctx.lineTo(xx, baseY + 5);
+    ctx.stroke();
+    ctx.fillText(String(v), xx, baseY + 8);
+  }
+
+  // Draw original X ghost bars
+  const ghostBarW = Math.max(8, (cw / (xMax - xMin)) * 0.52);
+  ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+  X_VALS.forEach(x => {
+    const xx = toX(x);
+    const yy = toY(1 / 6);
+    ctx.fillRect(xx - ghostBarW / 2, yy, ghostBarW, baseY - yy);
+  });
+
+  // Original mean subtle marker
+  const muXPos = toX(MU_X);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.setLineDash([4, 4]);
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(muXPos, padT + 14);
+  ctx.lineTo(muXPos, baseY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw transformed Y = aX + b bars
+  if (Math.abs(a) < 1e-4) {
+    // Degenerate point mass at b with P(Y = b) = 1
+    const xx = toX(b);
+    const yy = toY(1.0);
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(xx - ghostBarW / 2, yy, ghostBarW, baseY - yy);
+  } else {
+    const barW = Math.max(5, Math.min(ghostBarW * 0.85, (cw / (xMax - xMin)) * Math.abs(a) * 0.55));
+    ctx.fillStyle = 'rgba(37, 99, 235, 0.88)';
+    X_VALS.forEach(x => {
+      const yVal = a * x + b;
+      const xx = toX(yVal);
+      if (xx < padL - 10 || xx > W - padR + 10) return;
+      const yy = toY(1 / 6);
+      ctx.beginPath();
+      ctx.roundRect(xx - barW / 2, yy, barW, baseY - yy, [3, 3, 0, 0]);
+      ctx.fill();
+    });
+  }
+
+  // Draw transformed Mean & ±σ spread indicator
+  const muYPos = toX(muY);
+  const loPos = toX(muY - sigY);
+  const hiPos = toX(muY + sigY);
+  const spreadY = padT + 20;
+
+  // ±σ horizontal bracket
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(loPos, spreadY);
+  ctx.lineTo(hiPos, spreadY);
+  ctx.moveTo(loPos, spreadY - 5);
+  ctx.lineTo(loPos, spreadY + 5);
+  ctx.moveTo(hiPos, spreadY - 5);
+  ctx.lineTo(hiPos, spreadY + 5);
+  ctx.stroke();
+
+  // Mean dashed vertical line
+  ctx.setLineDash([5, 3]);
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(muYPos, spreadY);
+  ctx.lineTo(muYPos, baseY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Mean label
+  ctx.fillStyle = '#dc2626';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`μY = ${fmt(muY, 2)}  (±σ = ${fmt(sigY, 2)})`, Math.max(padL + 70, Math.min(W - padR - 70, muYPos)), spreadY - 6);
+}
+
+window.addEventListener('resize', render);
+render();
+</script>
+</body>
+</html>
