@@ -81,8 +81,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s11, title={Probability Measure (P) — 2 Coin Tosses (Laplace Case)}, bg=#ffffff]
-  \text[id=s11-title, x=6, y=7, w=88, h=11, size=31, color=#0f172a, bold=true]{Probability Measure ($\mathbf{P}$) — 2 Coin Tosses (Laplace Case)}
+\begin{slide}[id=s11, title={Probability Measure (P) — 2 Coin Tosses}, bg=#ffffff]
+  \text[id=s11-title, x=6, y=7, w=88, h=11, size=31, color=#0f172a, bold=true]{Probability Measure ($\mathbf{P}$) — 2 Coin Tosses}
   \text[id=s11-def, x=6, y=19, w=88, h=10, size=21, color=#1e293b]{For a \textbf{fair} coin, all $4$ outcomes are equally likely ($\mathbf{P}(\{\omega\}) = \frac{1}{4}$), giving:}
   \eq[id=s11-eq, x=14, y=29, w=72, h=16, size=30, color=#1d4ed8]{\mathbf{P}(A) = \frac{|A|}{|\Omega|} = \frac{|A|}{4} \qquad \forall\, A \in \mathcal{F}}
   \text[id=s11-calc, x=6, y=49, w=88, h=24, size=20, color=#334155, bg=#f8fafc]{$\mathbf{P}(A) = \mathbf{P}(\{HH, HT, TH\}) = \frac{3}{4}$ — at least one Head\\ $\mathbf{P}(B) = \mathbf{P}(\{HT, TH\}) = \frac{2}{4} = \frac{1}{2}$ — exactly one Head\\ $\mathbf{P}(\emptyset) = 0, \qquad \mathbf{P}(\Omega) = \frac{4}{4} = 1$}
@@ -1050,7 +1050,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17m2, title={Equation: Expand n z, -n/2 z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s17m2, title={Equation: Expand n z, -n/2z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
   \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{Equation: Expand $n z$, $-\frac{n}{2}z^2$ \& Gaussian Limit}
   \vspace[id=s17m2-v1, h=1]
   \text[id=s17m2-sub, size=18, color=#475569]{Steps 3–5: Expand $n z$, compute $-\frac{n}{2}z^2$, combine $t^4/n$ terms, and take $n \to \infty$:}
@@ -1250,26 +1250,31 @@
 \end{slide}
 
 \begin{slide}[id=s12, title={Summary: The Entire Proof in One Diagram}, bg=#ffffff]
-  \text[id=s12-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
-  \eq[id=s12-b1, x=8, y=11.5, w=84, h=8.5, size=18, color=#0f172a]{\boxed{\text{Standardized i.i.d. sum: } Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k \quad (\mathbf{E}[Y]=0,\; \operatorname{Var}(Y)=1)}}
-  \text[id=s12-arr1, x=10, y=21, w=80, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Characteristic function (Fourier transform), independence \& $\ln(\cdot)$}}
-  \eq[id=s12-b2, x=14, y=26.5, w=72, h=10, size=19, color=#1d4ed8]{\boxed{\ln\varphi_{Z_n}(t) = n\ln\!\Big(\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\Big) = n\ln(1 + z)}}
-  \text[id=s12-arr2, x=8, y=37.5, w=84, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Taylor expand $\varphi_Y(t/\sqrt{n}) = 1+z$ and $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} + O(z^4)$}}
-  \eq[id=s12-b3, x=4, y=43, w=92, h=11, size=17, color=#1d4ed8]{\boxed{\ln\varphi_{Z_n}(t) = n z - \frac{n}{2}z^2 + o\!\left(\frac{1}{n}\right) = -\frac{t^2}{2} - \frac{i\mathbf{E}[Y^3]}{6\sqrt{n}}t^3 + \frac{\mathbf{E}[Y^4]-3}{24n}t^4 + o\!\left(\frac{1}{n}\right)}}
-  \text[id=s12-arr3, x=10, y=55, w=80, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Take $n \to \infty$ (higher-order terms vanish) \& apply $\exp\{\cdot\}$ to cancel $\ln$}}
-  \eq[id=s12-b4, x=18, y=60.5, w=64, h=8.5, size=19, color=#1d4ed8]{\boxed{\lim_{n \to \infty}\varphi_{Z_n}(t) = e^{-t^2/2} \quad \text{(CF of } \mathcal{N}(0,1)\text{)}}}
-  \text[id=s12-arr4, x=8, y=70, w=84, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Lévy's Continuity Theorem (CF $\to$ distribution) \& un-standardize ($S_n = \sum X_k$)}}
-  \eq[id=s12-b5, x=8, y=76, w=84, h=11, size=19, color=#065f46]{\boxed{Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad \text{(Central Limit Theorem — Q.E.D.)}}}
+  \text[id=s12-title, x=3.5, y=2.5, w=93, h=6.5, size=26, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
+
+  \text[id=s12-0, x=3.5, y=10, w=44.5, h=11, size=12, color=#0f172a, bg=#f1f5f9, align=center]{\textbf{i.i.d. Random Variables:} $X_1, X_2, \dots, X_n$ \\ $\mathbf{E}[X] = \mu, \quad \operatorname{Var}(X) = \sigma^2 < \infty$}
+  \text[id=s12-1, x=3.5, y=22, w=44.5, h=20, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{1. Standardization:} $\; Y_i = \frac{X_i - \mu}{\sigma}$ \\ \textbf{Purpose:} Remove original mean \& scale; give zero mean \& unit variance; prevent mean/variance from growing without bound.}
+  \text[id=s12-2, x=3.5, y=43, w=44.5, h=15.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{2. Normalized Sum:} $\; Z_n = \frac{Y_1 + \cdots + Y_n}{\sqrt{n}}$ \\ \textbf{Purpose:} Normalize sum's variance back to $1$; keep distribution on a fixed scale.}
+  \text[id=s12-3, x=3.5, y=59.5, w=44.5, h=17, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{3. Characteristic Function:} $\; \varphi_{Z_n}(t) = \big[\varphi_Y(t/\sqrt{n})\big]^n$ \\ \textbf{Purpose:} Convert addition of independent RVs into multiplication in the Fourier domain.}
+  \text[id=s12-4, x=3.5, y=77.5, w=44.5, h=17.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{4. Taylor Expansion:} $\; \varphi_Y(u) = 1 - \frac{u^2}{2} + o(u^2)$ \\ \textbf{Purpose:} Approximate CF near $0$; show first two moments determine leading-order behavior.}
+
+  \text[id=s12-arrow, x=48, y=48, w=4, h=7, size=22, color=#64748b, align=center, bold=true]{$\Rightarrow$}
+
+  \text[id=s12-5, x=52, y=10, w=44.5, h=17.5, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{5. Take the Limit:} $\; \varphi_{Z_n}(t) \longrightarrow \exp(-t^2/2)$ \\ \textbf{Purpose:} Evaluate the limit as $n \to \infty$; obtain the Gaussian characteristic function.}
+  \text[id=s12-6, x=52, y=28.5, w=44.5, h=16.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{6. Identify Limiting Distribution:} $\; \exp(-t^2/2) = \varphi_{\mathcal{N}(0,1)}(t)$ \\ \textbf{Purpose:} Recognize the limiting CF as that of a standard Gaussian.}
+  \text[id=s12-7, x=52, y=46, w=44.5, h=26, size=11.5, color=#92400e, bg=#fffbeb]{\textbf{7. Lévy's Continuity Theorem} \\ \textbf{Verify:} ✓ Pointwise convergence of CFs. \\ ✓ Limiting CF is continuous at $0$. \\ \textbf{Purpose:} Convert CF convergence into convergence in distribution.}
+  \text[id=s12-8, x=52, y=73, w=44.5, h=22, size=13, color=#065f46, bg=#ecfdf5, align=center]{\textbf{CENTRAL LIMIT THEOREM} $$\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}$$}
 
   \begin{animations}
-    \anim[id=a1, target=s12-arr1, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a2, target=s12-b2, effect=fade-in-up, trigger=after-previous, duration=400]
-    \anim[id=a3, target=s12-arr2, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a4, target=s12-b3, effect=fade-in-up, trigger=after-previous, duration=400]
-    \anim[id=a5, target=s12-arr3, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a6, target=s12-b4, effect=fade-in-up, trigger=after-previous, duration=400]
-    \anim[id=a7, target=s12-arr4, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a8, target=s12-b5, effect=fade-in-up, trigger=after-previous, duration=450]
+    \anim[id=a1, target=s12-1, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a2, target=s12-2, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a3, target=s12-3, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a4, target=s12-4, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a5, target=s12-arrow, effect=fade-in, trigger=on-click, duration=250]
+    \anim[id=a6, target=s12-5, effect=fade-in-up, trigger=after-previous, duration=400]
+    \anim[id=a7, target=s12-6, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a8, target=s12-7, effect=fade-in-up, trigger=on-click, duration=400]
+    \anim[id=a9, target=s12-8, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
@@ -1404,7 +1409,6 @@
 \end{slide}
 
 \section*{}
-
 \begin{slide}[id=s19, title={Key Takeaways & Conclusion}, bg=#ffffff, layout=flow]
   \begin{columns}[id=s19-head, gap=2]
     \begin{column}[w=86]

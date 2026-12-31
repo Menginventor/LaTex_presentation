@@ -298,6 +298,8 @@ export function renderRichTextHtml(
   html = html.replace(/\\%/g, '%');
   html = html.replace(/\\qquad\b/g, '&emsp;&emsp;');
   html = html.replace(/\\quad\b/g, '&emsp;');
+  html = html.replace(/\\;/g, '&ensp;');
+  html = html.replace(/\\,/g, '&thinsp;');
   html = html.replace(/\\\\/g, '<br/>');
   html = html.replace(/\n/g, '<br/>');
 

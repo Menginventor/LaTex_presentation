@@ -50,7 +50,7 @@ function buildSectionIntroElements(sec: SectionSummary, theme: 'light' | 'dark')
 
   if (sec.subsections.length > 0) {
     const lines = sec.subsections.map(
-      (sub) => `\\textbf{${sec.num}.${sub.num}} \\; ${escapeLatexText(sub.title)}`
+      (sub) => `\\textbf{${sec.num}.${sub.num}} \\quad ${escapeLatexText(sub.title)}`
     );
     els.push({
       id: `sec-${sec.num}-outline`,
