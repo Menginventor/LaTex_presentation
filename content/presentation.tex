@@ -4,15 +4,11 @@
 \title{Mathematical Proof of Central Limit Theorem}
 \theme{light}
 \begin{slide}[id=s1, title={Mathematical Proof of the Central Limit Theorem}, bg=#ffffff]
-  \text[id=s1-kicker, x=10, y=14, w=80, h=8, size=16, color=#2563eb, align=center, bold=true]{PROBABILITY THEORY \& MATHEMATICAL STATISTICS}
-  \text[id=s1-title, x=6, y=24, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
-  \text[id=s1-sub, x=10, y=45, w=80, h=10, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
-  \eq[id=s1-eq, x=16, y=59, w=68, h=20, size=34, color=#1d4ed8]{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}
-
-  \begin{animations}
-    \anim[id=a1, target=s1-sub, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a2, target=s1-eq, effect=fade-in-up, trigger=on-click, duration=600]
-  \end{animations}
+  \img[id=s1-logo, x=43, y=9, w=14, h=25]{assets/m-lab-logo.jpg}
+  \text[id=s1-title, x=6, y=38.5, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
+  \text[id=s1-sub, x=10, y=58, w=80, h=9, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
+  \eq[id=s1-eq, x=16, y=69, w=68, h=20, size=34, color=#1d4ed8]{\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
+  \text[id=s1-disclaimer, x=8, y=92, w=84, h=5, size=11, color=#0f172a, align=center]{\textit{AI Disclaimer: Portions of these slides, interactive visualizations, and formatting were created with AI assistance and reviewed by the presenter.}}
 \end{slide}
 
 \begin{slide}[id=s2, title={1. Random Experiment & Probability Space}, bg=#ffffff]
@@ -64,8 +60,22 @@
   \widget[id=s10w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.2}
 \end{slide}
 
-\begin{slide}[id=s11, title={1.3 Probability Measure (P) — 2 Coin Tosses}, bg=#ffffff]
-  \text[id=s11-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.3 Probability Measure ($\mathbf{P}$) — 2 Coin Tosses}
+\begin{slide}[id=s11a, title={1.3 Probability Measure (P) — Kolmogorov Axioms}, bg=#ffffff, layout=flow]
+  \text[id=s11a-title, size=30, color=#0f172a, bold=true]{1.3 Probability Measure ($\mathbf{P}$) — Kolmogorov Axioms}
+  \text[id=s11a-def, size=18, color=#1e293b]{The general probability measure is a function}
+  \eq[id=s11a-map, size=25, color=#1d4ed8]{\boxed{\mathbf{P} : \mathcal{F} \longrightarrow [0, 1]}}
+  \text[id=s11a-ax, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Satisfying the Kolmogorov Axioms:} \\ \textbf{1. Non-negativity:} $\mathbf{P}(A) \ge 0$ for every event $A \in \mathcal{F}$. \\ \textbf{2. Normalization:} $\mathbf{P}(\Omega) = 1$. \\ \textbf{3. Countable additivity:} For pairwise disjoint events $A_1, A_2, \ldots \in \mathcal{F}$, $$\mathbf{P}\!\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} \mathbf{P}(A_i)$$}
+  \text[id=s11a-lap, size=17, color=#b45309, bg=#fffbeb]{\textbf{Special Case (Laplace Definition):} The classical Laplace definition $\mathbf{P}(A) = \frac{|A|}{|\Omega|}$ is a special case of a probability measure when all elementary outcomes have equal probability.}
+
+  \begin{animations}
+    \anim[id=a1, target=s11a-map, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s11a-ax, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s11a-lap, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s11, title={1.3a Probability Measure (P) — 2 Coin Tosses (Laplace Case)}, bg=#ffffff]
+  \text[id=s11-title, x=6, y=7, w=88, h=11, size=31, color=#0f172a, bold=true]{1.3a Probability Measure ($\mathbf{P}$) — 2 Coin Tosses (Laplace Case)}
   \text[id=s11-def, x=6, y=19, w=88, h=10, size=21, color=#1e293b]{For a \textbf{fair} coin, all $4$ outcomes are equally likely ($\mathbf{P}(\{\omega\}) = \frac{1}{4}$), giving:}
   \eq[id=s11-eq, x=14, y=29, w=72, h=16, size=30, color=#1d4ed8]{\mathbf{P}(A) = \frac{|A|}{|\Omega|} = \frac{|A|}{4} \qquad \forall\, A \in \mathcal{F}}
   \text[id=s11-calc, x=6, y=49, w=88, h=24, size=20, color=#334155, bg=#f8fafc]{$\mathbf{P}(A) = \mathbf{P}(\{HH, HT, TH\}) = \frac{3}{4}$ — at least one Head\\ $\mathbf{P}(B) = \mathbf{P}(\{HT, TH\}) = \frac{2}{4} = \frac{1}{2}$ — exactly one Head\\ $\mathbf{P}(\emptyset) = 0, \qquad \mathbf{P}(\Omega) = \frac{4}{4} = 1$}
@@ -83,8 +93,8 @@
   \widget[id=s11w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.3}
 \end{slide}
 
-\begin{slide}[id=s3, title={2.1 Random Variable & P(·) Shorthand}, bg=#ffffff]
-  \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{2.1 Random Variable \& $\mathbf{P}(\cdot)$ Shorthand}
+\begin{slide}[id=s3, title={2.1 Random Variable}, bg=#ffffff]
+  \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{2.1 Random Variable}
   \text[id=s3-def, x=6, y=17, w=88, h=13, size=19, color=#1e293b]{\textbf{Random Variable:} Maps abstract outcomes in $\Omega$ to \textbf{real numbers} $\mathbb{R}$ — enabling \textbf{numerical operations} (sums, averages, scaling) and allowing us to define \textbf{mean} and \textbf{variance}:}
   \eq[id=s3-map, x=14, y=31, w=72, h=11, size=27, color=#1d4ed8]{X : \Omega \longrightarrow \mathbb{R}, \qquad \omega \longmapsto X(\omega)}
   \text[id=s3-rule, x=6, y=44, w=88, h=12, size=19, color=#b45309, bg=#fffbeb]{\textbf{Key Rule:} $\mathbf{P}(\cdot)$ only accepts an \textbf{event} $A \subseteq \Omega$. Writing a random variable inside $\mathbf{P}(\cdot)$ is \textbf{shorthand} for the corresponding event:}
@@ -102,8 +112,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3w, title={2.1b Interactive: Random Variable (X : Ω → R) & P(·) Shorthand}, bg=#ffffff]
-  \text[id=s3w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.1b Interactive: Random Variable ($X : \Omega \to \mathbb{R}$) \& $\mathbf{P}(\cdot)$ Shorthand}
+\begin{slide}[id=s3w, title={2.1b Interactive: Random Variable (X : Ω → R)}, bg=#ffffff]
+  \text[id=s3w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.1b Interactive: Random Variable ($X : \Omega \to \mathbb{R}$)}
   \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=2.1}
 \end{slide}
 
@@ -973,8 +983,14 @@
 \end{slide}
 
 \begin{slide}[id=s19, title={Key Takeaways & Conclusion}, bg=#ffffff, layout=flow]
-  \text[id=s19-title, size=32, color=#0f172a, bold=true]{Key Takeaways \& Conclusion}
-  \vspace[id=s19-v1, h=1]
+  \begin{columns}[id=s19-head, gap=2]
+    \begin{column}[w=86]
+      \text[id=s19-title, size=32, color=#0f172a, bold=true]{Key Takeaways \& Conclusion}
+    \end{column}
+    \begin{column}[w=12]
+      \img[id=s19-logo, w=40, h=13]{assets/m-lab-logo.jpg}
+    \end{column}
+  \end{columns}
   \text[id=s19-k1, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Universality of the Gaussian:} For \textit{any} i.i.d. distribution with finite positive variance ($0 < \sigma^2 < \infty$), standardized sums and sample means converge to a standard normal: $$\frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \xrightarrow{\;d\;} \mathcal{N}(0, 1)$$}
   \text[id=s19-k2, size=16, color=#1e293b, bg=#f8fafc]{\textbf{2. Why the Proof Works:} Characteristic functions turn convolution into powers; $\ln(\cdot)$ turns powers into sums; Taylor expansion eliminates all moments above order $2$ as $n \to \infty$ ($\ln\varphi_{Z_n}(t) \to -\frac{t^2}{2}$); and \textbf{Lévy's Continuity Theorem} bridges $\varphi_{Z_n}(t) \to e^{-t^2/2}$ back to $\mathcal{N}(0,1)$.}
   \text[id=s19-k3, size=16, color=#065f46, bg=#ecfdf5]{\textbf{3. Engineering Design Equation:} The CLT links \textbf{accuracy ($\varepsilon$)}, \textbf{confidence ($1-\alpha$)}, and \textbf{sample size ($n$)}: $$\boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}} \qquad \Longleftrightarrow \qquad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}$$}
@@ -997,4 +1013,11 @@
   \text[id=s20-c4, x=51.5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{4. Characteristic Functions} \\ • Definition and properties \\ • Characteristic function of sums of independent RVs \\ • Relationship between CFs and probability distributions}
   \text[id=s20-c5, x=51.5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{5. Lévy's Continuity Theorem} \\ • Pointwise convergence of characteristic functions \\ • Continuity at zero \\ • Implications for convergence in distribution}
   \text[id=s20-c6, x=51.5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{6. Convergence of Random Variables} \\ • Convergence in distribution \\ • Weak convergence of probability distributions}
+\end{slide}
+
+\begin{slide}[id=s21, title={Thank You!}, bg=#ffffff]
+  \img[id=s21-logo, x=42, y=14, w=16, h=28]{assets/m-lab-logo.jpg}
+  \text[id=s21-title, x=10, y=47, w=80, h=13, size=48, color=#0f172a, align=center, bold=true]{Thank You!}
+  \text[id=s21-sub, x=10, y=62, w=80, h=9, size=24, color=#2563eb, align=center, bold=true]{Questions \& Discussion}
+  \text[id=s21-foot, x=12, y=75, w=76, h=8, size=17, color=#64748b, align=center]{Mathematical Proof of the Central Limit Theorem}
 \end{slide}
