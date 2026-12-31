@@ -387,7 +387,20 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         const ghosts: HTMLElement[] = [];
         let maxAnimDur = dur;
 
+        const resolveFirstRect = (keyClass: string | undefined) => {
+          if (!keyClass) return undefined;
+          const direct = firstRects.get(keyClass);
+          if (direct) return direct;
+          // Clone/distribute syntax: m-tok-n__1, m-tok-n__2 -> inherit start rect from m-tok-n
+          const sep = keyClass.indexOf('__');
+          if (sep > 6) {
+            return firstRects.get(keyClass.slice(0, sep));
+          }
+          return undefined;
+        };
+
         const nextKeys = new Set<string>();
+        const distributedParents = new Set<string>();
         let hasSymbolMorph = false;
         tokens.forEach((node) => {
           const keyClass = Array.from(node.classList).find(
@@ -395,7 +408,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           );
           if (keyClass) {
             nextKeys.add(keyClass);
-            const prevSnap = firstRects.get(keyClass);
+            const sep = keyClass.indexOf('__');
+            if (sep > 6 && !firstRects.has(keyClass) && firstRects.has(keyClass.slice(0, sep))) {
+              distributedParents.add(keyClass.slice(0, sep));
+            }
+            const prevSnap = resolveFirstRect(keyClass);
             const nextText = (node.textContent || '').replace(/\s+/g, '');
             if (prevSnap && prevSnap.text && nextText && prevSnap.text !== nextText) {
               hasSymbolMorph = true;
@@ -408,18 +425,19 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         // - Shrinking substitution (new narrower than old, or deletion): Drop in replacement FIRST -> Shrink neighbors LATER
         const exitingSnaps: MorphTokenSnapshot[] = [];
         firstRects.forEach((prevSnap, keyClass) => {
-          if (!nextKeys.has(keyClass) && prevSnap.isTopLevel) {
+          if (!nextKeys.has(keyClass) && !distributedParents.has(keyClass) && prevSnap.isTopLevel) {
             exitingSnaps.push(prevSnap);
           }
         });
         const hasExitingGhosts = exitingSnaps.length > 0;
+        const hasDistributedClones = distributedParents.size > 0;
 
         const enteringNodes: HTMLElement[] = [];
         tokens.forEach((node) => {
           const keyClass = Array.from(node.classList).find(
             (c) => c.startsWith('m-tok-') && c !== 'm-tok'
           );
-          if (!keyClass || !firstRects.has(keyClass)) {
+          if (!resolveFirstRect(keyClass)) {
             enteringNodes.push(node);
           }
         });
@@ -442,26 +460,37 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         });
         const enteringSpan = hasEnteringTokens ? Math.max(0, enterMaxR - enterMinL) : 0;
 
-        const isExpandingSub = hasExitingGhosts && hasEnteringTokens && enteringSpan > exitingSpan + 6;
-        const isShrinkingSub = hasExitingGhosts && enteringSpan < exitingSpan - 6;
+        const isExpandingSub =
+          !hasDistributedClones && hasExitingGhosts && hasEnteringTokens && enteringSpan > exitingSpan + 6;
+        const isShrinkingSub =
+          !hasDistributedClones && hasExitingGhosts && enteringSpan < exitingSpan - 6;
 
-        // Timing schedule for substitution phases
-        const neighborDelay = isShrinkingSub ? Math.round(dur * 0.52) : 0;
-        const neighborDur =
-          hasSymbolMorph && !hasExitingGhosts
-            ? Math.round(dur * 0.55)
-            : isExpandingSub
-            ? Math.round(dur * 0.46)
-            : isShrinkingSub
-            ? Math.round(dur * 0.56)
-            : dur;
+        // Timing schedule for substitution & distribution phases
+        const distTotalDur = hasDistributedClones ? Math.round(dur * 2.1) : 0;
+        const distExpandDur = hasDistributedClones ? Math.round(distTotalDur * 0.28) : 0;
+        const distMoveDelay = hasDistributedClones ? Math.round(distTotalDur * 0.42) : 0;
+        const distMoveDur = hasDistributedClones ? Math.round(distTotalDur * 0.38) : 0;
 
-        const exitDelay = isExpandingSub ? Math.round(dur * 0.16) : 0;
-        const exitDur =
-          isExpandingSub || isShrinkingSub ? Math.round(dur * 0.44) : Math.round(dur * 0.7);
+        const neighborDelay = isShrinkingSub ? Math.round(dur * 0.56) : 0;
+        const neighborDur = hasDistributedClones
+          ? distExpandDur
+          : hasSymbolMorph && !hasExitingGhosts
+          ? Math.round(dur * 0.55)
+          : isExpandingSub
+          ? Math.round(dur * 0.58)
+          : isShrinkingSub
+          ? Math.round(dur * 0.56)
+          : dur;
+
+        const exitDelay = 0;
+        const exitDur = isExpandingSub
+          ? Math.round(dur * 0.38)
+          : isShrinkingSub
+          ? Math.round(dur * 0.44)
+          : Math.round(dur * 0.7);
 
         const enterDelay = isExpandingSub
-          ? Math.round(dur * 0.38)
+          ? Math.round(dur * 0.96)
           : isShrinkingSub
           ? Math.round(dur * 0.12)
           : hasExitingGhosts
@@ -471,22 +500,78 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           hasSymbolMorph && !hasExitingGhosts
             ? Math.round(dur * 0.45)
             : isExpandingSub
-            ? Math.round(dur * 0.6)
+            ? Math.round(dur * 0.64)
             : isShrinkingSub
             ? Math.round(dur * 0.46)
             : Math.round(dur * 0.85);
 
         maxAnimDur = Math.max(
           maxAnimDur,
+          distTotalDur,
           neighborDelay + neighborDur,
           exitDelay + exitDur,
           enterDelay + enterDur
         );
 
-        // Spawn slide-down & fade-out ghosts for exiting tokens
+        // Compute inner span of distributed terms (right of original parent) so exiting parentheses
+        // can move outward to allocate space in Phase 1, hold during Phase 2, then fade out in Phase 3!
+        let distInnerMinL = Infinity;
+        let distInnerMaxR = -Infinity;
+        if (hasDistributedClones) {
+          let parentMaxR = -Infinity;
+          distributedParents.forEach((pKey) => {
+            const ps = firstRects.get(pKey);
+            if (ps && ps.left + ps.width > parentMaxR) parentMaxR = ps.left + ps.width;
+          });
+          tokens.forEach((node) => {
+            const r = getVisualRect(node);
+            if (r.left >= parentMaxR - 18) {
+              if (r.left < distInnerMinL) distInnerMinL = r.left;
+              if (r.left + r.width > distInnerMaxR) distInnerMaxR = r.left + r.width;
+            }
+          });
+        }
+
+        // Spawn ghosts for exiting tokens (and keep original parent token visible in place during distribution!)
         if (boxEl) {
           boxEl.querySelectorAll('.m-tok-ghost').forEach((g) => g.remove());
-          exitingSnaps.forEach((prevSnap) => {
+
+          if (hasDistributedClones) {
+            distributedParents.forEach((pKey) => {
+              const pSnap = firstRects.get(pKey);
+              if (!pSnap) return;
+              const pGhost = document.createElement('span');
+              pGhost.className = 'm-tok-ghost';
+              pGhost.style.left = `${pSnap.relLeft.toFixed(1)}px`;
+              pGhost.style.top = `${pSnap.relTop.toFixed(1)}px`;
+              pGhost.style.transformOrigin = 'top left';
+              pGhost.innerHTML = `<span class="katex"><span class="katex-html">${pSnap.html}</span></span>`;
+              boxEl.appendChild(pGhost);
+              ghosts.push(pGhost);
+
+              const sPrefix = pSnap.fitScale < 0.99 ? `scale(${pSnap.fitScale}) ` : '';
+              if (typeof pGhost.animate === 'function') {
+                // Hold original n solidly in place while parens widen & clones move inside, then fade out
+                const anim = pGhost.animate(
+                  [
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0 },
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0.78 },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 12px)`, offset: 1 },
+                  ],
+                  {
+                    duration: distTotalDur,
+                    easing: 'ease-out',
+                    fill: 'forwards',
+                  }
+                );
+                anim.onfinish = () => pGhost.remove();
+              } else {
+                pGhost.remove();
+              }
+            });
+          }
+
+          exitingSnaps.forEach((prevSnap, idx) => {
             const ghost = document.createElement('span');
             ghost.className = 'm-tok-ghost';
             ghost.style.left = `${prevSnap.relLeft.toFixed(1)}px`;
@@ -498,19 +583,64 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
             const sPrefix = prevSnap.fitScale < 0.99 ? `scale(${prevSnap.fitScale}) ` : '';
             if (typeof ghost.animate === 'function') {
-              const anim = ghost.animate(
-                [
-                  { opacity: 1, transform: `${sPrefix}translate(0px, 0px)` },
-                  { opacity: 0, transform: `${sPrefix}translate(0px, 30px)` },
-                ],
-                {
-                  duration: exitDur,
-                  delay: exitDelay,
-                  easing: 'cubic-bezier(0.4, 0, 1, 1)',
-                  fill: 'both',
-                }
-              );
-              anim.onfinish = () => ghost.remove();
+              if (hasDistributedClones && distInnerMinL < distInnerMaxR) {
+                // Phase 1 (0..0.34): Move outward to allocate space for distributed clones
+                // Phase 2 (0.34..0.78): Hold solid while n moves inside
+                // Phase 3 (0.78..1.0): Fade out cleanly
+                const isLeftParen =
+                  prevSnap.text.includes('(') ||
+                  prevSnap.text.includes('[') ||
+                  (exitingSnaps.length === 2 && idx === 0);
+                const isRightParen =
+                  prevSnap.text.includes(')') ||
+                  prevSnap.text.includes(']') ||
+                  (exitingSnaps.length === 2 && idx === 1);
+                const shiftX = isLeftParen
+                  ? distInnerMinL - prevSnap.width - 3 - prevSnap.left
+                  : isRightParen
+                  ? distInnerMaxR + 3 - (prevSnap.left + prevSnap.width)
+                  : 0;
+                const anim = ghost.animate(
+                  [
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)`, offset: 0 },
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 0px)`,
+                      offset: 0.28,
+                    },
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 0px)`,
+                      offset: 0.8,
+                    },
+                    {
+                      opacity: 0,
+                      transform: `${sPrefix}translate(${shiftX.toFixed(1)}px, 10px)`,
+                      offset: 1,
+                    },
+                  ],
+                  {
+                    duration: distTotalDur,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'forwards',
+                  }
+                );
+                anim.onfinish = () => ghost.remove();
+              } else {
+                const anim = ghost.animate(
+                  [
+                    { opacity: 1, transform: `${sPrefix}translate(0px, 0px)` },
+                    { opacity: 0, transform: `${sPrefix}translate(0px, 30px)` },
+                  ],
+                  {
+                    duration: exitDur,
+                    delay: exitDelay,
+                    easing: 'cubic-bezier(0.4, 0, 1, 1)',
+                    fill: 'both',
+                  }
+                );
+                anim.onfinish = () => ghost.remove();
+              }
             } else {
               ghost.remove();
             }
@@ -532,7 +662,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           const keyClass = Array.from(node.classList).find(
             (c) => c.startsWith('m-tok-') && c !== 'm-tok'
           );
-          const firstRect = keyClass ? firstRects.get(keyClass) : undefined;
+          const firstRect = resolveFirstRect(keyClass);
           node.style.display = 'inline-block';
           node.style.willChange = 'transform, opacity';
 
@@ -716,7 +846,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 }
               );
             } else if (typeof node.animate === 'function') {
-              // Unified Web Animations API glide for all surviving tokens with identical timing & easing
+              // Distributed clones (e.g. n__1, n__2, n__3) wait during Phase 1 while parentheses
+              // allocate space, then launch into each term during Phase 2!
+              const isDistClone =
+                hasDistributedClones &&
+                Boolean(keyClass && !firstRects.has(keyClass) && keyClass.includes('__'));
               const sx = Math.max(0.4, Math.min(2.6, rawSx));
               const sy = Math.max(0.4, Math.min(2.6, rawSy));
               node.animate(
@@ -729,8 +863,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                   },
                 ],
                 {
-                  duration: neighborDur,
-                  delay: neighborDelay,
+                  duration: isDistClone ? distMoveDur : neighborDur,
+                  delay: isDistClone ? distMoveDelay : neighborDelay,
                   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   fill: 'both',
                 }
