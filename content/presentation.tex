@@ -1251,15 +1251,12 @@
 
 \begin{slide}[id=s12, title={Summary: The Entire Proof in One Diagram}, bg=#ffffff]
   \text[id=s12-title, x=3.5, y=2.5, w=93, h=6.5, size=26, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
-
   \text[id=s12-0, x=3.5, y=10, w=44.5, h=11, size=12, color=#0f172a, bg=#f1f5f9, align=center]{\textbf{i.i.d. Random Variables:} $X_1, X_2, \dots, X_n$ \\ $\mathbf{E}[X] = \mu, \quad \operatorname{Var}(X) = \sigma^2 < \infty$}
   \text[id=s12-1, x=3.5, y=22, w=44.5, h=20, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{1. Standardization:} $\; Y_i = \frac{X_i - \mu}{\sigma}$ \\ \textbf{Purpose:} Remove original mean \& scale; give zero mean \& unit variance; prevent mean/variance from growing without bound.}
   \text[id=s12-2, x=3.5, y=43, w=44.5, h=15.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{2. Normalized Sum:} $\; Z_n = \frac{Y_1 + \cdots + Y_n}{\sqrt{n}}$ \\ \textbf{Purpose:} Normalize sum's variance back to $1$; keep distribution on a fixed scale.}
   \text[id=s12-3, x=3.5, y=59.5, w=44.5, h=17, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{3. Characteristic Function:} $\; \varphi_{Z_n}(t) = \big[\varphi_Y(t/\sqrt{n})\big]^n$ \\ \textbf{Purpose:} Convert addition of independent RVs into multiplication in the Fourier domain.}
   \text[id=s12-4, x=3.5, y=77.5, w=44.5, h=17.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{4. Taylor Expansion:} $\; \varphi_Y(u) = 1 - \frac{u^2}{2} + o(u^2)$ \\ \textbf{Purpose:} Approximate CF near $0$; show first two moments determine leading-order behavior.}
-
   \text[id=s12-arrow, x=48, y=48, w=4, h=7, size=22, color=#64748b, align=center, bold=true]{$\Rightarrow$}
-
   \text[id=s12-5, x=52, y=10, w=44.5, h=17.5, size=11.5, color=#1e293b, bg=#eff6ff]{\textbf{5. Take the Limit:} $\; \varphi_{Z_n}(t) \longrightarrow \exp(-t^2/2)$ \\ \textbf{Purpose:} Evaluate the limit as $n \to \infty$; obtain the Gaussian characteristic function.}
   \text[id=s12-6, x=52, y=28.5, w=44.5, h=16.5, size=11.5, color=#1e293b, bg=#f8fafc]{\textbf{6. Identify Limiting Distribution:} $\; \exp(-t^2/2) = \varphi_{\mathcal{N}(0,1)}(t)$ \\ \textbf{Purpose:} Recognize the limiting CF as that of a standard Gaussian.}
   \text[id=s12-7, x=52, y=46, w=44.5, h=26, size=11.5, color=#92400e, bg=#fffbeb]{\textbf{7. Lévy's Continuity Theorem} \\ \textbf{Verify:} ✓ Pointwise convergence of CFs. \\ ✓ Limiting CF is continuous at $0$. \\ \textbf{Purpose:} Convert CF convergence into convergence in distribution.}
@@ -1373,7 +1370,7 @@
 \begin{slide}[id=s18c2, title={From Confidence Level to Normal Quantile}, bg=#ffffff]
   \text[id=s18c2-title, x=5, y=3, w=90, h=6.5, size=28, color=#0f172a, bold=true]{From Confidence Level to Normal Quantile}
   \img[id=s18c2-fig, x=5, y=11, w=44, h=43]{assets/normal-quantile-shaded.svg}
-  \text[id=s18c2-q, x=51, y=11, w=44, h=43, size=14, color=#1e293b, bg=#eff6ff]{\textbf{Finding the Quantile $z_{\alpha/2}$:} \\ Symmetry gives $\mathbf{P}(Z \le z_{\alpha/2}) = 1 - \frac{\alpha}{2}$, so: $$\boxed{z_{\alpha/2} = \Phi^{-1}\!\left(1 - \frac{\alpha}{2}\right)}, \quad \Phi(z) = \int_{-\infty}^{z} \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,du$$ Look up $1 - \frac{\alpha}{2}$ in a $z$-table or inverse-CDF (\textit{e.g.} NORM.S.INV / norm.ppf): \\ • $90\%\;(\alpha=0.10) \to \Phi^{-1}(0.95) \approx 1.645$ \\ • $95\%\;(\alpha=0.05) \to \Phi^{-1}(0.975) \approx \mathbf{1.960}$ \\ • $99\%\;(\alpha=0.01) \to \Phi^{-1}(0.995) \approx 2.576$}
+  \text[id=s18c2-q, x=51, y=11, w=44, h=43, size=14, color=#1e293b, bg=#eff6ff]{\textbf{Finding the Quantile $z_{\alpha/2}$:} \\ Symmetry gives $\mathbf{P}(Z \le z_{\alpha/2}) = 1 - \frac{\alpha}{2}$, so: $$\boxed{z_{\alpha/2} = \Phi^{-1}\!\left(1 - \frac{\alpha}{2}\right)}, \quad \Phi(z) = \int_{-\infty}^{z} \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,du$$ Look up $1 - \frac{\alpha}{2}$ in a $z$-table or inverse-CDF : \\ • $90\%\;(\alpha=0.10) \to \Phi^{-1}(0.95) \approx 1.645$ \\ • $95\%\;(\alpha=0.05) \to \Phi^{-1}(0.975) \approx \mathbf{1.960}$ \\ • $99\%\;(\alpha=0.01) \to \Phi^{-1}(0.995) \approx 2.576$}
   \text[id=s18c2-bound, x=5, y=57, w=90, h=34, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Comparing} $\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx \mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha$ connects accuracy ($\varepsilon$), confidence ($z_{\alpha/2}$), and sample size ($n$): $$\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}$$}
 
   \begin{animations}
