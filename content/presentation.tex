@@ -241,7 +241,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2s, title={2.14 Shifting & Scaling a Continuous RV (aX + b)}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s3b2s, title={2.14 Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow]
   \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{2.14 Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
   \begin{columns}[id=s3b2s-row, gap=2]
     \begin{column}[w=49]
@@ -262,7 +262,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2sw, title={2.15 Interactive: Shifting & Scaling a Continuous PDF (aX + b)}, bg=#ffffff]
+\begin{slide}[id=s3b2sw, title={2.15 Interactive: Shifting & Scaling a Continuous PDF (Y = aX + b)}, bg=#ffffff]
   \text[id=s3b2sw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{2.15 Interactive: Shifting \& Scaling a Continuous PDF ($Y = aX + b$)}
   \widget[id=s3b2sw-widget, x=4, y=14, w=92, h=82]{widget/continuous-affine-explorer.html}
 \end{slide}
@@ -286,7 +286,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2opw, title={2.17 Interactive: Sum & Product of Continuous RVs}, bg=#ffffff]
+\begin{slide}[id=s3b2opw, title={2.17 Interactive: Sum & Product of Continuous Random Variables}, bg=#ffffff]
   \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{2.17 Interactive: Sum \& Product of Continuous Random Variables}
   \widget[id=s3b2opw-widget, x=4, y=14, w=92, h=82]{widget/continuous-sum-product-explorer.html}
 \end{slide}
@@ -344,17 +344,105 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3cw, title={2.22 Interactive: Visual Proof of X + Y (Discrete & Continuous)}, bg=#ffffff]
-  \text[id=s3cw-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.22 Interactive: Visual Proof of $X + Y$ (Discrete \& Continuous)}
+\begin{slide}[id=s3c2m, title={2.22 Action Equation: Continuous Convolution Proof}, bg=#ffffff, layout=flow]
+  \text[id=s3c2m-title, size=28, color=#0f172a, bold=true]{2.22 Action Equation: Continuous Convolution Proof}
+  \vspace[id=s3c2m-v1, h=2]
+  \eq[id=s3c2m-eq, size=25, color=#1d4ed8]{
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{iint}{\iint_{x+y \le z}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \hl{\m{iint}{\iint_{x+y \le z}}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fxy}{f_{X,Y}(x,y)}}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fx}{f_X(x)}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fx}{f_X(x)}}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \hl{\m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)}} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\hl{\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fyzx}{f_Y(z - x)}\,\m{dx}{dx}
+  }
+  \vspace[id=s3c2m-v2, h=1]
+  \eq[id=s3c2m-eq2, size=19, color=#475569]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \frac{d}{dz}\,F_Y(z - x) = F_Y'(z - x)\cdot\frac{d}{dz}(z - x) = f_Y(z - x)\cdot 1 = f_Y(z - x) \quad \text{(FTC \& Chain Rule)}
+    \morphstep
+    \hide
+  }
+  \vspace[id=s3c2m-v3, h=1]
+  \text[id=s3c2m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the CDF $\mathbf{P}(X + Y \le z)$ as a 2D integral over the half-plane $x + y \le z$.
+    \morphstep
+    Rewrite the 2D region $x + y \le z$ as iterated integral bounds.
+    \morphstep
+    For each fixed $x \in (-\infty, \infty)$, $y$ runs from $-\infty$ up to $z - x$.
+    \morphstep
+    Now apply the independence assumption to the joint density $f_{X,Y}(x, y)$.
+    \morphstep
+    Independence factors the joint PDF: $f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$.
+    \morphstep
+    Notice $f_X(x)$ does not depend on the inner integration variable $y$.
+    \morphstep
+    Pull $f_X(x)$ outside the inner $dy$ integral.
+    \morphstep
+    Differentiate both sides with respect to $z$ (moving $\frac{d}{dz}$ inside the $x$-integral).
+    \morphstep
+    On the LHS, the derivative of the CDF is the PDF $f_{X+Y}(z)$.
+    \morphstep
+    Replaced LHS with $f_{X+Y}(z)$.
+    \morphstep
+    Apply FTC \& Chain Rule with $u(z) = z - x$ ($\frac{du}{dz} = 1$): $\frac{d}{dz}\int_{-\infty}^{z-x} f_Y(y)\,dy = f_Y(z-x)$.
+    \morphstep
+    Substitute $f_Y(z - x)$ to obtain the continuous convolution formula: $f_{X+Y}(z) = (f_X * f_Y)(z)$.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s3c2m-eq, effect=morph, trigger=on-click, duration=1100]
+    \anim[id=a2, target=s3c2m-eq2, effect=morph, trigger=with-previous, duration=800]
+    \anim[id=a3, target=s3c2m-hint, effect=morph, trigger=with-previous, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3cw, title={2.23 Interactive: Visual Proof of X + Y (Discrete & Continuous)}, bg=#ffffff]
+  \text[id=s3cw-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.23 Interactive: Visual Proof of $X + Y$ (Discrete \& Continuous)}
   \widget[id=s3cw-widget, x=4, y=14, w=92, h=82]{widget/sum-convolution-proof.html}
 \end{slide}
 
-\begin{slide}[id=s3d, title={2.23 Convolution Formula & Bridge to CLT}, bg=#ffffff]
-  \text[id=s3d-title, x=6, y=6, w=88, h=11, size=34, color=#0f172a, bold=true]{2.23 Convolution Formula \& Bridge to CLT}
-  \text[id=s3d-intro, x=6, y=18, w=88, h=9, size=20, color=#1e293b]{For \textbf{independent} random variables $X$ and $Y$, the sum $S = X + Y$ satisfies:}
-  \eq[id=s3d-mom, x=6, y=28, w=88, h=14, size=25, color=#1d4ed8]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
-  \text[id=s3d-conv, x=6, y=45, w=88, h=23, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Discrete Convolution (PMF):} $\; p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$\\ \textbf{Continuous Convolution (PDF):} $\; f_{X+Y}(z) = (f_X * f_Y)(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$}
-  \text[id=s3d-bridge, x=6, y=72, w=88, h=18, size=19, color=#b45309, bg=#fffbeb]{\textbf{Bridge to CLT:} Computing the distribution of $S_n = X_1 + \dots + X_n$ directly requires an \textbf{$n$-fold convolution} $f_X * f_X * \dots * f_X$. Instead, characteristic functions turn convolution into simple \textbf{multiplication}!}
+\begin{slide}[id=s3d, title={2.24 Convolution Formula & Bridge to CLT}, bg=#ffffff]
+  \text[id=s3d-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{2.24 Convolution Formula \& Bridge to CLT}
+  \text[id=s3d-intro, x=6, y=16, w=88, h=8, size=19, color=#065f46]{\textbf{Easy — Mean \& Variance:} For independent $X$ and $Y$, mean and variance simply add:}
+  \eq[id=s3d-mom, x=6, y=24.5, w=88, h=13, size=24, color=#1d4ed8, bg=#eff6ff]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
+  \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Hard — Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}: \\ • \textbf{Discrete (PMF):} $\; p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$ \\ • \textbf{Continuous (PDF):} $\; f_{X+Y}(z) = (f_X * f_Y)(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$}
+  \text[id=s3d-bridge, x=6, y=71.5, w=88, h=19, size=18.5, color=#b45309, bg=#fffbeb]{\textbf{Bridge to CLT:} Computing the actual PDF of $S_n = X_1 + \dots + X_n$ directly requires an \textbf{$n$-fold convolution} $f_X * f_X * \dots * f_X$. Instead, characteristic functions turn convolution into simple \textbf{multiplication}!}
 
   \begin{animations}
     \anim[id=a1, target=s3d-mom, effect=fade-in-up, trigger=on-click, duration=500]
@@ -382,18 +470,124 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s6c, title={3.3 Interactive: Exploring Characteristic Functions}, bg=#ffffff]
-  \text[id=s6c-title, x=5, y=4, w=90, h=9, size=30, color=#0f172a, bold=true]{3.3 Interactive: Exploring Characteristic Functions}
+\begin{slide}[id=s6m, title={3.3 Action Equation: Convolution → Multiplication (Fourier Domain)}, bg=#ffffff, layout=flow]
+  \text[id=s6m-title, size=27, color=#0f172a, bold=true]{3.3 Action Equation: Convolution $\to$ Multiplication (Fourier Domain)}
+  \vspace[id=s6m-v1, h=2]
+  \eq[id=s6m-eq, size=23.5, color=#1d4ed8]{
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\m{fxy}{(f_X * f_Y)(z)}\,\m{dpre}{d}\m{dzvar}{z}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\hl{\m{fxy}{(f_X * f_Y)(z)}}\,\m{dpre}{d}\m{dzvar}{z}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\m{lp}{\Big(}\m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fyl}{f_Y(}\m{zxvar}{z-x}\m{fyr}{)}\,\m{dx}{dx}\m{rp}{\Big)}\,\m{dpre}{d}\m{dzvar}{z}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \hl{\m{intz}{\int_{-\infty}^{\infty}}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\m{lp}{\Big(}\hl{\m{intx}{\int_{-\infty}^{\infty}}} \m{fx}{f_X(x)}\,\m{fyl}{f_Y(}\m{zxvar}{z-x}\m{fyr}{)}\,\hl{\m{dx}{dx}}\m{rp}{\Big)}\,\hl{\m{dpre}{d}\m{dzvar}{z}}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\m{fyl}{f_Y(}\m{zxvar}{z-x}\m{fyr}{)}\,\m{dpre}{d}\m{dzvar}{z}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\hl{\m{zvar}{z}}}\,\m{fyl}{f_Y(}\hl{\m{zxvar}{z-x}}\m{fyr}{)}\,\m{dpre}{d}\hl{\m{dzvar}{z}}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\phantom{(x}\mathclap{\hl{\m{zvar}{z}}}\phantom{+y)}}\,\m{fyl}{f_Y(}\hl{\m{zxvar}{z-x}}\m{fyr}{)}\,\m{dpre}{d}\hl{\m{dzvar}{z}}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}\,\m{fyl}{f_Y(}\phantom{z-}\mathclap{\m{yvar}{y}}\phantom{x}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \hl{\m{ebase}{e}^{\m{it}{it}\m{xyvar}{(x+y)}}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{eitx}{e^{itx}}\,\m{eity}{e^{ity}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \hl{\m{eitx}{e^{itx}}}\,\m{eity}{e^{ity}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}\,\hl{\m{dx}{dx}}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{lpx}{\Big(}\m{intx}{\int_{-\infty}^{\infty}} \m{eitx}{e^{itx}}\,\m{fx}{f_X(x)}\,\m{dx}{dx}\m{rpx}{\Big)}\,\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{eity}{e^{ity}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \hl{\m{lpx}{\Big(}\m{intx}{\int_{-\infty}^{\infty}} \m{eitx}{e^{itx}}\,\m{fx}{f_X(x)}\,\m{dx}{dx}\m{rpx}{\Big)}}\,\hl{\m{lp}{\Big(}\m{intz}{\int_{-\infty}^{\infty}} \m{eity}{e^{ity}}\,\m{fyl}{f_Y(}\m{yvar}{y}\m{fyr}{)}\,\m{dpre}{d}\m{dyvar}{y}\m{rp}{\Big)}}
+    \morphstep
+    \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{phix}{\varphi_X(t)}\,\m{phiy}{\varphi_Y(t)}
+  }
+  \vspace[id=s6m-v2, h=1]
+  \eq[id=s6m-eq2, size=19, color=#475569]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \text{Change of variables (for fixed } x\text{):} \quad y = z - x \;\;\Longrightarrow\;\; z = x + y, \quad dz = dy
+    \morphstep
+    \text{Change of variables (for fixed } x\text{):} \quad y = z - x \;\;\Longrightarrow\;\; z = x + y, \quad dz = dy
+    \morphstep
+    \text{Change of variables (for fixed } x\text{):} \quad y = z - x \;\;\Longrightarrow\;\; z = x + y, \quad dz = dy
+    \morphstep
+    \text{Change of variables (for fixed } x\text{):} \quad y = z - x \;\;\Longrightarrow\;\; z = x + y, \quad dz = dy
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+  }
+  \vspace[id=s6m-v3, h=1]
+  \text[id=s6m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the Fourier transform of the convolution $(f_X * f_Y)(z)$.
+    \morphstep
+    Substitute the continuous convolution integral for $(f_X * f_Y)(z)$.
+    \morphstep
+    Replaced $(f_X * f_Y)(z)$ with $\int_{-\infty}^{\infty} f_X(x)\,f_Y(z-x)\,dx$.
+    \morphstep
+    Swap the order of integration (Fubini's theorem) since $\iint |e^{itz} f_X(x) f_Y(z-x)| = 1 < \infty$.
+    \morphstep
+    Pulled $f_X(x)$ outside the inner $dz$ integral.
+    \morphstep
+    Shift the inner variable: let $y = z - x$ so $z = x + y$ and $dz = dy$.
+    \morphstep
+    Make room in the exponent for $(x + y)$ while keeping $z$ in place.
+    \morphstep
+    Substitute $z \to (x+y)$, $z-x \to y$, and $dz \to dy$ cleanly in place.
+    \morphstep
+    Tighten spacing around $f_Y(y)$.
+    \morphstep
+    Factor the complex exponential $e^{it(x+y)}$.
+    \morphstep
+    Split $e^{it(x+y)} = e^{itx}\,e^{ity}$.
+    \morphstep
+    Notice $e^{itx}$ does not depend on $y$ — pull it outside with $dx$!
+    \morphstep
+    The double integral separates completely into a product of two independent 1D integrals!
+    \morphstep
+    Recognize each factor as the Fourier transform (CF) of $X$ and $Y$.
+    \morphstep
+    Convolution Theorem proved: $\mathcal{F}\{f_X * f_Y\}(t) = \varphi_X(t)\,\varphi_Y(t)$!
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s6m-eq, effect=morph, trigger=on-click, duration=900]
+    \anim[id=a2, target=s6m-eq2, effect=morph, trigger=with-previous, duration=700]
+    \anim[id=a3, target=s6m-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6c, title={3.4 Interactive: Exploring Characteristic Functions}, bg=#ffffff]
+  \text[id=s6c-title, x=5, y=4, w=90, h=9, size=30, color=#0f172a, bold=true]{3.4 Interactive: Exploring Characteristic Functions}
   \widget[id=s6c-widget, x=4, y=14, w=92, h=82]{widget/cf-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s6e, title={3.4 Interactive: Adding i.i.d. RVs — PDF & CF vs n}, bg=#ffffff]
-  \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.4 Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
+\begin{slide}[id=s6e, title={3.5 Interactive: Adding i.i.d. RVs — PDF & CF vs n}, bg=#ffffff]
+  \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.5 Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
   \widget[id=s6e-widget, x=4, y=14, w=92, h=82]{widget/iid-cf-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s6f, title={3.5 Interactive: Taylor Expansion — Gaussian vs ln(Gaussian)}, bg=#ffffff]
-  \text[id=s6f-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{3.5 Interactive: Taylor Expansion — Gaussian vs $\ln(\text{Gaussian})$}
+\begin{slide}[id=s6f, title={3.6 Interactive: Taylor Expansion — Gaussian vs ln(Gaussian)}, bg=#ffffff]
+  \text[id=s6f-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{3.6 Interactive: Taylor Expansion — Gaussian vs $\ln(\text{Gaussian})$}
   \widget[id=s6f-widget, x=4, y=14, w=92, h=82]{widget/gaussian-log-taylor.html}
 \end{slide}
 
@@ -831,7 +1025,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17m2, title={5.11 Action Equation: Expand n z, -n/2 z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s17m2, title={5.11 Action Equation: Expand n z, -n/2z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
   \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{5.11 Action Equation: Expand $n z$, $-\frac{n}{2}z^2$ \& Gaussian Limit}
   \vspace[id=s17m2-v1, h=1]
   \text[id=s17m2-sub, size=18, color=#475569]{Steps 3–5: Expand $n z$, compute $-\frac{n}{2}z^2$, combine $t^4/n$ terms, and take $n \to \infty$:}

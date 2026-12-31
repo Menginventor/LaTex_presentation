@@ -538,7 +538,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           : Math.round(dur * 0.7);
 
         const enterDelay = isExpandingSub
-          ? Math.round(dur * 0.96)
+          ? Math.round(dur * 0.58)
           : isShrinkingSub
           ? Math.round(dur * 0.12)
           : hasExitingGhosts
