@@ -13,6 +13,7 @@ import {
   Copy,
 } from 'lucide-react';
 import type { ImageFit, Slide, SlideElement, SlideLayout, TextAlign } from '../parser/types';
+import { findSlideTitleElement } from '../parser/slideTitle';
 import { uploadImageAsset, type ServerStatus } from '../services/contentStorage';
 
 interface PropertiesPanelProps {
@@ -63,15 +64,16 @@ export const PropertiesPanel: React.FC<PropertiesPanelProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   if (!element) {
+    const titleEl = findSlideTitleElement(slide.elements);
     return (
       <div className="panel-section">
         <h3 className="panel-title">Slide Properties</h3>
 
         <label className="field-label">
-          Slide Title
+          Slide Title {titleEl ? '(Synced with Title Block)' : '(Untitled — type to add title)'}
           <input
             type="text"
-            value={slide.title}
+            value={titleEl ? titleEl.content : slide.title}
             onChange={(e) => onUpdateSlide({ title: e.target.value })}
           />
         </label>

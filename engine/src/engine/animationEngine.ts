@@ -36,6 +36,8 @@ export interface ElementRenderState {
   morphStage?: number;
   /** Transition duration (ms) when morphing to a new stage */
   morphDuration?: number;
+  /** Optional delay (ms) before morph/highlight starts (for after-previous / delay) */
+  morphDelay?: number;
 }
 
 export interface SlideElementCounts {
@@ -150,6 +152,7 @@ export function computeSlideElementStates(
     let enteringLine: number | undefined;
     let morphStage: number | undefined;
     let morphDuration: number | undefined;
+    let morphDelay: number | undefined;
 
     for (const anim of elAnims) {
       if (anim.effect === 'morph') {
@@ -159,6 +162,7 @@ export function computeSlideElementStates(
         } else if (currentStep <= anim.endClickStep) {
           morphStage = Math.min(totalStages - 1, currentStep - anim.clickStep + 1);
           morphDuration = playTransition ? anim.duration : 0;
+          morphDelay = playTransition ? anim.computedDelay : 0;
         } else {
           morphStage = totalStages - 1;
         }
@@ -215,6 +219,7 @@ export function computeSlideElementStates(
       enteringLine,
       morphStage,
       morphDuration,
+      morphDelay,
     };
   }
 

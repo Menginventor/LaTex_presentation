@@ -25,6 +25,7 @@ import type {
 } from './parser/types';
 import { parseTexDeck } from './parser/parseTex';
 import { serializeTexDeck } from './parser/serializeTex';
+import { deriveSlideTitle, extractPlainTitle, findSlideTitleElement } from './parser/slideTitle';
 import {
   detectServerStatus,
   downloadTexFile,
@@ -290,9 +291,11 @@ export const App: React.FC = () => {
         e.preventDefault();
         const slides = deck.slides.map((s, idx) => {
           if (idx !== activeSlideIndex) return s;
+          const nextElements = s.elements.filter((el) => el.id !== selectedElementId);
           return {
             ...s,
-            elements: s.elements.filter((el) => el.id !== selectedElementId),
+            title: deriveSlideTitle(nextElements),
+            elements: nextElements,
             animations: s.animations.filter((a) => a.targetId !== selectedElementId),
           };
         });
@@ -445,21 +448,75 @@ export const App: React.FC = () => {
   };
 
   const handleUpdateElement = (id: string, patch: Partial<SlideElement>) => {
-    const slides = deck.slides.map((s, idx) =>
-      idx === activeSlideIndex
-        ? { ...s, elements: s.elements.map((el) => (el.id === id ? { ...el, ...patch } : el)) }
-        : s
-    );
+    const slides = deck.slides.map((s, idx) => {
+      if (idx !== activeSlideIndex) return s;
+      const nextElements = s.elements.map((el) => (el.id === id ? { ...el, ...patch } : el));
+      return {
+        ...s,
+        title: deriveSlideTitle(nextElements),
+        elements: nextElements,
+      };
+    });
     const kind = `el:${id}:${Object.keys(patch).sort().join(',')}`;
     commitDeck({ ...deck, slides }, { coalesceKind: kind });
   };
 
+  const handleUpdateSlide = (patch: Partial<Slide>) => {
+    const slides = deck.slides.map((s, idx) => {
+      if (idx !== activeSlideIndex) return s;
+      if (patch.title === undefined) {
+        return { ...s, ...patch };
+      }
+      const nextRawTitle = patch.title;
+      const titleEl = findSlideTitleElement(s.elements);
+      let nextElements = s.elements;
+
+      if (titleEl) {
+        nextElements = s.elements.map((el) =>
+          el.id === titleEl.id ? { ...el, content: nextRawTitle } : el
+        );
+      } else if (nextRawTitle.trim() && nextRawTitle.trim().toLowerCase() !== 'untitled') {
+        const isLight =
+          deck.theme === 'light' ||
+          s.bg.toLowerCase() === '#ffffff' ||
+          s.bg.toLowerCase() === '#f8fafc';
+        const newTitleEl: SlideElement = {
+          id: `${s.id}-title`,
+          type: 'text',
+          x: 6,
+          y: 6,
+          w: s.layout === 'flow' ? 100 : 88,
+          h: 12,
+          content: nextRawTitle,
+          fontSize: 32,
+          color: isLight ? '#0f172a' : '#f8fafc',
+          bold: true,
+          align: 'left',
+        };
+        nextElements = [newTitleEl, ...s.elements];
+      }
+
+      return {
+        ...s,
+        ...patch,
+        title: extractPlainTitle(nextRawTitle),
+        elements: nextElements,
+      };
+    });
+    const kind = `slide:${activeSlideIndex}:${Object.keys(patch).sort().join(',')}`;
+    commitDeck({ ...deck, slides }, { coalesceKind: kind });
+  };
+
   const handleDeleteElement = (id: string) => {
-    updateActiveSlide((s) => ({
-      ...s,
-      elements: s.elements.filter((el) => el.id !== id),
-      animations: s.animations.filter((a) => a.targetId !== id),
-    }));
+    updateActiveSlide((s) => {
+      const nextElements = s.elements.filter((el) => el.id !== id);
+      return {
+        ...s,
+        title: deriveSlideTitle(nextElements),
+        elements: nextElements,
+        animations: s.animations.filter((a) => a.targetId !== id),
+      };
+    });
     if (selectedElementId === id) setSelectedElementId(null);
   };
 
@@ -838,7 +895,7 @@ export const App: React.FC = () => {
             slide={activeSlide}
             element={selectedElement}
             serverStatus={serverStatus}
-            onUpdateSlide={(patch) => updateActiveSlide((s) => ({ ...s, ...patch }))}
+            onUpdateSlide={handleUpdateSlide}
             onUpdateElement={handleUpdateElement}
             onDeleteElement={handleDeleteElement}
             onDuplicateElement={handleDuplicateElement}

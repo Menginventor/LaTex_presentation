@@ -29,7 +29,7 @@ function splitAlignedRows(body: string): { text: string; sep: string }[] {
 
 /** Count logical lines inside a multi-line equation environment (returns 1 for single-line equations). */
 export function countEquationLines(latex: string): number {
-  let expr = latex.trim();
+  let expr = (splitMorphStages(latex)[0] ?? latex).trim();
   if (expr.startsWith('\\[') && expr.endsWith('\\]')) expr = expr.slice(2, -2).trim();
   else if (expr.startsWith('$$') && expr.endsWith('$$') && expr.length >= 4) expr = expr.slice(2, -2).trim();
   const m = expr.match(MULTILINE_ENV_RE);

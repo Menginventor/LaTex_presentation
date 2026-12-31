@@ -629,6 +629,13 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           window.clearTimeout(timer);
           ghosts.forEach((g) => g.remove());
         };
+      } else if (inner.querySelector('.m-hl')) {
+        const hlDelay = renderState?.morphDelay ?? 0;
+        if (hlDelay > 0) {
+          inner.querySelectorAll<HTMLElement>('.m-hl').forEach((el) => {
+            el.style.animationDelay = `${hlDelay}ms`;
+          });
+        }
       } else {
         inner.style.transition = 'none';
         inner.style.opacity = '0.15';

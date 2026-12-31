@@ -9,6 +9,7 @@ import type {
   SlideElement,
   TextAlign,
 } from './types';
+import { deriveSlideTitle } from './slideTitle';
 
 const VALID_EFFECTS: Set<AnimationEffect> = new Set([
   'fade-in',
@@ -418,10 +419,11 @@ export function parseTexDeck(source: string): ParseResult {
 
     const slideBody = clean.slice(pos, endPos);
     const { elements, animations } = parseSlideBody(slideBody, slideIdx, warnings);
+    const derivedTitle = deriveSlideTitle(elements);
 
     slides.push({
       id: slideOpts.id || `s${slideIdx + 1}`,
-      title: slideOpts.title || `Slide ${slideIdx + 1}`,
+      title: derivedTitle,
       bg: slideOpts.bg || (theme === 'dark' ? '#0f172a' : '#ffffff'),
       layout: slideOpts.layout === 'flow' ? 'flow' : 'canvas',
       margin: slideOpts.margin ? num(slideOpts.margin, 6) : 6,
