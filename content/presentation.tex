@@ -773,66 +773,64 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9a, title={6.1 Step 3: Bridging to Distributions (Lévy's Theorem)}, bg=#ffffff]
-  \text[id=s9a-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{6.1 Step 3: Bridging to Distributions (Lévy's Theorem)}
-  \text[id=s9a-have, x=6, y=16, w=88, h=9, size=19, color=#1e293b]{\textbf{Established so far:} For $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^n Y_k$ (i.i.d., $\mathbf{E}[Y_k]=0$, $\operatorname{Var}(Y_k)=1$), for every $t \in \mathbb{R}$:}
-  \eq[id=s9a-lim, x=18, y=25, w=64, h=13, size=26, color=#1d4ed8]{\boxed{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2}}}
-  \text[id=s9a-gap, x=6, y=40, w=88, h=13, size=19, color=#b45309, bg=#fffbeb]{\textbf{The Gap:} We proved convergence of \textbf{characteristic functions} ($\varphi_{Z_n}(t) \to \varphi(t)$), \textit{not yet} convergence of \textbf{probability distributions} ($Z_n \xrightarrow{d} Z$).}
-  \text[id=s9a-levy, x=6, y=56, w=88, h=19, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem (The Bridge):} If $\varphi_{Z_n}(t) \to \varphi(t)$ pointwise for every $t \in \mathbb{R}$ and $\varphi(t)$ is \textbf{continuous at $t = 0$}, then $\varphi$ is the characteristic function of some random variable $Z$ and:}
-  \eq[id=s9a-res, x=28, y=77, w=44, h=13, size=27, color=#065f46]{\boxed{Z_n \xrightarrow{\;d\;} Z}}
+\begin{slide}[id=s9a, title={6.1 Pointwise Convergence of Characteristic Functions}, bg=#ffffff, layout=flow]
+  \text[id=s9a-title, size=30, color=#0f172a, bold=true]{6.1 Pointwise Convergence of Characteristic Functions}
+  \text[id=s9a-have, size=18, color=#1e293b]{\textbf{Result from Slide 5.7b2:} For $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^n Y_k$, we derived:}
+  \eq[id=s9a-lim, size=24, color=#1d4ed8]{\boxed{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2}}}
+  \text[id=s9a-pw, size=18, color=#1e293b]{\textbf{Pointwise convergence:} For every fixed $t \in \mathbb{R}$,}
+  \eq[id=s9a-pw-eq, size=22, color=#1d4ed8]{\boxed{\varphi_{Z_n}(t) \longrightarrow \varphi(t) \qquad \text{where} \qquad \varphi(t) = e^{-t^2/2}}}
+  \text[id=s9a-bullets, size=17, color=#1e293b, bg=#f8fafc]{• We take the limit with respect to $n$. \\ • The argument $t$ is held fixed. \\ • The convergence holds for every $t \in \mathbb{R}$.}
+  \text[id=s9a-trans, size=17, color=#b45309, bg=#fffbeb]{\textbf{Transition:} We have established pointwise convergence of characteristic functions. Now we need to verify the conditions of \textbf{Lévy's Continuity Theorem}.}
 
   \begin{animations}
-    \anim[id=a1, target=s9a-lim, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s9a-gap, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a3, target=s9a-levy, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a4, target=s9a-res, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a1, target=s9a-pw, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a2, target=s9a-pw-eq, effect=fade-in-up, trigger=after-previous, duration=450]
+    \anim[id=a3, target=s9a-bullets, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a4, target=s9a-trans, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9b, title={6.2 Verifying Conditions & Identifying the Limit}, bg=#ffffff]
-  \text[id=s9b-title, x=6, y=6, w=88, h=10, size=32, color=#0f172a, bold=true]{6.2 Verifying Conditions \& Identifying the Limit}
-  \text[id=s9b-def, x=6, y=18, w=88, h=9, size=20, color=#1e293b]{Define the limiting function $\varphi(t) = e^{-t^2/2}$ and verify Lévy's conditions:}
-  \text[id=s9b-c1, x=6, y=29, w=88, h=16, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Condition 1 — Continuity at $t = 0$:} The exponential $e^{-t^2/2}$ is continuous everywhere, so $\lim_{t \to 0} e^{-t^2/2} = 1 = \varphi(0)$.}
-  \text[id=s9b-c2, x=6, y=48, w=88, h=17, size=19, color=#1e293b, bg=#f8fafc]{
-    \textbf{Condition 2 — Identify the Limiting Distribution:} 
-    For $Z \sim \mathcal{N}(0,1)$, $\varphi_Z(t) = e^{-t^2/2}$. By \textbf{uniqueness} of characteristic functions, $Z \sim \mathcal{N}(0,1)$.
-  }
-  \eq[id=s9b-concl, x=10, y=69, w=80, h=19, size=28, color=#065f46, bg=#ecfdf5]{\boxed{Z_n = \frac{Y_1 + \cdots + Y_n}{\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
+\begin{slide}[id=s9b, title={6.2 Applying Lévy's Continuity Theorem}, bg=#ffffff]
+  \text[id=s9b-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{6.2 Applying Lévy's Continuity Theorem}
+  \text[id=s9b-thm, x=6, y=11, w=88, h=17, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem:} If a sequence of characteristic functions satisfies $\varphi_{Z_n}(t) \to \varphi(t)$ for every $t \in \mathbb{R}$, and $\varphi(t)$ is \textbf{continuous at $t = 0$}, then $\varphi$ is a characteristic function of some random variable $Z$ and $Z_n \xrightarrow{\,d\,} Z$.}
+  \text[id=s9b-c1, x=6, y=30, w=42, h=33, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Condition 1 — Pointwise Convergence} \\ Already established in Slide 6.1: $$\boxed{\forall t \in \mathbb{R},\quad \varphi_{Z_n}(t) \longrightarrow e^{-t^2/2}}$$ \textit{Holds for every fixed $t \in \mathbb{R}$.}}
+  \text[id=s9b-c2, x=52, y=30, w=42, h=33, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Condition 2 — Continuity at Zero} \\ Define $\varphi(t) = e^{-t^2/2}$. Then $\varphi(0) = e^0 = 1$ and $\lim_{t \to 0}\varphi(t) = \lim_{t \to 0} e^{-t^2/2} = 1$, so: $$\boxed{\lim_{t \to 0}\varphi(t) = \varphi(0)}$$ \textit{The continuity condition is satisfied.}}
+  \text[id=s9b-concl, x=6, y=65.5, w=88, h=27.5, size=17, color=#065f46, bg=#ecfdf5]{\textbf{Conclusion — Convergence in Distribution:} By Lévy's Continuity Theorem, $Z_n \xrightarrow{\,d\,} Z$. Since $\varphi(t) = e^{-t^2/2}$ is the characteristic function of a standard Gaussian, $Z \sim \mathcal{N}(0, 1)$, yielding: $$\boxed{\frac{Y_1 + \cdots + Y_n}{\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}$$}
 
   \begin{animations}
-    \anim[id=a1, target=s9b-c1, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a2, target=s9b-c2, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a1, target=s9b-c1, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s9b-c2, effect=fade-in-up, trigger=on-click, duration=450]
     \anim[id=a3, target=s9b-concl, effect=fade-in-up, trigger=on-click, duration=550]
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9c, title={6.3 Recovering the General CLT (Q.E.D.)}, bg=#ffffff]
-  \text[id=s9c-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{6.3 Recovering the General CLT (Q.E.D.)}
-  \text[id=s9c-setup, x=6, y=18, w=88, h=12, size=20, color=#1e293b]{For general i.i.d. $X_1, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$, substitute $Y_i = \frac{X_i - \mu}{\sigma}$ into $Z_n$:}
-  \eq[id=s9c-alg, x=4, y=33, w=92, h=20, size=26, color=#1d4ed8]{Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} \frac{X_i - \mu}{\sigma} = \frac{X_1 + \cdots + X_n - n\mu}{\sigma\sqrt{n}} = \frac{S_n - n\mu}{\sigma\sqrt{n}}}
-  \text[id=s9c-sn, x=10, y=56, w=80, h=8, size=19, color=#475569, align=center]{where $S_n = \sum_{i=1}^{n} X_i$ is the partial sum.}
-  \eq[id=s9c-qed, x=12, y=67, w=76, h=21, size=32, color=#065f46, bg=#ecfdf5]{\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)} \qquad \text{Q.E.D.}}
+\begin{slide}[id=s9c, title={6.3 Recovering the General Central Limit Theorem}, bg=#ffffff]
+  \text[id=s9c-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{6.3 Recovering the General Central Limit Theorem}
+  \text[id=s9c-top, x=6, y=11, w=88, h=17, size=16, color=#1e293b, bg=#f8fafc]{\textbf{1. General i.i.d. Random Variables:} Let $X_1, \ldots, X_n$ be i.i.d. with $$\boxed{\mathbf{E}[X_i] = \mu, \qquad \operatorname{Var}(X_i) = \sigma^2, \qquad 0 < \sigma^2 < \infty}$$}
+  \text[id=s9c-arr1, x=24, y=28.5, w=52, h=4, size=15, color=#475569, align=center]{$\downarrow$ \textit{Standardize each random variable}}
+  \text[id=s9c-mid, x=6, y=33, w=88, h=19, size=16, color=#1e293b, bg=#eff6ff]{\textbf{2. Affine Transformation:} Define $$\boxed{Y_i = \frac{X_i - \mu}{\sigma}} \quad \Longrightarrow \quad \mathbf{E}[Y_i] = 0,\quad \operatorname{Var}(Y_i) = 1,\quad Y_i \text{ remain i.i.d.}$$}
+  \text[id=s9c-arr2, x=12, y=52.5, w=76, h=4, size=15, color=#475569, align=center]{$\downarrow$ \textit{Reuse the standardized CLT:} $\frac{1}{\sqrt{n}}\sum_{i=1}^n Y_i \xrightarrow{\,d\,} \mathcal{N}(0,1)$ \textit{with} $S_n = \sum_{i=1}^n X_i$}
+  \text[id=s9c-bot, x=6, y=57.5, w=88, h=35, size=16, color=#065f46, bg=#ecfdf5]{\textbf{3. General Central Limit Theorem (Q.E.D.):} Substituting $Y_i = \frac{X_i - \mu}{\sigma}$ gives $Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}$: $$\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)} \qquad \Longleftrightarrow \qquad \boxed{\frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}$$ \textit{where $\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i$ is the sample mean. Only independence, identical distribution, and $0 < \sigma^2 < \infty$ are required — no normality assumption on $X_i$.}}
 
   \begin{animations}
-    \anim[id=a1, target=s9c-alg, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s9c-sn, effect=fade-in, trigger=after-previous, duration=400]
-    \anim[id=a3, target=s9c-qed, effect=fade-in-up, trigger=on-click, duration=600]
+    \anim[id=a1, target=s9c-arr1, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a2, target=s9c-mid, effect=fade-in-up, trigger=after-previous, duration=450]
+    \anim[id=a3, target=s9c-arr2, effect=fade-in, trigger=on-click, duration=350]
+    \anim[id=a4, target=s9c-bot, effect=fade-in-up, trigger=after-previous, duration=550]
   \end{animations}
 \end{slide}
 
 \begin{slide}[id=s12, title={Summary: The Entire Proof in One Diagram}, bg=#ffffff]
-  \text[id=s12-title, x=6, y=3, w=88, h=8, size=30, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
-  \eq[id=s12-b1, x=22, y=12, w=56, h=7, size=18, color=#0f172a]{\boxed{\text{Original probability distribution}}}
-  \text[id=s12-arr1, x=20, y=19.5, w=60, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Fourier transform}}
-  \eq[id=s12-b2, x=26, y=25, w=48, h=7, size=18, color=#0f172a]{\boxed{\text{Characteristic function}}}
-  \text[id=s12-arr2, x=14, y=32.5, w=72, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Independence \& Logarithm (power becomes product)}}
-  \eq[id=s12-b3, x=18, y=38, w=64, h=11, size=20, color=#1d4ed8]{\boxed{\ln\varphi_{Z_n}(t) = n\ln\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}}
-  \text[id=s12-arr3, x=16, y=49.5, w=68, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Taylor expansion of $\varphi_Y(u)$ and $\ln(1+z)$ around $0$}}
-  \eq[id=s12-b4, x=24, y=55, w=52, h=11, size=20, color=#1d4ed8]{\boxed{-\frac{t^2}{2} + O\!\left(\frac{1}{\sqrt{n}}\right)}}
-  \text[id=s12-arr4, x=20, y=66.5, w=60, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Take $n \to \infty$ (Gaussian parabola) \& exponentiate}}
-  \eq[id=s12-b5, x=36, y=72, w=28, h=8, size=21, color=#1d4ed8]{\boxed{e^{-t^2/2}}}
-  \text[id=s12-arr5, x=22, y=80.5, w=56, h=5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Lévy's Continuity Theorem}}
-  \eq[id=s12-b6, x=24, y=86, w=52, h=8, size=19, color=#065f46]{\boxed{\text{Gaussian distribution } \mathcal{N}(0, 1)}}
+  \text[id=s12-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{Summary: The Entire Proof in One Diagram}
+  \eq[id=s12-b1, x=8, y=11.5, w=84, h=8.5, size=18, color=#0f172a]{\boxed{\text{Standardized i.i.d. sum: } Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k \quad (\mathbf{E}[Y]=0,\; \operatorname{Var}(Y)=1)}}
+  \text[id=s12-arr1, x=10, y=21, w=80, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Characteristic function (Fourier transform), independence \& $\ln(\cdot)$}}
+  \eq[id=s12-b2, x=14, y=26.5, w=72, h=10, size=19, color=#1d4ed8]{\boxed{\ln\varphi_{Z_n}(t) = n\ln\!\Big(\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\Big) = n\ln(1 + z)}}
+  \text[id=s12-arr2, x=8, y=37.5, w=84, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Taylor expand $\varphi_Y(t/\sqrt{n}) = 1+z$ and $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} + O(z^4)$}}
+  \eq[id=s12-b3, x=4, y=43, w=92, h=11, size=17, color=#1d4ed8]{\boxed{\ln\varphi_{Z_n}(t) = n z - \frac{n}{2}z^2 + o\!\left(\frac{1}{n}\right) = -\frac{t^2}{2} - \frac{i\mathbf{E}[Y^3]}{6\sqrt{n}}t^3 + \frac{\mathbf{E}[Y^4]-3}{24n}t^4 + o\!\left(\frac{1}{n}\right)}}
+  \text[id=s12-arr3, x=10, y=55, w=80, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Take $n \to \infty$ (higher-order terms vanish) \& apply $\exp\{\cdot\}$ to cancel $\ln$}}
+  \eq[id=s12-b4, x=18, y=60.5, w=64, h=8.5, size=19, color=#1d4ed8]{\boxed{\lim_{n \to \infty}\varphi_{Z_n}(t) = e^{-t^2/2} \quad \text{(CF of } \mathcal{N}(0,1)\text{)}}}
+  \text[id=s12-arr4, x=8, y=70, w=84, h=4.5, size=15, color=#475569, align=center]{$\downarrow$ \textit{Lévy's Continuity Theorem (CF $\to$ distribution) \& un-standardize ($S_n = \sum X_k$)}}
+  \eq[id=s12-b5, x=8, y=76, w=84, h=11, size=19, color=#065f46]{\boxed{Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad \text{(Central Limit Theorem — Q.E.D.)}}}
 
   \begin{animations}
     \anim[id=a1, target=s12-arr1, effect=fade-in, trigger=on-click, duration=350]
@@ -842,9 +840,7 @@
     \anim[id=a5, target=s12-arr3, effect=fade-in, trigger=on-click, duration=350]
     \anim[id=a6, target=s12-b4, effect=fade-in-up, trigger=after-previous, duration=400]
     \anim[id=a7, target=s12-arr4, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a8, target=s12-b5, effect=fade-in-up, trigger=after-previous, duration=400]
-    \anim[id=a9, target=s12-arr5, effect=fade-in, trigger=on-click, duration=350]
-    \anim[id=a10, target=s12-b6, effect=fade-in-up, trigger=after-previous, duration=450]
+    \anim[id=a8, target=s12-b5, effect=fade-in-up, trigger=after-previous, duration=450]
   \end{animations}
 \end{slide}
 
@@ -900,43 +896,113 @@
   \widget[id=s18bw-widget, x=4, y=14, w=92, h=82]{widget/sample-mean-simulator.html}
 \end{slide}
 
-\begin{slide}[id=s18c0, title={7.3 From Sampling Distribution to Confidence Interval}, bg=#ffffff, layout=flow]
-  \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{7.3 From Sampling Distribution to Confidence Interval}
-  \text[id=s18c0-goal, size=18, color=#1e293b]{\textbf{Goal:} Require the estimation error to stay within tolerance $\varepsilon$ with confidence $1 - \alpha$: $\;\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha$.}
-  \eq[id=s18c0-std, size=19, color=#1d4ed8, bg=#f8fafc]{
-    \mathbf{P}\!\left(\left|\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}}\right| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)
-    \;\approx\;
-    \mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)
-    \;\approx\; 1 - \alpha
-  }
-  \text[id=s18c0-q, size=18, color=#1e293b]{Comparing with the standard normal quantile $\mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha$ gives the error-bound condition:}
-  \eq[id=s18c0-cond, size=22, color=#065f46, bg=#ecfdf5]{\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}
-  \text[id=s18c0-freq, size=15, color=#b45309, bg=#fffbeb]{\textbf{Frequentist Interpretation:} A $95\%$ confidence level does \textit{not} mean the fixed true $\mu$ is random — it means that if we repeat the experiment many times, $\approx 95\%$ of the intervals $\bar{X}_n \pm z_{\alpha/2}\frac{\sigma}{\sqrt{n}}$ will contain $\mu$.}
+\begin{slide}[id=s18c0, title={7.3 From Estimation Error to Confidence Level}, bg=#ffffff, layout=flow]
+  \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{7.3 From Estimation Error to Confidence Level}
+  \text[id=s18c0-s1, size=17, color=#1e293b, bg=#f8fafc]{\textbf{1. Define the estimation goal:} Estimate the population mean $\mu$ using $\bar{X}_n$ while keeping the error within a tolerance $\varepsilon$: $\;\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon)$.}
+  \text[id=s18c0-s2, size=17, color=#1e293b]{\textbf{2. Introduce the desired confidence:} Choose an acceptable failure probability $\alpha$. Because success and failure are complementary events:}
+  \eq[id=s18c0-eq1, size=18, color=#1d4ed8]{\underbrace{\mathbf{P}(|\bar{X}_n - \mu| > \varepsilon)}_{\text{Failure probability }\alpha} \;+\; \underbrace{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon)}_{\text{Success probability }1-\alpha} \;=\; 1 \quad \Longrightarrow \quad \boxed{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha}}
+  \begin{columns}[id=s18c0-row, gap=2]
+    \begin{column}[w=46]
+      \text[id=s18c0-tbl, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Common confidence levels:} \\ • $\alpha = 0.10 \;\longrightarrow\; 1-\alpha = 90\%$ \\ • $\alpha = 0.05 \;\longrightarrow\; 1-\alpha = 95\%$ \\ • $\alpha = 0.01 \;\longrightarrow\; 1-\alpha = 99\%$}
+    \end{column}
+    \begin{column}[w=52]
+      \text[id=s18c0-int, size=16, color=#b45309, bg=#fffbeb]{\textbf{Key intuition:} We choose how much failure probability $\alpha$ we can tolerate. Three separate design levers: \\ • $\varepsilon$: target accuracy \quad • $\alpha$: failure risk \quad • $n$: sample size}
+    \end{column}
+  \end{columns}
 
   \begin{animations}
-    \anim[id=a1, target=s18c0-std, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s18c0-q, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a3, target=s18c0-cond, effect=fade-in-up, trigger=after-previous, duration=500]
-    \anim[id=a4, target=s18c0-freq, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a1, target=s18c0-s2, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a2, target=s18c0-eq1, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a3, target=s18c0-tbl, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s18c0-int, effect=fade-in-up, trigger=with-previous, duration=450]
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18c, title={7.4 Solving for Required Sample Size n}, bg=#ffffff, layout=flow]
-  \text[id=s18c-title, size=30, color=#0f172a, bold=true]{7.4 Solving for Required Sample Size $n$}
-  \eq[id=s18c-flow, size=17, color=#475569, bg=#f8fafc]{\text{Sampling distribution} \;\longrightarrow\; \text{Probability of estimation error} \;\longrightarrow\; \text{Required sample size}}
-  \text[id=s18c-p6, size=18, color=#1e293b]{Rearranging $\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}$ solves directly for the minimum number of measurements:}
-  \eq[id=s18c-eq1, size=23, color=#1d4ed8, bg=#eff6ff]{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2} \quad \Longrightarrow \quad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}}
-  \text[id=s18c-ex, size=17, color=#334155, bg=#f8fafc]{\textbf{Concrete Example:} For $95\%$ confidence ($z_{0.025}=1.96$), pilot noise estimate $\hat{\sigma} = 2.0\text{ mV}$, and tolerance $\varepsilon = 0.5\text{ mV}$: $\; n \ge \left(\frac{1.96 \times 2.0}{0.5}\right)^2 = 61.47 \implies \mathbf{62}$ measurements.}
-  \text[id=s18c-takeaway, size=17, color=#065f46, bg=#ecfdf5, align=center]{\textbf{Why the CLT Matters in Engineering:} Beyond explaining why Gaussian curves appear in nature, the CLT gives engineers a \textbf{mathematical framework for deciding how much experimental data they need}.}
+\begin{slide}[id=s18c1, title={7.4 From Sampling Distribution to Standard Normal}, bg=#ffffff, layout=flow]
+  \text[id=s18c1-title, size=29, color=#0f172a, bold=true]{7.4 From Sampling Distribution to Standard Normal}
+  \text[id=s18c1-clt, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Recall the CLT:} For sufficiently large $n$, $$Z_n = \frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad \Longrightarrow \qquad Z_n \approx Z, \quad Z \sim \mathcal{N}(0, 1)$$}
+  \text[id=s18c1-sub, size=17, color=#1e293b]{\textbf{Standardize the estimation error} inside $\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha$:}
+  \eq[id=s18c1-eq, size=19, color=#1d4ed8, bg=#eff6ff]{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \;=\; \mathbf{P}\!\left(\left|\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}}\right| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \;\approx\; \mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)}
+  \eq[id=s18c1-res, size=21, color=#065f46, bg=#ecfdf5]{\boxed{\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx 1 - \alpha}}
+  \text[id=s18c1-note, size=16, color=#b45309, bg=#fffbeb]{\textbf{Key intuition:} The CLT translates an estimation-error probability into a probability involving the \textbf{standard normal distribution} $\mathcal{N}(0, 1)$.}
 
   \begin{animations}
-    \anim[id=a1, target=s18c-eq1, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s18c-ex, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a3, target=s18c-takeaway, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a1, target=s18c1-sub, effect=fade-in, trigger=on-click, duration=400]
+    \anim[id=a2, target=s18c1-eq, effect=fade-in-up, trigger=after-previous, duration=500]
+    \anim[id=a3, target=s18c1-res, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s18c1-note, effect=fade-in, trigger=after-previous, duration=450]
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18cw, title={7.4b Interactive: Repeated 95% CIs on 7.2b Skewed Population}, bg=#ffffff]
-  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{7.4b Interactive: Repeated 95\% CIs on 7.2b Skewed Population}
+\begin{slide}[id=s18c2, title={7.5 From Confidence Level to Normal Quantile}, bg=#ffffff, layout=flow]
+  \text[id=s18c2-title, size=29, color=#0f172a, bold=true]{7.5 From Confidence Level to Normal Quantile}
+  \text[id=s18c2-sym, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Symmetry of $\mathcal{N}(0, 1)$:} The failure probability $\alpha$ is split equally between the two tails: $$\underbrace{\frac{\alpha}{2}}_{\text{Left tail}} \;+\; \underbrace{1 - \alpha}_{\text{Central region}} \;+\; \underbrace{\frac{\alpha}{2}}_{\text{Right tail}} \;=\; 1$$}
+  \begin{columns}[id=s18c2-row, gap=2]
+    \begin{column}[w=54]
+      \text[id=s18c2-q, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Upper-tail normal quantile $z_{\alpha/2}$:} \\ Defined by $\mathbf{P}(Z > z_{\alpha/2}) = \frac{\alpha}{2}$, so: $$\boxed{\mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha}$$}
+    \end{column}
+    \begin{column}[w=44]
+      \text[id=s18c2-ex, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Example (95\% confidence):} \\ $\alpha = 0.05,\quad \frac{\alpha}{2} = 0.025$ $$z_{0.025} \approx 1.96$$}
+    \end{column}
+  \end{columns}
+  \text[id=s18c2-bound, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Comparing} $\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx \mathbf{P}(|Z| \le z_{\alpha/2})$ connects accuracy ($\varepsilon$), confidence ($z_{\alpha/2}$), and sample size ($n$): $$\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}$$}
+
+  \begin{animations}
+    \anim[id=a1, target=s18c2-q, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s18c2-ex, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s18c2-bound, effect=fade-in-up, trigger=on-click, duration=550]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18c, title={7.6 From Error Tolerance to Confidence Interval}, bg=#ffffff, layout=flow]
+  \text[id=s18c-title, size=29, color=#0f172a, bold=true]{7.6 From Error Tolerance to Confidence Interval}
+  \begin{columns}[id=s18c-row, gap=2]
+    \begin{column}[w=48]
+      \text[id=s18c-n, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Required Sample Size $n$:} \\ Rearranging $\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}$: $$\boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}$$ \textit{Example:} $95\%$ CI ($z_{0.025}=1.96$), $\hat{\sigma}=2.0\text{ mV}$, $\varepsilon=0.5\text{ mV} \implies n \ge 61.47 \to \mathbf{62}$ trials.}
+    \end{column}
+    \begin{column}[w=50]
+      \text[id=s18c-ci, size=16, color=#065f46, bg=#ecfdf5]{\textbf{2. Confidence Interval (CI):} \\ From $\mathbf{P}\!\left(|\bar{X}_n - \mu| \le z_{\alpha/2}\frac{\sigma}{\sqrt{n}}\right) \approx 1 - \alpha$: $$\boxed{\text{CI} = \left[\bar{X}_n - z_{\alpha/2}\frac{\sigma}{\sqrt{n}},\;\; \bar{X}_n + z_{\alpha/2}\frac{\sigma}{\sqrt{n}}\right]}$$}
+    \end{column}
+  \end{columns}
+  \text[id=s18c-freq, size=16, color=#b45309, bg=#fffbeb]{\textbf{Frequentist Interpretation:} A $95\%$ confidence level does \textit{not} mean the fixed true parameter $\mu$ has a $95\%$ probability of lying inside an already calculated interval. It means that if we repeatedly collect samples and construct intervals using this procedure, approximately $95\%$ of those intervals will contain $\mu$.}
+  \text[id=s18c-takeaway, size=16, color=#065f46, bg=#f8fafc, align=center]{\textbf{Why the CLT Matters in Engineering:} It connects \textbf{estimation accuracy ($\varepsilon$)}, \textbf{confidence level ($1-\alpha$)}, and \textbf{sample size ($n$)} into one design framework.}
+
+  \begin{animations}
+    \anim[id=a1, target=s18c-n, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s18c-ci, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s18c-freq, effect=fade-in, trigger=on-click, duration=450]
+    \anim[id=a4, target=s18c-takeaway, effect=fade-in-up, trigger=after-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s18cw, title={7.6b Interactive: CI, Tolerance & Sample Size on 7.2b Population}, bg=#ffffff]
+  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{7.6b Interactive: CI, Tolerance \& Sample Size on 7.2b Population}
   \widget[id=s18cw-widget, x=4, y=14, w=92, h=82]{widget/sample-size-calculator.html}
+\end{slide}
+
+\begin{slide}[id=s19, title={Key Takeaways & Conclusion}, bg=#ffffff, layout=flow]
+  \text[id=s19-title, size=32, color=#0f172a, bold=true]{Key Takeaways \& Conclusion}
+  \vspace[id=s19-v1, h=1]
+  \text[id=s19-k1, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Universality of the Gaussian:} For \textit{any} i.i.d. distribution with finite positive variance ($0 < \sigma^2 < \infty$), standardized sums and sample means converge to a standard normal: $$\frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \xrightarrow{\;d\;} \mathcal{N}(0, 1)$$}
+  \text[id=s19-k2, size=16, color=#1e293b, bg=#f8fafc]{\textbf{2. Why the Proof Works:} Characteristic functions turn convolution into powers; $\ln(\cdot)$ turns powers into sums; Taylor expansion eliminates all moments above order $2$ as $n \to \infty$ ($\ln\varphi_{Z_n}(t) \to -\frac{t^2}{2}$); and \textbf{Lévy's Continuity Theorem} bridges $\varphi_{Z_n}(t) \to e^{-t^2/2}$ back to $\mathcal{N}(0,1)$.}
+  \text[id=s19-k3, size=16, color=#065f46, bg=#ecfdf5]{\textbf{3. Engineering Design Equation:} The CLT links \textbf{accuracy ($\varepsilon$)}, \textbf{confidence ($1-\alpha$)}, and \textbf{sample size ($n$)}: $$\boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}} \qquad \Longleftrightarrow \qquad \boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}$$}
+  \vspace[id=s19-v2, h=1]
+  \text[id=s19-end, size=24, color=#0f172a, bg=#f1f5f9, align=center, bold=true]{Thank You!}
+
+  \begin{animations}
+    \anim[id=a1, target=s19-k1, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s19-k2, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s19-k3, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s19-end, effect=fade-in-up, trigger=on-click, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s20, title={Reading List — Topics Used in This Presentation}, bg=#ffffff]
+  \text[id=s20-title, x=5, y=4, w=90, h=8, size=29, color=#0f172a, bold=true]{Reading List — Topics Used in This Presentation}
+  \text[id=s20-c1, x=5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{1. Taylor Expansion} \\ • Taylor and Maclaurin series \\ • Taylor's theorem and remainder terms \\ • Expansion of complex-valued functions}
+  \text[id=s20-c2, x=5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{2. Asymptotic Notation} \\ • Big-O notation: $O(\cdot)$ \\ • Little-o notation: $o(\cdot)$ \\ • Algebra of asymptotic expressions}
+  \text[id=s20-c3, x=5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{3. Fourier Analysis} \\ • Fourier transform \\ • Convolution theorem \\ • Fourier transform of the Gaussian distribution}
+  \text[id=s20-c4, x=51.5, y=14, w=43.5, h=24.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{4. Characteristic Functions} \\ • Definition and properties \\ • Characteristic function of sums of independent RVs \\ • Relationship between CFs and probability distributions}
+  \text[id=s20-c5, x=51.5, y=41, w=43.5, h=24.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{5. Lévy's Continuity Theorem} \\ • Pointwise convergence of characteristic functions \\ • Continuity at zero \\ • Implications for convergence in distribution}
+  \text[id=s20-c6, x=51.5, y=68, w=43.5, h=24.5, size=15, color=#065f46, bg=#ecfdf5]{\textbf{6. Convergence of Random Variables} \\ • Convergence in distribution \\ • Weak convergence of probability distributions}
 \end{slide}
