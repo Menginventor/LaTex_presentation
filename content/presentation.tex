@@ -159,7 +159,7 @@
 
 \begin{slide}[id=s6, title={Characteristic Function (Fourier)}, bg=#ffffff]
   \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{3.2 Characteristic Function as Fourier Transform}
-  \text[id=s6-def-t, x=6, y=16, w=88, h=8, size=19, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} is the \textbf{Fourier transform} of its PDF $f_X(x)$:}
+  \text[id=s6-def-t, x=6, y=16, w=88.5, h=8, size=19, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} is the \textbf{Fourier transform} of its PDF $f_X(x)$:}
   \eq[id=s6-def-eq, x=4, y=24, w=92, h=15, size=26, color=#1d4ed8]{\varphi_X(t) = \mathbf{E}\!\left[e^{itX}\right] = \int_{-\infty}^{\infty} e^{itx}\,f_X(x)\,dx}
   \eq[id=s6-conv-thm, x=4, y=42, w=92, h=16, size=24, color=#065f46, bg=#ecfdf5]{f_{X+Y} = f_X * f_Y \quad \Longleftrightarrow \quad \varphi_{X+Y}(t) = \mathbf{E}\!\left[e^{itX}e^{itY}\right] = \varphi_X(t)\,\varphi_Y(t)}
   \text[id=s6-gauss, x=6, y=62, w=88, h=27, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Special Gaussian Property:} The characteristic function of a \textbf{Gaussian} is also a \textbf{Gaussian}: $\; \phi(x) = \frac{1}{\sqrt{2\pi}}e^{-x^2/2} \;\Longleftrightarrow\; \varphi_Z(t) = e^{-t^2/2}$.\\ \textbf{Logarithm = Parabola:} Taking the logarithm turns a Gaussian into a pure quadratic parabola: $\; \ln \varphi_Z(t) = -\frac{t^2}{2}$ (why only the 2nd-order Taylor term matters!).}
@@ -231,6 +231,49 @@
     \anim[id=a1, target=s9-eq1, effect=fade-in-up, trigger=on-click, duration=500]
     \anim[id=a2, target=s9-t2, effect=fade-in, trigger=on-click, duration=400]
     \anim[id=a3, target=s9-eq2, effect=fade-in-up, trigger=after-previous, duration=500]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s9m, title={5.1b Experimental: Action Equation Morph}, bg=#ffffff, layout=flow]
+  \text[id=s9m-title, size=30, color=#0f172a, bold=true]{5.1b Experimental: Action Equation Morphing (Click to Morph)}
+  \vspace[id=s9m-v1, h=2]
+  \text[id=s9m-sub, size=19, color=#475569]{Using independence and identical distribution of $Y_1, \dots, Y_n$, click to watch $\mathbf{E}[\cdot]$ move inside $\prod$ and collapse into $[\varphi_Y(t/\sqrt{n})]^n$:}
+  \vspace[id=s9m-v2, h=4]
+  \eq[id=s9m-eq, size=30, color=#1d4ed8, bg=#eff6ff]{
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{E}{\mathbf{E}}\,\m{lb}{\Bigg[}\m{prod}{\prod_{k=1}^{n}} \m{exp}{e^{i\frac{t}{\sqrt{n}}Y_k}}\m{rb}{\Bigg]}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{E}{\mathbf{E}}\,\m{lb}{\Bigg[}\hl{\m{prod}{\prod_{k=1}^{n}}} \m{exp}{e^{i\frac{t}{\sqrt{n}}Y_k}}\m{rb}{\Bigg]}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{prod}{\prod_{k=1}^{n}} \m{E}{\mathbf{E}}\,\m{lb}{\big[}\m{exp}{e^{i\frac{t}{\sqrt{n}}Y_k}}\m{rb}{\big]}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{prod}{\prod_{k=1}^{n}} \hl{\m{E}{\mathbf{E}}\,\m{lb}{\big[}\m{exp}{e^{i\frac{t}{\sqrt{n}}Y_k}}\m{rb}{\big]}}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{prod}{\prod_{k=1}^{n}} \m{lb2}{\Bigg[}\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}\m{rb2}{\Bigg]}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\hl{\m{prod}{\prod_{k=1}^{n}}} \m{lb2}{\Bigg[}\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}\m{rb2}{\Bigg]}
+    \morphstep
+    \m{lhs}{\varphi_{Z_n}(t) =} \;\m{lb2}{\Bigg[}\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}\m{rb2}{\Bigg]}^{\m{prod}{n}}
+  }
+  \vspace[id=s9m-v3, h=3]
+  \text[id=s9m-hint, size=17, color=#065f46, bg=#ecfdf5, align=center]{
+    \textbf{Start:} Express $\varphi_{Z_n}(t)$ as the expectation of a product of exponentials ($e^{a+b}=e^a e^b$).
+    \morphstep
+    \textbf{Next — Independence:} Focus on $\prod_{k=1}^{n}$ inside $\mathbf{E}[\cdot]$. Since $Y_1,\dots,Y_n$ are independent, the product can move outside $\mathbf{E}[\cdot]$.
+    \morphstep
+    \textbf{Step 1 — Independence:} Expectation moves inside the product: $\mathbf{E}[\prod] = \prod\mathbf{E}[\cdot]$.
+    \morphstep
+    \textbf{Next — CF Definition:} Focus on $\mathbf{E}\!\big[e^{i\frac{t}{\sqrt{n}}Y_k}\big]$. By definition, this is the characteristic function $\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)$.
+    \morphstep
+    \textbf{Step 2 — CF Definition:} Replace $\mathbf{E}\!\big[e^{i\frac{t}{\sqrt{n}}Y_k}\big]$ with $\big[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\big]$.
+    \morphstep
+    \textbf{Next — Identical Distribution:} Focus on $\prod_{k=1}^{n}$. Because all $n$ factors are identical, the product collapses into an $n$-th power.
+    \morphstep
+    \textbf{Step 3 — Identical Distribution:} Multiplying $n$ identical copies gives $\big[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\big]^n$.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s9m-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s9m-hint, effect=morph, trigger=with-previous, duration=450]
   \end{animations}
 \end{slide}
 

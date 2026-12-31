@@ -5,15 +5,17 @@ import {
   isEntranceEffect,
   isExitEffect,
 } from '../parser/types';
-import { countEquationLines } from '../utils/latexRender';
+import { countEquationLines, splitMorphStages } from '../utils/latexRender';
 
 export interface ScheduledAnimation extends AnimationStep {
-  /** 1-based click step index (first click for byLine animations) */
+  /** 1-based click step index (first click for byLine/morph animations) */
   clickStep: number;
-  /** Last click step index (equals clickStep unless byLine expands across multiple lines) */
+  /** Last click step index (equals clickStep unless byLine/morph expands across multiple clicks) */
   endClickStep: number;
-  /** Number of lines revealed by this step (1 for normal animations) */
+  /** Number of clicks/lines consumed by this animation step */
   lineCount: number;
+  /** Number of morph stages (for effect === 'morph') */
+  morphStageCount?: number;
   /** Computed delay in ms relative to when this clickStep starts */
   computedDelay: number;
 }
@@ -30,17 +32,30 @@ export interface ElementRenderState {
   revealedLines?: number;
   /** For byLine equation animations: the 1-based line currently fading in */
   enteringLine?: number;
+  /** For action equations (\morphstep + effect=morph): active 0-based stage index */
+  morphStage?: number;
+  /** Transition duration (ms) when morphing to a new stage */
+  morphDuration?: number;
 }
 
-/** Build a map of elementId -> line count for multi-line equations on a slide. */
-export function getSlideLineCounts(elements: SlideElement[]): Record<string, number> {
-  const map: Record<string, number> = {};
+export interface SlideElementCounts {
+  lines: Record<string, number>;
+  morphStages: Record<string, number>;
+}
+
+/** Build maps of elementId -> line count and morph stage count for equations and morphing text on a slide. */
+export function getSlideLineCounts(elements: SlideElement[]): SlideElementCounts {
+  const lines: Record<string, number> = {};
+  const morphStages: Record<string, number> = {};
   for (const el of elements) {
     if (el.type === 'equation') {
-      map[el.id] = countEquationLines(el.content);
+      lines[el.id] = countEquationLines(el.content);
+      morphStages[el.id] = splitMorphStages(el.content).length;
+    } else if (el.type === 'text' && el.content.includes('\\morphstep')) {
+      morphStages[el.id] = splitMorphStages(el.content).length;
     }
   }
-  return map;
+  return { lines, morphStages };
 }
 
 /**
@@ -48,38 +63,47 @@ export function getSlideLineCounts(elements: SlideElement[]): Record<string, num
  */
 export function buildAnimationSchedule(
   animations: AnimationStep[],
-  lineCounts?: Record<string, number>
+  counts?: SlideElementCounts
 ): {
   scheduled: ScheduledAnimation[];
   totalSteps: number;
 } {
   const scheduled: ScheduledAnimation[] = [];
   let currentClickStep = 0;
+  let prevStartClickStep = 0;
   let prevStartDelay = 0;
   let prevEndDelay = 0;
 
   for (let i = 0; i < animations.length; i++) {
     const anim = animations[i];
     let computedDelay = anim.delay;
+    let startClickStep: number;
 
     if (i === 0 || anim.trigger === 'on-click') {
       currentClickStep++;
+      startClickStep = currentClickStep;
       computedDelay = anim.delay;
     } else if (anim.trigger === 'with-previous') {
+      startClickStep = prevStartClickStep;
       computedDelay = prevStartDelay + anim.delay;
-    } else if (anim.trigger === 'after-previous') {
+    } else {
+      startClickStep = currentClickStep;
       computedDelay = prevEndDelay + anim.delay;
     }
 
-    const lines =
-      anim.byLine && isEntranceEffect(anim.effect)
-        ? Math.max(1, lineCounts?.[anim.targetId] ?? 1)
-        : 1;
+    let stepSpan = 1;
+    let morphStageCount: number | undefined;
+    if (anim.effect === 'morph') {
+      morphStageCount = Math.max(1, counts?.morphStages?.[anim.targetId] ?? 1);
+      stepSpan = Math.max(1, morphStageCount - 1);
+    } else if (anim.byLine && isEntranceEffect(anim.effect)) {
+      stepSpan = Math.max(1, counts?.lines?.[anim.targetId] ?? 1);
+    }
 
-    const startClickStep = currentClickStep;
-    const endClickStep = startClickStep + lines - 1;
-    currentClickStep = endClickStep;
+    const endClickStep = startClickStep + stepSpan - 1;
+    currentClickStep = Math.max(currentClickStep, endClickStep);
 
+    prevStartClickStep = startClickStep;
     prevStartDelay = computedDelay;
     prevEndDelay = computedDelay + anim.duration;
 
@@ -87,7 +111,8 @@ export function buildAnimationSchedule(
       ...anim,
       clickStep: startClickStep,
       endClickStep,
-      lineCount: lines,
+      lineCount: stepSpan,
+      morphStageCount,
       computedDelay,
     });
   }
@@ -100,27 +125,22 @@ export function buildAnimationSchedule(
 
 /**
  * Compute every element's visibility and active animation for a given click step.
- * @param elementIds All element IDs on the slide
- * @param animations The slide's animation queue
- * @param currentStep 0 = initial state before first click; 1..totalSteps = after click N
- * @param playTransition True when advancing forward or previewing a step
- * @param lineCounts Optional map of elementId -> line count for byLine equations
  */
 export function computeSlideElementStates(
   elementIds: string[],
   animations: AnimationStep[],
   currentStep: number,
   playTransition: boolean,
-  lineCounts?: Record<string, number>
+  counts?: SlideElementCounts
 ): Record<string, ElementRenderState> {
-  const { scheduled } = buildAnimationSchedule(animations, lineCounts);
+  const { scheduled } = buildAnimationSchedule(animations, counts);
   const states: Record<string, ElementRenderState> = {};
 
   for (const elId of elementIds) {
     const elAnims = scheduled.filter((a) => a.targetId === elId);
 
     // PowerPoint rule: if an element's first animation is an entrance, it starts hidden.
-    // Otherwise (no animations, or only exit animations), it starts visible.
+    // Otherwise (no animations, morph-only, or exit-only), it starts visible.
     let visible = elAnims.length === 0 ? true : !isEntranceEffect(elAnims[0].effect);
     let activeEffect: AnimationEffect | undefined;
     let duration: number | undefined;
@@ -128,8 +148,23 @@ export function computeSlideElementStates(
     let animKey: string | undefined;
     let revealedLines: number | undefined;
     let enteringLine: number | undefined;
+    let morphStage: number | undefined;
+    let morphDuration: number | undefined;
 
     for (const anim of elAnims) {
+      if (anim.effect === 'morph') {
+        const totalStages = anim.morphStageCount ?? 1;
+        if (currentStep < anim.clickStep) {
+          morphStage = 0;
+        } else if (currentStep <= anim.endClickStep) {
+          morphStage = Math.min(totalStages - 1, currentStep - anim.clickStep + 1);
+          morphDuration = playTransition ? anim.duration : 0;
+        } else {
+          morphStage = totalStages - 1;
+        }
+        continue;
+      }
+
       if (anim.byLine && anim.lineCount > 1 && isEntranceEffect(anim.effect)) {
         if (currentStep < anim.clickStep) {
           visible = false;
@@ -141,7 +176,6 @@ export function computeSlideElementStates(
           if (playTransition) {
             enteringLine = lineIdx;
             duration = anim.duration;
-            // Only play container entrance on line 1; subsequent lines fade in cleanly inside the box
             if (lineIdx === 1) {
               activeEffect = anim.effect;
               delay = anim.computedDelay;
@@ -179,6 +213,8 @@ export function computeSlideElementStates(
       animKey,
       revealedLines,
       enteringLine,
+      morphStage,
+      morphDuration,
     };
   }
 

@@ -10,7 +10,8 @@ export type AnimationEffect =
   | 'fade-in-up'
   | 'fade-in-down'
   | 'zoom-in'
-  | 'zoom-out';
+  | 'zoom-out'
+  | 'morph';
 
 export type AnimationTrigger = 'on-click' | 'with-previous' | 'after-previous';
 

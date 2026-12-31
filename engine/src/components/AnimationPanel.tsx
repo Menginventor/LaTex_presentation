@@ -40,6 +40,7 @@ const EFFECT_LABELS: Record<AnimationEffect, string> = {
   'fade-in-down': 'Fade In Down',
   'zoom-in': 'Zoom In',
   'zoom-out': 'Zoom Out',
+  morph: 'Morph (Action Eq)',
 };
 
 export const AnimationPanel: React.FC<AnimationPanelProps> = ({
@@ -159,7 +160,7 @@ export const AnimationPanel: React.FC<AnimationPanelProps> = ({
               previewStep !== null &&
               previewStep >= anim.clickStep &&
               previewStep <= anim.endClickStep;
-            const targetLineCount = lineCounts[anim.targetId] ?? 1;
+            const targetLineCount = lineCounts.lines[anim.targetId] ?? 1;
             return (
               <div
                 key={anim.id}

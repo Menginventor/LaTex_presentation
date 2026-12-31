@@ -38,13 +38,79 @@ export function countEquationLines(latex: string): number {
   return Math.max(1, rows.length);
 }
 
-/** Render a display-mode LaTeX equation using KaTeX (also supports line-by-line reveal for aligned/array blocks) */
+/** Split an action equation into morph stages separated by \morphstep */
+export function splitMorphStages(latex: string): string[] {
+  if (!latex.includes('\\morphstep')) return [latex.trim()];
+  const parts = latex
+    .split(/\\morphstep\b/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+  return parts.length > 0 ? parts : [latex.trim()];
+}
+
+/** Expand \m{key}{body} morph token macros and \hl{body} highlight macros into KaTeX \htmlClass */
+export function expandMorphMacros(input: string): string {
+  if (!input.includes('\\m{') && !input.includes('\\hl{')) return input;
+  let out = '';
+  let i = 0;
+  while (i < input.length) {
+    if (input.startsWith('\\hl{', i)) {
+      const bStart = i + 3;
+      let depth = 0;
+      let k = bStart;
+      for (; k < input.length; k++) {
+        if (input[k] === '{' && input[k - 1] !== '\\') depth++;
+        else if (input[k] === '}' && input[k - 1] !== '\\') {
+          depth--;
+          if (depth === 0) break;
+        }
+      }
+      if (depth === 0) {
+        const inner = expandMorphMacros(input.slice(bStart + 1, k));
+        out += `\\htmlClass{m-hl}{${inner}}`;
+        i = k + 1;
+        continue;
+      }
+    }
+    if (input.startsWith('\\m{', i)) {
+      const kEnd = input.indexOf('}', i + 3);
+      if (kEnd !== -1) {
+        const key = input.slice(i + 3, kEnd).trim().replace(/[^a-zA-Z0-9_-]/g, '');
+        let bStart = kEnd + 1;
+        while (bStart < input.length && /\s/.test(input[bStart])) bStart++;
+        if (input[bStart] === '{') {
+          let depth = 0;
+          let k = bStart;
+          for (; k < input.length; k++) {
+            if (input[k] === '{' && input[k - 1] !== '\\') depth++;
+            else if (input[k] === '}' && input[k - 1] !== '\\') {
+              depth--;
+              if (depth === 0) break;
+            }
+          }
+          if (depth === 0) {
+            const inner = expandMorphMacros(input.slice(bStart + 1, k));
+            out += `\\htmlClass{m-tok m-tok-${key}}{${inner}}`;
+            i = k + 1;
+            continue;
+          }
+        }
+      }
+    }
+    out += input[i++];
+  }
+  return out;
+}
+
+/** Render a display-mode LaTeX equation using KaTeX (supports line-by-line reveal & \morphstep action equations) */
 export function renderEquationHtml(
   latex: string,
-  lineReveal?: { revealedLines?: number; enteringLine?: number }
+  opts?: { revealedLines?: number; enteringLine?: number; morphStage?: number }
 ): string {
   try {
-    let expr = latex.trim();
+    const stages = splitMorphStages(latex);
+    const stageIdx = Math.max(0, Math.min(stages.length - 1, opts?.morphStage ?? 0));
+    let expr = (stages[stageIdx] ?? '').trim();
     if (!expr) {
       return katex.renderToString('\\text{(empty equation)}', {
         displayMode: true,
@@ -63,8 +129,13 @@ export function renderEquationHtml(
       return renderRichTextHtml(expr);
     }
 
+    const hasMorphTokens = expr.includes('\\m{') || expr.includes('\\hl{');
+    if (hasMorphTokens) {
+      expr = expandMorphMacros(expr);
+    }
+
     // If line-by-line reveal is active, tag each row's cells with \htmlClass so KaTeX keeps exact alignment
-    if (lineReveal?.revealedLines !== undefined) {
+    if (opts?.revealedLines !== undefined) {
       const m = expr.match(MULTILINE_ENV_RE);
       if (m) {
         const prefix = m[1];
@@ -75,8 +146,8 @@ export function renderEquationHtml(
           const taggedBody = rows
             .map((row, idx) => {
               const lineNum = idx + 1;
-              const isVisible = lineNum <= lineReveal.revealedLines!;
-              const isEntering = lineReveal.enteringLine === lineNum;
+              const isVisible = lineNum <= opts.revealedLines!;
+              const isEntering = opts.enteringLine === lineNum;
               const cls = isVisible
                 ? isEntering
                   ? 'eq-line eq-line-visible eq-line-entering'
@@ -106,6 +177,7 @@ export function renderEquationHtml(
       displayMode: true,
       throwOnError: false,
       strict: false,
+      trust: hasMorphTokens,
     });
   } catch {
     return `<span class="katex-error">${escapeHtml(latex)}</span>`;
@@ -119,13 +191,23 @@ export function renderEquationHtml(
  * - Line breaks: \\ or newline
  * - Basic LaTeX text macros: \textbf{...}, \textit{...}, \emph{...}, \LaTeX, \&, \%
  */
-export function renderRichTextHtml(input: string): string {
+export function renderRichTextHtml(
+  input: string,
+  opts?: { morphStage?: number }
+): string {
+  let source = input;
+  if (input.includes('\\morphstep')) {
+    const stages = splitMorphStages(input);
+    const stageIdx = Math.max(0, Math.min(stages.length - 1, opts?.morphStage ?? 0));
+    source = stages[stageIdx] ?? '';
+  }
+
   // 1. Extract and render math segments into placeholders first
   //    so text macros like \textbf{Sample Space $\Omega$:} can span across inline math.
   const mathTokens: string[] = [];
   const tokenRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\])+\$)/g;
 
-  const withPlaceholders = input.replace(tokenRegex, (match) => {
+  const withPlaceholders = source.replace(tokenRegex, (match) => {
     const idx = mathTokens.length;
     if (match.startsWith('$$') && match.endsWith('$$') && match.length >= 4) {
       const expr = match.slice(2, -2).trim();

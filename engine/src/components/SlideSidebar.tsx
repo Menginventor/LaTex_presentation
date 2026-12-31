@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Copy, Plus, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from 'lucide-react';
 import type { Slide } from '../parser/types';
 import { SlideStageContent } from './SlideStageContent';
@@ -25,6 +25,23 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
   onToggleDisableSlide,
 }) => {
   const enabledCount = slides.filter((s) => !s.disabled).length;
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const hasCenteredOnceRef = useRef(false);
+
+  useEffect(() => {
+    const el = slideRefs.current[activeSlideIndex];
+    if (!el) return;
+    const raf = requestAnimationFrame(() => {
+      el.scrollIntoView({
+        behavior: hasCenteredOnceRef.current ? 'smooth' : 'auto',
+        block: 'center',
+        inline: 'nearest',
+      });
+      hasCenteredOnceRef.current = true;
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [activeSlideIndex, slides.length]);
+
   return (
     <aside className="slide-sidebar">
       <div className="sidebar-header">
@@ -46,6 +63,9 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
             return (
               <div
                 key={slide.id}
+                ref={(node) => {
+                  slideRefs.current[idx] = node;
+                }}
                 className={`slide-thumb-card ${isActive ? 'active' : ''} ${isDisabled ? 'is-disabled' : ''}`}
                 onClick={() => onSelectSlide(idx)}
               >

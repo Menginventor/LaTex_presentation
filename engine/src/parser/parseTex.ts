@@ -17,6 +17,7 @@ const VALID_EFFECTS: Set<AnimationEffect> = new Set([
   'fade-in-down',
   'zoom-in',
   'zoom-out',
+  'morph',
 ]);
 
 const VALID_TRIGGERS: Set<AnimationTrigger> = new Set([
