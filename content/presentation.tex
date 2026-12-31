@@ -623,7 +623,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17m2, title={5.7b2 Action Equation: Expand n z, -(n/2)z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s17m2, title={5.7b2 Action Equation: Expand n z, -n/2z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
   \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{5.7b2 Action Equation: Expand $n z$, $-\frac{n}{2}z^2$ \& Gaussian Limit}
   \vspace[id=s17m2-v1, h=1]
   \text[id=s17m2-sub, size=18, color=#475569]{Steps 3–5: Expand $n z$, compute $-\frac{n}{2}z^2$, combine $t^4/n$ terms, and take $n \to \infty$:}
@@ -793,7 +793,10 @@
   \text[id=s9b-title, x=6, y=6, w=88, h=10, size=32, color=#0f172a, bold=true]{6.2 Verifying Conditions \& Identifying the Limit}
   \text[id=s9b-def, x=6, y=18, w=88, h=9, size=20, color=#1e293b]{Define the limiting function $\varphi(t) = e^{-t^2/2}$ and verify Lévy's conditions:}
   \text[id=s9b-c1, x=6, y=29, w=88, h=16, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Condition 1 — Continuity at $t = 0$:} The exponential $e^{-t^2/2}$ is continuous everywhere, so $\lim_{t \to 0} e^{-t^2/2} = 1 = \varphi(0)$.}
-  \text[id=s9b-c2, x=6, y=48, w=88, h=17, size=19, color=#1e293b, bg=#f8fafc]{\textbf{Condition 2 — Identify the Limiting Distribution:} For $Z \sim \mathcal{N}(0,1)$, $\varphi_Z(t) = e^{-t^2/2}$. By \textbf{uniqueness} of characteristic functions, $Z \sim \mathcal{N}(0,1)$.}
+  \text[id=s9b-c2, x=6, y=48, w=88, h=17, size=19, color=#1e293b, bg=#f8fafc]{
+    \textbf{Condition 2 — Identify the Limiting Distribution:} 
+    For $Z \sim \mathcal{N}(0,1)$, $\varphi_Z(t) = e^{-t^2/2}$. By \textbf{uniqueness} of characteristic functions, $Z \sim \mathcal{N}(0,1)$.
+  }
   \eq[id=s9b-concl, x=10, y=69, w=80, h=19, size=28, color=#065f46, bg=#ecfdf5]{\boxed{Z_n = \frac{Y_1 + \cdots + Y_n}{\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
 
   \begin{animations}
