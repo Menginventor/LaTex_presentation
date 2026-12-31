@@ -695,46 +695,28 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 fill: 'both',
               });
             } else if (typeof node.animate === 'function' && sizeChanged) {
+              // Use the EXACT same duration, delay, and easing as all neighbor tokens
+              // so brackets shrink/grow and translate in 100% lockstep with text (nothing ever passes anything!)
               const sx = Math.max(0.75, Math.min(1.35, rawSx));
               const sy = Math.max(0.25, Math.min(3.8, rawSy));
-              const scaleDur = Math.round(dur * 1.35);
-              maxAnimDur = Math.max(maxAnimDur, neighborDelay + scaleDur);
-
-              const isShrinking = sy > 1;
-              const keyframes = isShrinking
-                ? [
-                    {
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0,
-                    },
-                    {
-                      transform: `translate(${(dx * 0.72).toFixed(1)}px, ${(dy * 0.72).toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0.2,
-                    },
-                    {
-                      transform: 'translate(0px, 0px) scale(1, 1)',
-                      offset: 1,
-                    },
-                  ]
-                : [
-                    {
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0,
-                    },
-                    {
-                      transform: 'translate(0px, 0px) scale(1, 1)',
-                      offset: 1,
-                    },
-                  ];
-
-              node.animate(keyframes, {
-                duration: scaleDur,
-                delay: neighborDelay,
-                easing: 'cubic-bezier(0.35, 0, 0.2, 1)',
-                fill: 'both',
-              });
-            } else if (typeof node.animate === 'function' && (isExpandingSub || isShrinkingSub)) {
-              // Neighbor tokens hold during Phase 1 on shrinking substitutions, or expand immediately on expanding substitutions
+              node.animate(
+                [
+                  {
+                    transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                  },
+                  {
+                    transform: 'translate(0px, 0px) scale(1, 1)',
+                  },
+                ],
+                {
+                  duration: neighborDur,
+                  delay: neighborDelay,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  fill: 'both',
+                }
+              );
+            } else if (typeof node.animate === 'function') {
+              // Unified Web Animations API glide for all surviving tokens with identical timing & easing
               const sx = Math.max(0.4, Math.min(2.6, rawSx));
               const sy = Math.max(0.4, Math.min(2.6, rawSy));
               node.animate(
