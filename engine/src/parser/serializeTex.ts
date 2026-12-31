@@ -96,6 +96,24 @@ function serializeAnimation(anim: AnimationStep): string {
 }
 
 function serializeSlide(slide: Slide): string {
+  if (slide.kind === 'toc') {
+    const customTitle = slide.title && slide.title !== 'Table of Contents';
+    return customTitle
+      ? `\\tableofcontents[title=${formatOptionValue(slide.title)}]`
+      : '\\tableofcontents';
+  }
+  if (slide.kind === 'section-intro') {
+    return `\\section{${slide.section || slide.title}}`;
+  }
+
+  const prefixLines: string[] = [];
+  if (slide.section === '') {
+    prefixLines.push('\\section*{}');
+  }
+  if (slide.subsection) {
+    prefixLines.push(`\\subsection{${slide.subsection}}`);
+  }
+
   const isFlow = slide.layout === 'flow';
   const slideOpts = [
     `id=${slide.id}`,
@@ -112,7 +130,7 @@ function serializeSlide(slide: Slide): string {
     slideOpts.push('disabled=true');
   }
 
-  const lines: string[] = [`\\begin{slide}[${slideOpts.join(', ')}]`];
+  const lines: string[] = [...prefixLines, `\\begin{slide}[${slideOpts.join(', ')}]`];
 
   let idx = 0;
   while (idx < slide.elements.length) {

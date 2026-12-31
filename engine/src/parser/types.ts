@@ -54,6 +54,8 @@ export interface AnimationStep {
   byLine?: boolean;
 }
 
+export type SlideKind = 'normal' | 'toc' | 'section-intro';
+
 export interface Slide {
   id: string;
   title: string;
@@ -64,6 +66,14 @@ export interface Slide {
   margin?: number;
   /** When true, slide remains editable in studio but is skipped in Presenter Mode */
   disabled?: boolean;
+  /** Structural slide kind: 'normal' (default), 'toc' (\tableofcontents), or 'section-intro' (\section{...}) */
+  kind?: SlideKind;
+  /** LaTeX \section{...} title (or '' for \section*{} to end numbered sections for closing slides) */
+  section?: string;
+  /** Optional LaTeX \subsection{...} heading starting at this slide */
+  subsection?: string;
+  /** Runtime auto-computed section/slide prefix (e.g. "1.2", never serialized to .tex) */
+  autoNumber?: string;
   elements: SlideElement[];
   animations: AnimationStep[];
 }

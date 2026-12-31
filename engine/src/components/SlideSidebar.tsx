@@ -73,8 +73,11 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
                   <span className="slide-num" title={isDisabled ? 'Skipped in Present Mode' : `Page ${displayNum}`}>
                     {displayNum}
                   </span>
-                <span className="slide-title-label" title={slide.title}>
-                  {slide.title}
+                <span
+                  className="slide-title-label"
+                  title={slide.autoNumber ? `${slide.autoNumber} ${slide.title}` : slide.title}
+                >
+                  {slide.autoNumber ? `${slide.autoNumber} ${slide.title}` : slide.title}
                 </span>
                 {isActive && (
                   <div className="slide-thumb-actions" onClick={(e) => e.stopPropagation()}>

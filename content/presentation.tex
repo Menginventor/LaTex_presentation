@@ -11,8 +11,12 @@
   \text[id=s1-disclaimer, x=8, y=92, w=84, h=5, size=11, color=#0f172a, align=center]{\textit{AI Disclaimer: Portions of these slides, interactive visualizations, and formatting were created with AI assistance and reviewed by the presenter.}}
 \end{slide}
 
-\begin{slide}[id=s2, title={1. Random Experiment & Probability Space}, bg=#ffffff]
-  \text[id=s2-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1. Random Experiment \& Probability Space}
+\tableofcontents
+
+\section{Random Experiments & Probability Space}
+
+\begin{slide}[id=s2, title={Random Experiment & Probability Space}, bg=#ffffff]
+  \text[id=s2-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Random Experiment \& Probability Space}
   \text[id=s2-def, x=6, y=21, w=88, h=14, size=22, color=#1e293b]{\textbf{Random Experiment:} A repeatable procedure with well-defined possible outcomes whose exact result is uncertain beforehand.}
   \eq[id=s2-space, x=16, y=39, w=68, h=15, size=34, color=#1d4ed8]{(\Omega, \; \mathcal{F}, \; \mathbf{P})}
   \text[id=s2-items, x=14, y=58, w=72, h=26, size=22, color=#334155, bg=#f8fafc]{\textbf{$\Omega$} — Sample Space (all possible outcomes)\\ \textbf{$\mathcal{F}$} — Event Space (subsets of outcomes)\\ \textbf{$\mathbf{P}$} — Probability Measure (likelihood of each event)}
@@ -23,8 +27,9 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s5, title={1.1 Sample Space (Ω) — 2 Coin Tosses}, bg=#ffffff]
-  \text[id=s5-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.1 Sample Space ($\Omega$) — 2 Coin Tosses}
+\subsection{Sample Space}
+\begin{slide}[id=s5, title={Sample Space (Ω) — 2 Coin Tosses}, bg=#ffffff]
+  \text[id=s5-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Sample Space ($\Omega$) — 2 Coin Tosses}
   \text[id=s5-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{\textbf{Example:} Toss a fair coin twice. Each elementary outcome $\omega$ is an ordered pair $(\text{1st toss}, \text{2nd toss})$:}
   \eq[id=s5-omega, x=10, y=35, w=80, h=18, size=32, color=#1d4ed8]{\Omega = \{HH, \; HT, \; TH, \; TT\}, \qquad |\Omega| = 4}
   \text[id=s5-notes, x=6, y=58, w=88, h=30, size=20, color=#334155, bg=#f8fafc]{\textbf{Mutually Exclusive:} Only one outcome $\omega \in \Omega$ occurs in a single trial.\\ \textbf{Collectively Exhaustive:} Every possible result of the 2 tosses is listed in $\Omega$.\\ \textbf{Order Matters:} $HT$ (Head then Tail) and $TH$ (Tail then Head) are distinct outcomes.}
@@ -35,13 +40,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s5w, title={1.2 Interactive: Sample Space (Ω) & Set Properties}, bg=#ffffff]
-  \text[id=s5w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{1.2 Interactive: Sample Space ($\Omega$) \& Set Properties}
+\begin{slide}[id=s5w, title={Interactive: Sample Space (Ω) & Set Properties}, bg=#ffffff]
+  \text[id=s5w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Sample Space ($\Omega$) \& Set Properties}
   \widget[id=s5w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.1}
 \end{slide}
 
-\begin{slide}[id=s10, title={1.3 Event Space (F) — 2 Coin Tosses}, bg=#ffffff]
-  \text[id=s10-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{1.3 Event Space ($\mathcal{F}$) — 2 Coin Tosses}
+\subsection{Event Space}
+\begin{slide}[id=s10, title={Event Space (F) — 2 Coin Tosses}, bg=#ffffff]
+  \text[id=s10-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Event Space ($\mathcal{F}$) — 2 Coin Tosses}
   \text[id=s10-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{An \textbf{event} is any subset $A \subseteq \Omega$. For a finite sample space, we use the power set $\mathcal{F} = 2^\Omega$ ($2^4 = 16$ events):}
   \text[id=s10-ex, x=6, y=35, w=88, h=30, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Event $A$ ("at least one Head"):} $\; A = \{HH, HT, TH\} \in \mathcal{F}$\\ \textbf{Event $B$ ("exactly one Head"):} $\; B = \{HT, TH\} \in \mathcal{F}$\\ \textbf{Trivial Events:} $\; \emptyset$ (impossible event) and $\Omega$ (certain event) are always in $\mathcal{F}$.}
   \text[id=s10-sigma, x=6, y=70, w=88, h=19, size=19, color=#065f46, bg=#ecfdf5]{
@@ -55,13 +61,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s10w, title={1.4 Interactive: Event Space (F = 2^Ω) & σ-Algebra}, bg=#ffffff]
-  \text[id=s10w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{1.4 Interactive: Event Space ($\mathcal{F} = 2^\Omega$) \& $\sigma$-Algebra}
+\begin{slide}[id=s10w, title={Interactive: Event Space (F = 2^Ω) & σ-Algebra}, bg=#ffffff]
+  \text[id=s10w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Event Space ($\mathcal{F} = 2^\Omega$) \& $\sigma$-Algebra}
   \widget[id=s10w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.2}
 \end{slide}
 
-\begin{slide}[id=s11a, title={1.5 Probability Measure (P) — Kolmogorov Axioms}, bg=#ffffff, layout=flow]
-  \text[id=s11a-title, size=30, color=#0f172a, bold=true]{1.5 Probability Measure ($\mathbf{P}$) — Kolmogorov Axioms}
+\subsection{Probability Measure}
+\begin{slide}[id=s11a, title={Probability Measure (P) — Kolmogorov Axioms}, bg=#ffffff, layout=flow]
+  \text[id=s11a-title, size=30, color=#0f172a, bold=true]{Probability Measure ($\mathbf{P}$) — Kolmogorov Axioms}
   \text[id=s11a-def, size=18, color=#1e293b]{The general probability measure is a function}
   \eq[id=s11a-map, size=25, color=#1d4ed8]{\boxed{\mathbf{P} : \mathcal{F} \longrightarrow [0, 1]}}
   \text[id=s11a-ax, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Satisfying the Kolmogorov Axioms:} \\ \textbf{1. Non-negativity:} $\mathbf{P}(A) \ge 0$ for every event $A \in \mathcal{F}$. \\ \textbf{2. Normalization:} $\mathbf{P}(\Omega) = 1$. \\ \textbf{3. Countable additivity:} For pairwise disjoint events $A_1, A_2, \ldots \in \mathcal{F}$, $$\mathbf{P}\!\left(\bigcup_{i=1}^{\infty} A_i\right) = \sum_{i=1}^{\infty} \mathbf{P}(A_i)$$}
@@ -74,8 +81,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s11, title={1.6 Probability Measure (P) — 2 Coin Tosses (Laplace Case)}, bg=#ffffff]
-  \text[id=s11-title, x=6, y=7, w=88, h=11, size=31, color=#0f172a, bold=true]{1.6 Probability Measure ($\mathbf{P}$) — 2 Coin Tosses (Laplace Case)}
+\begin{slide}[id=s11, title={Probability Measure (P) — 2 Coin Tosses (Laplace Case)}, bg=#ffffff]
+  \text[id=s11-title, x=6, y=7, w=88, h=11, size=31, color=#0f172a, bold=true]{Probability Measure ($\mathbf{P}$) — 2 Coin Tosses (Laplace Case)}
   \text[id=s11-def, x=6, y=19, w=88, h=10, size=21, color=#1e293b]{For a \textbf{fair} coin, all $4$ outcomes are equally likely ($\mathbf{P}(\{\omega\}) = \frac{1}{4}$), giving:}
   \eq[id=s11-eq, x=14, y=29, w=72, h=16, size=30, color=#1d4ed8]{\mathbf{P}(A) = \frac{|A|}{|\Omega|} = \frac{|A|}{4} \qquad \forall\, A \in \mathcal{F}}
   \text[id=s11-calc, x=6, y=49, w=88, h=24, size=20, color=#334155, bg=#f8fafc]{$\mathbf{P}(A) = \mathbf{P}(\{HH, HT, TH\}) = \frac{3}{4}$ — at least one Head\\ $\mathbf{P}(B) = \mathbf{P}(\{HT, TH\}) = \frac{2}{4} = \frac{1}{2}$ — exactly one Head\\ $\mathbf{P}(\emptyset) = 0, \qquad \mathbf{P}(\Omega) = \frac{4}{4} = 1$}
@@ -88,13 +95,16 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s11w, title={1.7 Interactive: Probability Measure (P) & Additivity}, bg=#ffffff]
-  \text[id=s11w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{1.7 Interactive: Probability Measure ($\mathbf{P}$) \& Additivity}
+\begin{slide}[id=s11w, title={Interactive: Probability Measure (P) & Additivity}, bg=#ffffff]
+  \text[id=s11w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Probability Measure ($\mathbf{P}$) \& Additivity}
   \widget[id=s11w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.3}
 \end{slide}
 
-\begin{slide}[id=s3, title={2.1 Random Variable}, bg=#ffffff]
-  \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{2.1 Random Variable}
+\section{Random Variables & Distributions}
+
+\subsection{Random Variables}
+\begin{slide}[id=s3, title={Random Variable}, bg=#ffffff]
+  \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{Random Variable}
   \text[id=s3-def, x=6, y=17, w=88, h=13, size=19, color=#1e293b]{\textbf{Random Variable:} Maps abstract outcomes in $\Omega$ to \textbf{real numbers} $\mathbb{R}$ — enabling \textbf{numerical operations} (sums, averages, scaling) and allowing us to define \textbf{mean} and \textbf{variance}:}
   \eq[id=s3-map, x=14, y=31, w=72, h=11, size=27, color=#1d4ed8]{X : \Omega \longrightarrow \mathbb{R}, \qquad \omega \longmapsto X(\omega)}
   \text[id=s3-rule, x=6, y=44, w=88, h=12, size=19, color=#b45309, bg=#fffbeb]{\textbf{Key Rule:} $\mathbf{P}(\cdot)$ only accepts an \textbf{event} $A \subseteq \Omega$. Writing a random variable inside $\mathbf{P}(\cdot)$ is \textbf{shorthand} for the corresponding event:}
@@ -112,13 +122,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3w, title={2.2 Interactive: Random Variable (X : Ω → R)}, bg=#ffffff]
-  \text[id=s3w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.2 Interactive: Random Variable ($X : \Omega \to \mathbb{R}$)}
+\begin{slide}[id=s3w, title={Interactive: Random Variable (X : Ω → R)}, bg=#ffffff]
+  \text[id=s3w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Random Variable ($X : \Omega \to \mathbb{R}$)}
   \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=2.1}
 \end{slide}
 
-\begin{slide}[id=s3b0, title={2.3 Discrete RVs & PMF (Fair vs. Weighted Die)}, bg=#ffffff]
-  \text[id=s3b0-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.3 Discrete RVs \& PMF (Fair vs. Weighted Die)}
+\subsection{Discrete Random Variables}
+\begin{slide}[id=s3b0, title={Discrete RVs & PMF (Fair vs. Weighted Die)}, bg=#ffffff]
+  \text[id=s3b0-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete RVs \& PMF (Fair vs. Weighted Die)}
   \text[id=s3b0-def, x=5, y=11, w=90, h=9, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Probability Mass Function (PMF):} $\; p_X(x) = \mathbf{P}(X = x)$ assigns probability directly to each discrete value ($\sum_x p_X(x) = 1$). Notice how weighting a die shifts the probabilities and center:}
   \img[id=s3b0-fig, x=5, y=21.5, w=90, h=37]{assets/fair-vs-weighted-die.svg}
   \text[id=s3b0-mom, x=5, y=60, w=90, h=17, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Mean (Center) \& Variance (Spread):} $$\mu = \mathbf{E}[X] = \sum_{x} x\,p_X(x), \qquad \sigma^2 = \operatorname{Var}(X) = \sum_{x} (x - \mu)^2\,p_X(x)$$}
@@ -131,13 +142,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b0w, title={2.4 Interactive: Weighted Die — Face, Weight, Mean & Variance}, bg=#ffffff]
-  \text[id=s3b0w-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{2.4 Interactive: Weighted Die — Face, Weight, Mean \& Variance}
+\begin{slide}[id=s3b0w, title={Interactive: Weighted Die — Face, Weight, Mean & Variance}, bg=#ffffff]
+  \text[id=s3b0w-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Weighted Die — Face, Weight, Mean \& Variance}
   \widget[id=s3b0w-widget, x=4, y=14, w=92, h=82]{widget/weighted-die-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b1c, title={2.5 Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow]
-  \text[id=s3b1c-title, size=29, color=#0f172a, bold=true]{2.5 Shifting \& Scaling a Discrete RV ($aX + b$)}
+\begin{slide}[id=s3b1c, title={Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow]
+  \text[id=s3b1c-title, size=29, color=#0f172a, bold=true]{Shifting \& Scaling a Discrete RV ($aX + b$)}
   \begin{columns}[id=s3b1c-row, gap=2]
     \begin{column}[w=49]
       \text[id=s3b1c-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Adding a Constant ($Y = X + b$):} \\ • PMF shifts by $b$: $\;p_{X+b}(y) = p_X(y - b)$ \\ • Mean shifts: $\;\mathbf{E}[X + b] = \mathbf{E}[X] + b$ \\ • Variance unchanged: $\;\operatorname{Var}(X + b) = \operatorname{Var}(X)$ \\ \textit{1 die $+ 10$:} values $11\text{–}16$, $\mu = 13.5$, $\operatorname{Var} = 2.92$.}
@@ -157,13 +168,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1cw, title={2.6 Interactive: Shifting & Scaling a Single Die (Y = aX + b)}, bg=#ffffff]
-  \text[id=s3b1cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{2.6 Interactive: Shifting \& Scaling a Single Die ($Y = aX + b$)}
+\begin{slide}[id=s3b1cw, title={Interactive: Shifting & Scaling a Single Die (Y = aX + b)}, bg=#ffffff]
+  \text[id=s3b1cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Single Die ($Y = aX + b$)}
   \widget[id=s3b1cw-widget, x=4, y=14, w=92, h=82]{widget/dice-affine-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b, title={2.7 Discrete Addition: Sum of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
-  \text[id=s3b-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.7 Discrete Addition: Sum of $1, 2, 3, 4$ Fair Dice}
+\begin{slide}[id=s3b, title={Discrete Addition: Sum of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
+  \text[id=s3b-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete Addition: Sum of $1, 2, 3, 4$ Fair Dice}
   \text[id=s3b-deriv, x=5, y=10.5, w=90, h=18, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Derivation of Sum PMF ($Z = X + Y$, independent):} Partition $\{X + Y = z\}$ over all values $x$ and apply independence: $$\boxed{p_{X+Y}(z) = \sum_{x} \mathbf{P}(X = x,\; Y = z - x) = \sum_{x} p_X(x)\,p_Y(z - x)} \quad \text{\textit{e.g.} } p_{X_2}(7) = \frac{6}{36} \text{ via } (1,6),\dots,(6,1)$$}
   \img[id=s3b-fig, x=5, y=30, w=90, h=39]{assets/dice-sum-pmf.svg}
   \text[id=s3b-obs, x=5, y=71, w=90, h=22, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Key Observation ($X_n = D_1 + \cdots + D_n$):} Repeating the convolution $n$ times turns a flat uniform distribution ($X_1$) into a triangle ($X_2$) and rapidly into a smooth \textbf{bell curve} ($X_3, X_4$). The distribution becomes increasingly concentrated around its center $\mu = 3.5n$, while the variance of the sum increases linearly: $\operatorname{Var}(X_n) = n \cdot \frac{35}{12}$.}
@@ -175,8 +186,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1, title={2.8 Discrete Product: Product of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
-  \text[id=s3b1-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.8 Discrete Product: Product of $1, 2, 3, 4$ Fair Dice}
+\begin{slide}[id=s3b1, title={Discrete Product: Product of 1, 2, 3, 4 Fair Dice}, bg=#ffffff]
+  \text[id=s3b1-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete Product: Product of $1, 2, 3, 4$ Fair Dice}
   \text[id=s3b1-def, x=5, y=11, w=90, h=9, size=16, color=#1e293b, bg=#f8fafc]{\textbf{What if we multiply instead of add?} Let $P_n = D_1 \cdot D_2 \cdots D_n$ be the \textbf{product} of $1, 2, 3, 4$ independent fair dice ($p_{P_n}(x) = \mathbf{P}(P_n = x)$).}
   \img[id=s3b1-fig, x=5, y=21.5, w=90, h=38]{assets/dice-product-pmf.svg}
   \text[id=s3b1-stats, x=5, y=60.5, w=90, h=16, size=14.5, color=#1e293b, bg=#eff6ff]{\textbf{Mean \& Variance explode multiplicatively:} \\ • $P_1$: $\mu = 3.5$, $\operatorname{Var} = 2.92$ \quad • $P_2$: $\mu = 12.25$, $\operatorname{Var} \approx 80$ \quad • $P_3$: $\mu = 42.9$, $\operatorname{Var} \approx 1650$ \quad • $P_4$: $\mu = 150.1$, $\operatorname{Var} \approx 30{,}394$.}
@@ -189,13 +200,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1w, title={2.9 Interactive: Sum & Product of 1–4 Dice (Custom PMF & Outcomes)}, bg=#ffffff]
-  \text[id=s3b1w-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{2.9 Interactive: Sum \& Product of $1\text{–}4$ Dice (Custom PMF \& Outcomes)}
+\begin{slide}[id=s3b1w, title={Interactive: Sum & Product of 1–4 Dice (Custom PMF & Outcomes)}, bg=#ffffff]
+  \text[id=s3b1w-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: Sum \& Product of $1\text{–}4$ Dice (Custom PMF \& Outcomes)}
   \widget[id=s3b1w-widget, x=4, y=14, w=92, h=82]{widget/dice-sum-product-explorer.html?mode=sum}
 \end{slide}
 
-\begin{slide}[id=s3b1ni, title={2.10 Non-Identical Discrete RVs: Sum & Product}, bg=#ffffff]
-  \text[id=s3b1ni-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.10 Non-Identical Discrete RVs: Sum \& Product}
+\begin{slide}[id=s3b1ni, title={Non-Identical Discrete RVs: Sum & Product}, bg=#ffffff]
+  \text[id=s3b1ni-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Non-Identical Discrete RVs: Sum \& Product}
   \text[id=s3b1ni-def, x=5, y=10.5, w=90, h=9, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Different Distributions:} Let $X$ be a \textbf{fair 4-sided die} ($\mathcal{U}\{1..4\}$) and $Y$ be an independent \textbf{weighted 6-sided die} ($p_Y(6)=0.50$).}
   \img[id=s3b1ni-fig, x=5, y=21, w=90, h=37]{assets/non-identical-sum-product.svg}
   \text[id=s3b1ni-eq, x=5, y=59.5, w=90, h=18, size=15, color=#1e293b, bg=#eff6ff]{\textbf{General Independent Formulas:} $$p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x), \qquad p_{XY}(w) = \sum_{x \mid w} p_X(x)\,p_Y\!\left(\frac{w}{x}\right)$$ $\mathbf{E}[X+Y] = \mu_X + \mu_Y = 7.0$, $\;\operatorname{Var}(X+Y) = \sigma_X^2 + \sigma_Y^2 = 4.50$, $\;\mathbf{E}[XY] = \mu_X\mu_Y = 11.25$.}
@@ -208,8 +219,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1ind, title={2.11 Discrete Independence — Why It Is a Crucial Assumption}, bg=#ffffff]
-  \text[id=s3b1ind-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.11 Discrete Independence — Why It Is a Crucial Assumption}
+\begin{slide}[id=s3b1ind, title={Discrete Independence — Why It Is a Crucial Assumption}, bg=#ffffff]
+  \text[id=s3b1ind-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete Independence — Why It Is a Crucial Assumption}
   \text[id=s3b1ind-def, x=5, y=10.5, w=90, h=13.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Definition of Independence:} $X$ and $Y$ are independent iff knowing $X$ gives zero information about $Y$: $$\boxed{\mathbf{P}(X = x,\; Y = y) = \mathbf{P}(X = x)\,\mathbf{P}(Y = y) \quad \forall\, x, y} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
   \img[id=s3b1ind-fig, x=5, y=25.5, w=90, h=36]{assets/independent-vs-dependent.svg}
   \text[id=s3b1ind-cov, x=5, y=63, w=90, h=14, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Dependent, Covariance Appears:} $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + \mathbf{2\operatorname{Cov}(X, Y)}$$ For $Y = X_1$ (copied die), $\operatorname{Var}(X_1 + Y) = 2.92 + 2.92 + 5.83 = 11.67$ — double the independent variance!}
@@ -222,13 +233,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1indw, title={2.12 Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
-  \text[id=s3b1indw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{2.12 Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}
+\begin{slide}[id=s3b1indw, title={Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
+  \text[id=s3b1indw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}
   \widget[id=s3b1indw-widget, x=4, y=14, w=92, h=82]{widget/independence-2d-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b2, title={2.13 Continuous RVs & Famous PDFs}, bg=#ffffff]
-  \text[id=s3b2-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{2.13 Continuous RVs \& Famous PDFs}
+\subsection{Continuous Random Variables}
+\begin{slide}[id=s3b2, title={Continuous RVs & Famous PDFs}, bg=#ffffff]
+  \text[id=s3b2-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Continuous RVs \& Famous PDFs}
   \text[id=s3b2-intuit, x=5, y=10.5, w=90, h=14, size=14.5, color=#1e293b, bg=#f8fafc]{\textbf{Real-Life Continuous Measurements:} Physical quantities like \textit{sensor voltage, temperature, waiting time, or length} vary continuously over intervals. We describe them with a \textbf{Probability Density Function (PDF)} $f_X(x) \ge 0$, where $\mathbf{P}(a \le X \le b) = \int_a^b f_X(x)\,dx$ and $\int_{-\infty}^{\infty} f_X(x)\,dx = 1$ (point probability $\mathbf{P}(X=x)=0$).}
   \img[id=s3b2-fig, x=5, y=26, w=90, h=33]{assets/famous-pdfs.svg}
   \text[id=s3b2-mom, x=5, y=60.5, w=90, h=17, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Mean (Center) \& Variance (Spread) — Summation $\longrightarrow$ Integration:} $$\mu = \mathbf{E}[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad \sigma^2 = \operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2\,f_X(x)\,dx$$}
@@ -241,8 +253,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2s, title={2.14 Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow]
-  \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{2.14 Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
+\begin{slide}[id=s3b2s, title={Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow]
+  \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
   \begin{columns}[id=s3b2s-row, gap=2]
     \begin{column}[w=49]
       \text[id=s3b2s-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Shifting ($Y = X + b$):} \\ • PDF slides horizontally by $b$: $\;f_{X+b}(y) = f_X(y - b)$ \\ • Shape and height are unchanged \\ • $\mathbf{E}[X + b] = \mathbf{E}[X] + b, \quad \operatorname{Var}(X + b) = \operatorname{Var}(X)$}
@@ -262,13 +274,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2sw, title={2.15 Interactive: Shifting & Scaling a Continuous PDF (Y = aX + b)}, bg=#ffffff]
-  \text[id=s3b2sw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{2.15 Interactive: Shifting \& Scaling a Continuous PDF ($Y = aX + b$)}
+\begin{slide}[id=s3b2sw, title={Interactive: Shifting & Scaling a Continuous PDF (Y = aX + b)}, bg=#ffffff]
+  \text[id=s3b2sw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Continuous PDF ($Y = aX + b$)}
   \widget[id=s3b2sw-widget, x=4, y=14, w=92, h=82]{widget/continuous-affine-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b2op, title={2.16 Sum & Product of Continuous Random Variables}, bg=#ffffff, layout=flow]
-  \text[id=s3b2op-title, size=28, color=#0f172a, bold=true]{2.16 Sum \& Product of Continuous Random Variables}
+\begin{slide}[id=s3b2op, title={Sum & Product of Continuous Random Variables}, bg=#ffffff, layout=flow]
+  \text[id=s3b2op-title, size=28, color=#0f172a, bold=true]{Sum \& Product of Continuous Random Variables}
   \begin{columns}[id=s3b2op-row, gap=2]
     \begin{column}[w=49]
       \text[id=s3b2op-sum, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Sum ($Z = X + Y$, independent) — Convolution:} $$\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}$$ • $\mathbf{E}[X+Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ \\ • $\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ \textit{Example:} $\mathcal{U}(0,1) + \mathcal{U}(0,1)$ is triangular; adding more rapidly becomes a \textbf{Gaussian bell curve}.}
@@ -286,13 +298,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2opw, title={2.17 Interactive: Sum & Product of Continuous Random Variables}, bg=#ffffff]
-  \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{2.17 Interactive: Sum \& Product of Continuous Random Variables}
+\begin{slide}[id=s3b2opw, title={Interactive: Sum & Product of Continuous Random Variables}, bg=#ffffff]
+  \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Sum \& Product of Continuous Random Variables}
   \widget[id=s3b2opw-widget, x=4, y=14, w=92, h=82]{widget/continuous-sum-product-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b2ind, title={2.18 Continuous Independence & Joint Density}, bg=#ffffff, layout=flow]
-  \text[id=s3b2ind-title, size=28, color=#0f172a, bold=true]{2.18 Continuous Independence \& Joint Density}
+\begin{slide}[id=s3b2ind, title={Continuous Independence & Joint Density}, bg=#ffffff, layout=flow]
+  \text[id=s3b2ind-title, size=28, color=#0f172a, bold=true]{Continuous Independence \& Joint Density}
   \text[id=s3b2ind-def, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Continuous Independence:} Continuous RVs $X$ and $Y$ are independent iff their joint PDF factors for all $(x, y) \in \mathbb{R}^2$: $$\boxed{f_{X,Y}(x, y) = f_X(x)\,f_Y(y)} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
   \begin{columns}[id=s3b2ind-row, gap=2]
     \begin{column}[w=49]
@@ -311,13 +323,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2indw, title={2.19 Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
-  \text[id=s3b2indw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{2.19 Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}
+\begin{slide}[id=s3b2indw, title={Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
+  \text[id=s3b2indw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}
   \widget[id=s3b2indw-widget, x=4, y=14, w=92, h=82]{widget/continuous-independence-2d.html}
 \end{slide}
 
-\begin{slide}[id=s3c, title={2.20 Proof: Distribution of X + Y (Discrete Case)}, bg=#ffffff, layout=flow]
-  \text[id=s3c-title, size=29, color=#0f172a, bold=true]{2.20 Proof: Distribution of $X + Y$ (Discrete Case)}
+\subsection{Distribution of Sums (Convolution)}
+\begin{slide}[id=s3c, title={Proof: Distribution of X + Y (Discrete Case)}, bg=#ffffff, layout=flow]
+  \text[id=s3c-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Discrete Case)}
   \text[id=s3c-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Select all events where $X + Y = z$:} Partition the target event $\{X + Y = z\}$ into mutually exclusive (disjoint) pairs $(x, z - x)$ over every possible value $x$: $$\{X + Y = z\} = \bigcup_{x} \{X = x,\; Y = z - x\}$$}
   \text[id=s3c-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Sum the probabilities of all disjoint events} (Kolmogorov additivity): $$\mathbf{P}(X + Y = z) = \sum_{x} \mathbf{P}(X = x,\; Y = z - x)$$}
   \text[id=s3c-s3, size=16.5, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Apply independence} ($\mathbf{P}(X=x, Y=y) = \mathbf{P}(X=x)\,\mathbf{P}(Y=y)$): $$\boxed{p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)}$$}
@@ -330,8 +343,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3c2, title={2.21 Proof: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow]
-  \text[id=s3c2-title, size=29, color=#0f172a, bold=true]{2.21 Proof: Distribution of $X + Y$ (Continuous Case)}
+\begin{slide}[id=s3c2, title={Proof: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow]
+  \text[id=s3c2-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Continuous Case)}
   \text[id=s3c2-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Start from the CDF $\mathbf{P}(X + Y \le z)$:} Integrate the joint density $f_{X,Y}(x, y)$ over the half-plane $\{(x, y) : x + y \le z\}$: $$\mathbf{P}(X + Y \le z) = \iint_{x + y \le z} f_{X,Y}(x, y)\,dy\,dx = \int_{-\infty}^{\infty}\!\int_{-\infty}^{z - x} f_{X,Y}(x, y)\,dy\,dx$$}
   \text[id=s3c2-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Apply independence} ($f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$) and differentiate in $z$: $$f_{X+Y}(z) = \frac{d}{dz}\int_{-\infty}^{\infty} f_X(x)\!\left(\int_{-\infty}^{z - x} f_Y(y)\,dy\right)dx$$}
   \text[id=s3c2-s3, size=17, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Continuous Convolution Formula:} $$\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx = (f_X * f_Y)(z)}$$}
@@ -344,8 +357,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3c2m, title={2.22 Action Equation: Continuous Convolution Proof}, bg=#ffffff, layout=flow]
-  \text[id=s3c2m-title, size=28, color=#0f172a, bold=true]{2.22 Action Equation: Continuous Convolution Proof}
+\begin{slide}[id=s3c2m, title={Equation: Continuous Convolution Proof}, bg=#ffffff, layout=flow]
+  \text[id=s3c2m-title, size=28, color=#0f172a, bold=true]{Equation: Continuous Convolution Proof}
   \vspace[id=s3c2m-v1, h=2]
   \eq[id=s3c2m-eq, size=25, color=#1d4ed8]{
     \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{iint}{\iint_{x+y \le z}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
@@ -432,13 +445,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3cw, title={2.23 Interactive: Visual Proof of X + Y (Discrete & Continuous)}, bg=#ffffff]
-  \text[id=s3cw-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{2.23 Interactive: Visual Proof of $X + Y$ (Discrete \& Continuous)}
+\begin{slide}[id=s3cw, title={Interactive: Visual Proof of X + Y (Discrete & Continuous)}, bg=#ffffff]
+  \text[id=s3cw-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Visual Proof of $X + Y$ (Discrete \& Continuous)}
   \widget[id=s3cw-widget, x=4, y=14, w=92, h=82]{widget/sum-convolution-proof.html}
 \end{slide}
 
-\begin{slide}[id=s3d, title={2.24 Convolution Formula & Bridge to CLT}, bg=#ffffff]
-  \text[id=s3d-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{2.24 Convolution Formula \& Bridge to CLT}
+\begin{slide}[id=s3d, title={Convolution Formula & Bridge to CLT}, bg=#ffffff]
+  \text[id=s3d-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Convolution Formula \& Bridge to CLT}
   \text[id=s3d-intro, x=6, y=16, w=88, h=8, size=19, color=#065f46]{\textbf{Easy — Mean \& Variance:} For independent $X$ and $Y$, mean and variance simply add:}
   \eq[id=s3d-mom, x=6, y=24.5, w=88, h=13, size=24, color=#1d4ed8, bg=#eff6ff]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
   \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Hard — Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}: \\ • \textbf{Discrete (PMF):} $\; p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$ \\ • \textbf{Continuous (PDF):} $\; f_{X+Y}(z) = (f_X * f_Y)(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$}
@@ -451,13 +464,15 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s6d, title={3.1 Interactive: Adding i.i.d. RVs — Mean & Variance vs n}, bg=#ffffff]
-  \text[id=s6d-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.1 Interactive: Adding i.i.d. RVs — Mean \& Variance vs $n$}
+\section{Characteristic Functions & Fourier Domain}
+
+\begin{slide}[id=s6d, title={Interactive: Adding i.i.d. RVs — Mean & Variance vs n}, bg=#ffffff]
+  \text[id=s6d-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{Interactive: Adding i.i.d. RVs — Mean \& Variance vs $n$}
   \widget[id=s6d-widget, x=4, y=14, w=92, h=82]{widget/iid-sum-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s6, title={3.2 Characteristic Function as Fourier Transform}, bg=#ffffff]
-  \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{3.2 Characteristic Function as Fourier Transform}
+\begin{slide}[id=s6, title={Characteristic Function as Fourier Transform}, bg=#ffffff]
+  \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Characteristic Function as Fourier Transform}
   \text[id=s6-def-t, x=6, y=16, w=88.5, h=8, size=19, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} is the \textbf{Fourier transform} of its PDF $f_X(x)$:}
   \eq[id=s6-def-eq, x=4, y=24, w=92, h=15, size=26, color=#1d4ed8]{\varphi_X(t) = \mathbf{E}\!\left[e^{itX}\right] = \int_{-\infty}^{\infty} e^{itx}\,f_X(x)\,dx}
   \eq[id=s6-conv-thm, x=4, y=42, w=92, h=16, size=24, color=#065f46, bg=#ecfdf5]{f_{X+Y} = f_X * f_Y \quad \Longleftrightarrow \quad \varphi_{X+Y}(t) = \mathbf{E}\!\left[e^{itX}e^{itY}\right] = \varphi_X(t)\,\varphi_Y(t)}
@@ -470,8 +485,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s6m, title={3.3 Action Equation: Convolution → Multiplication (Fourier Domain)}, bg=#ffffff, layout=flow]
-  \text[id=s6m-title, size=27, color=#0f172a, bold=true]{3.3 Action Equation: Convolution $\to$ Multiplication (Fourier Domain)}
+\begin{slide}[id=s6m, title={Equation: Convolution → Multiplication (Fourier Domain)}, bg=#ffffff, layout=flow]
+  \text[id=s6m-title, size=27, color=#0f172a, bold=true]{Equation: Convolution $\to$ Multiplication (Fourier Domain)}
   \vspace[id=s6m-v1, h=2]
   \eq[id=s6m-eq, size=23.5, color=#1d4ed8]{
     \m{lhs}{\mathcal{F}\{f_X * f_Y\}(t)} \m{eq}{=} \m{intz}{\int_{-\infty}^{\infty}} \m{ebase}{e}^{\m{it}{it}\m{zvar}{z}}\,\m{fxy}{(f_X * f_Y)(z)}\,\m{dpre}{d}\m{dzvar}{z}
@@ -582,23 +597,25 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s6c, title={3.4 Interactive: Exploring Characteristic Functions}, bg=#ffffff]
-  \text[id=s6c-title, x=5, y=4, w=90, h=9, size=30, color=#0f172a, bold=true]{3.4 Interactive: Exploring Characteristic Functions}
+\begin{slide}[id=s6c, title={Interactive: Exploring Characteristic Functions}, bg=#ffffff]
+  \text[id=s6c-title, x=5, y=4, w=90, h=9, size=30, color=#0f172a, bold=true]{Interactive: Exploring Characteristic Functions}
   \widget[id=s6c-widget, x=4, y=14, w=92, h=82]{widget/cf-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s6e, title={3.5 Interactive: Adding i.i.d. RVs — PDF & CF vs n}, bg=#ffffff]
-  \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{3.5 Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
+\begin{slide}[id=s6e, title={Interactive: Adding i.i.d. RVs — PDF & CF vs n}, bg=#ffffff]
+  \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
   \widget[id=s6e-widget, x=4, y=14, w=92, h=82]{widget/iid-cf-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s6f, title={3.6 Interactive: Taylor Expansion — Gaussian vs ln(Gaussian)}, bg=#ffffff]
-  \text[id=s6f-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{3.6 Interactive: Taylor Expansion — Gaussian vs $\ln(\text{Gaussian})$}
+\begin{slide}[id=s6f, title={Interactive: Taylor Expansion — Gaussian vs ln(Gaussian)}, bg=#ffffff]
+  \text[id=s6f-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Taylor Expansion — Gaussian vs $\ln(\text{Gaussian})$}
   \widget[id=s6f-widget, x=4, y=14, w=92, h=82]{widget/gaussian-log-taylor.html}
 \end{slide}
 
-\begin{slide}[id=s4, title={4. CLT Statement & Standardization}, bg=#ffffff]
-  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{4.  CLT Statement \& Standardization}
+\section{Central Limit Theorem & Standardization}
+
+\begin{slide}[id=s4, title={CLT Statement & Standardization}, bg=#ffffff]
+  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{CLT Statement \& Standardization}
   \text[id=s4-hyp, x=6, y=21, w=88, h=15, size=21, color=#1e293b]{\textbf{Setup:} Repeat the experiment independently $n$ times to obtain i.i.d. random variables $X_1, X_2, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$.}
   \text[id=s4-std-lbl, x=6, y=39, w=88, h=8, size=20, color=#334155]{Center ($-\mu$) and rescale ($\div\sigma$) each variable, then divide the sum by $\sqrt{n}$ to lock mean $= 0$ and variance $= 1$:}
   \eq[id=s4-std-eq, x=4, y=47, w=92, h=19, size=26, color=#1d4ed8]{Y_i = \frac{X_i - \mu}{\sigma}, \qquad \mathbf{E}[Y_i] = 0, \quad \operatorname{Var}(Y_i) = 1, \qquad Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} Y_i}
@@ -613,8 +630,10 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s6b, title={5.1 Step 1: Characteristic Function of Z_n}, bg=#ffffff]
-  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5.1 Step 1: Characteristic Function of $Z_n$}
+\section{Proof via Characteristic Functions & Taylor Expansion}
+
+\begin{slide}[id=s6b, title={Step 1: Characteristic Function of Z_n}, bg=#ffffff, disabled=true]
+  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{Step 1: Characteristic Function of $Z_n$}
   \text[id=s6b-ind-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{Apply the product property to $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k$, where $Y_1, \dots, Y_n$ are \textbf{i.i.d.}:}
   \eq[id=s6b-ind-eq, x=4, y=29, w=92, h=21, size=26, color=#1d4ed8]{\varphi_{Z_n}(t) = \mathbf{E}\!\left[\prod_{k=1}^{n} e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \prod_{k=1}^{n} \mathbf{E}\!\left[e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}
   \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Gaussian characteristic function ($\ln \varphi_Z(t) = -t^2/2$, a parabola):}
@@ -629,8 +648,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9, title={5.2 Step 2: Taking the Logarithm of φ_Z_n(t)}, bg=#ffffff, layout=flow]
-  \text[id=s9-title, size=32, color=#0f172a, bold=true]{5.2 Step 2: Taking the Logarithm of $\varphi_{Z_n}(t)$}
+\begin{slide}[id=s9, title={Step 2: Taking the Logarithm of φ_Z_n(t)}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s9-title, size=32, color=#0f172a, bold=true]{Step 2: Taking the Logarithm of $\varphi_{Z_n}(t)$}
   \vspace[id=s9-v1, h=2]
   \text[id=s9-t1, size=20, color=#1e293b]{Starting from $\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n$, take the natural logarithm of both sides to turn the $n$-th power into multiplication by $n$:}
   \eq[id=s9-eq1, size=26, color=#1d4ed8, bg=#eff6ff]{\ln\!\big(\varphi_{Z_n}(t)\big) = n \ln\!\left(\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right)}
@@ -645,10 +664,10 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9m, title={5.3 Action Equation: Characteristic Function & Logarithm}, bg=#ffffff, layout=flow]
-  \text[id=s9m-title, size=30, color=#0f172a, bold=true]{5.3 Action Equation: Characteristic Function \& Logarithm}
+\begin{slide}[id=s9m, title={Equation: Characteristic Function & Logarithm}, bg=#ffffff, layout=flow]
+  \text[id=s9m-title, size=30, color=#0f172a, bold=true]{Equation: Characteristic Function \& Logarithm}
   \vspace[id=s9m-v1, h=2]
-  \text[id=s9m-sub, size=19, color=#475569]{Click through independence, the CF definition, identical distribution, and taking the logarithm to obtain $\ln(\varphi_{Z_n}(t)) = n\ln(\varphi_Y(t/\sqrt{n}))$:}
+  \text[id=s9m-sub, size=19, color=#475569]{Apply independence, the CF definition, identical distribution, and the logarithm to obtain $\ln(\varphi_{Z_n}(t)) = n\ln(\varphi_Y(t/\sqrt{n}))$:}
   \vspace[id=s9m-v2, h=4]
   \eq[id=s9m-eq, size=29, color=#1d4ed8, bg=#eff6ff]{
     \m{lhs}{\varphi_{Z_n}(t)} \;\m{eq}{=}\; \m{E}{\mathbf{E}}\,\m{lb}{\Bigg[}\m{prod}{\prod_{k=1}^{n}} \m{exp}{e^{i\frac{t}{\sqrt{n}}Y_k}}\m{rb}{\Bigg]}
@@ -700,8 +719,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s13, title={5.4 Taylor Expansion of φ_Y(u) Around u = 0}, bg=#ffffff, layout=flow]
-  \text[id=s13-title, size=32, color=#0f172a, bold=true]{5.4 Taylor Expansion of $\varphi_Y(u)$ Around $u = 0$}
+\begin{slide}[id=s13, title={Taylor Expansion of φ_Y(u) Around u = 0}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s13-title, size=32, color=#0f172a, bold=true]{Taylor Expansion of $\varphi_Y(u)$ Around $u = 0$}
   \vspace[id=s13-v1, h=2]
   \text[id=s13-t1, size=20, color=#1e293b]{Since $u = \frac{t}{\sqrt{n}} \to 0$ as $n \to \infty$, expand $\varphi_Y(u)$ around $u = 0$ (assuming finite moments up to 4th order for illustration):}
   \vspace[id=s13-v2, h=2]
@@ -725,8 +744,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s14, title={5.5 Derivatives of φ_Y(u) at u = 0}, bg=#ffffff, layout=flow]
-  \text[id=s14-title, size=32, color=#0f172a, bold=true]{5.5 Derivatives of $\varphi_Y(u)$ at $u = 0$}
+\begin{slide}[id=s14, title={Derivatives of φ_Y(u) at u = 0}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s14-title, size=32, color=#0f172a, bold=true]{Derivatives of $\varphi_Y(u)$ at $u = 0$}
   \text[id=s14-t1, size=19, color=#1e293b]{Differentiating $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ gives $\varphi_Y^{(k)}(0) = i^k\,\mathbf{E}[Y^k]$:}
   \vspace[id=s14-v1, h=1]
   \eq[id=s14-eq1, size=22, color=#1d4ed8, bg=#f8fafc]{
@@ -755,8 +774,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s15, title={5.6 Substitute Derivatives into φ_Y(u)}, bg=#ffffff, layout=flow]
-  \text[id=s15-title, size=32, color=#0f172a, bold=true]{5.6 Substitute Derivatives into $\varphi_Y(u)$}
+\begin{slide}[id=s15, title={Substitute Derivatives into φ_Y(u)}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s15-title, size=32, color=#0f172a, bold=true]{Substitute Derivatives into $\varphi_Y(u)$}
   \vspace[id=s15-v1, h=2]
   \text[id=s15-t1, size=20, color=#1e293b]{Substituting $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$ into the Taylor expansion yields:}
   \vspace[id=s15-v2, h=2]
@@ -782,8 +801,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s16, title={5.7 Substitute u = t/√n}, bg=#ffffff, layout=flow]
-  \text[id=s16-title, size=32, color=#0f172a, bold=true]{5.7 Substitute $u = t/\sqrt{n}$}
+\begin{slide}[id=s16, title={Substitute u = t/√n}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s16-title, size=32, color=#0f172a, bold=true]{Substitute $u = t/\sqrt{n}$}
   \text[id=s16-t1, size=19, color=#1e293b]{Replacing $u \mapsto \frac{t}{\sqrt{n}}$ (with $\mathbf{E}[Y] = 0$ and $\mathbf{E}[Y^2] = 1$) shows how each higher-order term decays with $n$:}
   \eq[id=s16-eq1, size=22, color=#1d4ed8]{
     \boxed{
@@ -806,10 +825,10 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s16m, title={5.8 Action Equation: Taylor Substitution & Scaling (u = t/√n)}, bg=#ffffff, layout=flow]
-  \text[id=s16m-title, size=29, color=#0f172a, bold=true]{5.8 Action Equation: Taylor Substitution \& Scaling ($u = t/\sqrt{n}$)}
+\begin{slide}[id=s16m, title={Equation: Taylor Substitution & Scaling (u = t/√n)}, bg=#ffffff, layout=flow]
+  \text[id=s16m-title, size=29, color=#0f172a, bold=true]{Equation: Taylor Substitution \& Scaling ($u = t/\sqrt{n}$)}
   \vspace[id=s16m-v1, h=2]
-  \text[id=s16m-sub, size=18, color=#475569]{Click through each substitution one term at a time: derivatives $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$, standardization, and $u = \frac{t}{\sqrt{n}}$:}
+  \text[id=s16m-sub, size=18, color=#475569]{Substitute each derivative $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$, apply standardization, and scale by $u = \frac{t}{\sqrt{n}}$:}
   \vspace[id=s16m-v2, h=4]
   \eq[id=s16m-eq, size=22, color=#1d4ed8, bg=#eff6ff]{
     \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{d0}{\varphi_Y(0)} \m{t1}{+\,\varphi_Y'(0)\,u} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
@@ -905,8 +924,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17, title={5.9 Removing the Log via ln(1 + z) Matching}, bg=#ffffff, layout=flow]
-  \text[id=s17-title, size=31, color=#0f172a, bold=true]{5.9 Removing the Log via $\ln(1 + z)$ Matching}
+\begin{slide}[id=s17, title={Removing the Log via ln(1 + z) Matching}, bg=#ffffff, layout=flow]
+  \text[id=s17-title, size=31, color=#0f172a, bold=true]{Removing the Log via $\ln(1 + z)$ Matching}
   \text[id=s17-t1, size=18, color=#1e293b]{Compare our $\ln\!\big(\varphi_Y(t/\sqrt{n})\big)$ against the series $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$ to identify $z$:}
   \eq[id=s17-eq1, size=19, color=#1d4ed8, bg=#f8fafc]{\ln\!\Big(1 \underbrace{- \frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o(n^{-2})}_{=\; z \;\to\; 0}\Big) = z - \frac{z^2}{2} + O(z^3)}
   \text[id=s17-t2, size=18, color=#1e293b]{Since $-\frac{z^2}{2} = -\frac{t^4}{8n^2} + o(n^{-2})$ and $z^3 = O(n^{-3})$, multiplying by $n$ eliminates $\ln$ on the right:}
@@ -923,8 +942,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17m1, title={5.10 Action Equation: Define z & Apply ln(1 + z)}, bg=#ffffff, layout=flow]
-  \text[id=s17m1-title, size=29, color=#0f172a, bold=true]{5.10 Action Equation: Define $z$ \& Apply $\ln(1 + z)$}
+\begin{slide}[id=s17m1, title={Equation: Define z & Apply ln(1 + z)}, bg=#ffffff, layout=flow]
+  \text[id=s17m1-title, size=29, color=#0f172a, bold=true]{Equation: Define $z$ \& Apply $\ln(1 + z)$}
   \vspace[id=s17m1-v1, h=1]
   \text[id=s17m1-sub, size=18, color=#475569]{Goal: Eliminate $\ln(\cdot)$ using $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} + O(z^4)$ by introducing the variable change $z$:}
   \vspace[id=s17m1-v2, h=2]
@@ -1031,8 +1050,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17m2, title={5.11 Action Equation: Expand n z, -n/2z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
-  \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{5.11 Action Equation: Expand $n z$, $-\frac{n}{2}z^2$ \& Gaussian Limit}
+\begin{slide}[id=s17m2, title={Equation: Expand n z, -n/2 z^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
+  \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{Equation: Expand $n z$, $-\frac{n}{2}z^2$ \& Gaussian Limit}
   \vspace[id=s17m2-v1, h=1]
   \text[id=s17m2-sub, size=18, color=#475569]{Steps 3–5: Expand $n z$, compute $-\frac{n}{2}z^2$, combine $t^4/n$ terms, and take $n \to \infty$:}
   \vspace[id=s17m2-v2, h=2]
@@ -1181,8 +1200,10 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9a, title={6.1 Pointwise Convergence of Characteristic Functions}, bg=#ffffff, layout=flow]
-  \text[id=s9a-title, size=30, color=#0f172a, bold=true]{6.1 Pointwise Convergence of Characteristic Functions}
+\section{Lévy's Continuity Theorem & General CLT}
+
+\begin{slide}[id=s9a, title={Pointwise Convergence of Characteristic Functions}, bg=#ffffff, layout=flow]
+  \text[id=s9a-title, size=30, color=#0f172a, bold=true]{Pointwise Convergence of Characteristic Functions}
   \text[id=s9a-have, size=18, color=#1e293b]{\textbf{Result from Slide 5.11:} For $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^n Y_k$, we derived:}
   \eq[id=s9a-lim, size=24, color=#1d4ed8]{\boxed{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2}}}
   \text[id=s9a-pw, size=18, color=#1e293b]{\textbf{Pointwise convergence:} For every fixed $t \in \mathbb{R}$,}
@@ -1198,8 +1219,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9b, title={6.2 Applying Lévy's Continuity Theorem}, bg=#ffffff]
-  \text[id=s9b-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{6.2 Applying Lévy's Continuity Theorem}
+\begin{slide}[id=s9b, title={Applying Lévy's Continuity Theorem}, bg=#ffffff]
+  \text[id=s9b-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{Applying Lévy's Continuity Theorem}
   \text[id=s9b-thm, x=6, y=11, w=88, h=17, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Lévy's Continuity Theorem:} If a sequence of characteristic functions satisfies $\varphi_{Z_n}(t) \to \varphi(t)$ for every $t \in \mathbb{R}$, and $\varphi(t)$ is \textbf{continuous at $t = 0$}, then $\varphi$ is a characteristic function of some random variable $Z$ and $Z_n \xrightarrow{\,d\,} Z$.}
   \text[id=s9b-c1, x=6, y=30, w=42, h=33, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Condition 1 — Pointwise Convergence} \\ Already established in Slide 6.1: $$\boxed{\forall t \in \mathbb{R},\quad \varphi_{Z_n}(t) \longrightarrow e^{-t^2/2}}$$ \textit{Holds for every fixed $t \in \mathbb{R}$.}}
   \text[id=s9b-c2, x=52, y=30, w=42, h=33, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Condition 2 — Continuity at Zero} \\ Define $\varphi(t) = e^{-t^2/2}$. Then $\varphi(0) = e^0 = 1$ and $\lim_{t \to 0}\varphi(t) = \lim_{t \to 0} e^{-t^2/2} = 1$, so: $$\boxed{\lim_{t \to 0}\varphi(t) = \varphi(0)}$$ \textit{The continuity condition is satisfied.}}
@@ -1212,8 +1233,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s9c, title={6.3 Recovering the General Central Limit Theorem}, bg=#ffffff]
-  \text[id=s9c-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{6.3 Recovering the General Central Limit Theorem}
+\begin{slide}[id=s9c, title={Recovering the General Central Limit Theorem}, bg=#ffffff]
+  \text[id=s9c-title, x=6, y=3, w=88, h=7, size=30, color=#0f172a, bold=true]{Recovering the General Central Limit Theorem}
   \text[id=s9c-top, x=6, y=11, w=88, h=17, size=16, color=#1e293b, bg=#f8fafc]{\textbf{1. General i.i.d. Random Variables:} Let $X_1, \ldots, X_n$ be i.i.d. with $$\boxed{\mathbf{E}[X_i] = \mu, \qquad \operatorname{Var}(X_i) = \sigma^2, \qquad 0 < \sigma^2 < \infty}$$}
   \text[id=s9c-arr1, x=24, y=28.5, w=52, h=4, size=15, color=#475569, align=center]{$\downarrow$ \textit{Standardize each random variable}}
   \text[id=s9c-mid, x=6, y=33, w=88, h=19, size=16, color=#1e293b, bg=#eff6ff]{\textbf{2. Affine Transformation:} Define $$\boxed{Y_i = \frac{X_i - \mu}{\sigma}} \quad \Longrightarrow \quad \mathbf{E}[Y_i] = 0,\quad \operatorname{Var}(Y_i) = 1,\quad Y_i \text{ remain i.i.d.}$$}
@@ -1252,8 +1273,10 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18a, title={7.1 How Many Samples Sizes Are Enough?}, bg=#ffffff, layout=flow]
-  \text[id=s18a-title, size=30, color=#0f172a, bold=true]{7.1 How Many Samples Sizes Are Enough?}
+\section{Engineering Application: Sample Size & Confidence Intervals}
+
+\begin{slide}[id=s18a, title={How Many Samples Sizes Are Enough?}, bg=#ffffff, layout=flow]
+  \text[id=s18a-title, size=30, color=#0f172a, bold=true]{How Many Samples Sizes Are Enough?}
   \vspace[id=s18a-v1, h=1]
   \text[id=s18a-q, size=18, color=#1d4ed8, bg=#eff6ff, align=center, bold=true]{Core Question: How many measurements are enough to estimate an unknown physical quantity's mean $\mu$ and spread $\sigma$?}
   \vspace[id=s18a-v2, h=1]
@@ -1270,8 +1293,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18b, title={7.2 From the CLT to the Distribution of the Sample Mean}, bg=#ffffff, layout=flow]
-  \text[id=s18b-title, size=29, color=#0f172a, bold=true]{7.2 From the CLT to the Distribution of the Sample Mean}
+\begin{slide}[id=s18b, title={From the CLT to the Distribution of the Sample Mean}, bg=#ffffff, layout=flow]
+  \text[id=s18b-title, size=29, color=#0f172a, bold=true]{From the CLT to the Distribution of the Sample Mean}
   \vspace[id=s18b-v1, h=1]
   \begin{columns}[id=s18b-row1, gap=2]
     \begin{column}[w=49]
@@ -1299,13 +1322,13 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18bw, title={7.3 Interactive: Skewed Double-Hump — Calculated vs. Simulated X̄ₙ}, bg=#ffffff]
-  \text[id=s18bw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{7.3 Interactive: Skewed Double-Hump — Calculated vs. Simulated $\bar{X}_n$}
+\begin{slide}[id=s18bw, title={Interactive: Skewed Double-Hump — Calculated vs. Simulated X̄ₙ}, bg=#ffffff]
+  \text[id=s18bw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{Interactive: Skewed Double-Hump — Calculated vs. Simulated $\bar{X}_n$}
   \widget[id=s18bw-widget, x=4, y=14, w=92, h=82]{widget/sample-mean-simulator.html}
 \end{slide}
 
-\begin{slide}[id=s18c0, title={7.4 From Estimation Error to Confidence Level}, bg=#ffffff, layout=flow]
-  \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{7.4 From Estimation Error to Confidence Level}
+\begin{slide}[id=s18c0, title={From Estimation Error to Confidence Level}, bg=#ffffff, layout=flow]
+  \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{From Estimation Error to Confidence Level}
   \text[id=s18c0-s1, size=17, color=#1e293b, bg=#f8fafc]{\textbf{1. Define the estimation goal:} Estimate the population mean $\mu$ using $\bar{X}_n$ while keeping the error within a tolerance $\varepsilon$: $\;\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon)$.}
   \text[id=s18c0-s2, size=17, color=#1e293b]{\textbf{2. Introduce the desired confidence:} Choose an acceptable failure probability $\alpha$. Because success and failure are complementary events:}
   \eq[id=s18c0-eq1, size=18, color=#1d4ed8]{\underbrace{\mathbf{P}(|\bar{X}_n - \mu| > \varepsilon)}_{\text{Failure probability }\alpha} \;+\; \underbrace{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon)}_{\text{Success probability }1-\alpha} \;=\; 1 \quad \Longrightarrow \quad \boxed{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha}}
@@ -1326,8 +1349,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18c1, title={7.5 From Sampling Distribution to Standard Normal}, bg=#ffffff, layout=flow]
-  \text[id=s18c1-title, size=29, color=#0f172a, bold=true]{7.5 From Sampling Distribution to Standard Normal}
+\begin{slide}[id=s18c1, title={From Sampling Distribution to Standard Normal}, bg=#ffffff, layout=flow]
+  \text[id=s18c1-title, size=29, color=#0f172a, bold=true]{From Sampling Distribution to Standard Normal}
   \text[id=s18c1-clt, size=17, color=#1e293b, bg=#f8fafc]{\textbf{Recall the CLT:} For sufficiently large $n$, $$Z_n = \frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1) \qquad \Longrightarrow \qquad Z_n \approx Z, \quad Z \sim \mathcal{N}(0, 1)$$}
   \text[id=s18c1-sub, size=17, color=#1e293b]{\textbf{Standardize the estimation error} inside $\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \approx 1 - \alpha$:}
   \eq[id=s18c1-eq, size=19, color=#1d4ed8, bg=#eff6ff]{\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon) \;=\; \mathbf{P}\!\left(\left|\frac{\bar{X}_n - \mu}{\sigma / \sqrt{n}}\right| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \;\approx\; \mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right)}
@@ -1342,8 +1365,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18c2, title={7.6 From Confidence Level to Normal Quantile}, bg=#ffffff]
-  \text[id=s18c2-title, x=5, y=3, w=90, h=6.5, size=28, color=#0f172a, bold=true]{7.6 From Confidence Level to Normal Quantile}
+\begin{slide}[id=s18c2, title={From Confidence Level to Normal Quantile}, bg=#ffffff]
+  \text[id=s18c2-title, x=5, y=3, w=90, h=6.5, size=28, color=#0f172a, bold=true]{From Confidence Level to Normal Quantile}
   \img[id=s18c2-fig, x=5, y=11, w=44, h=43]{assets/normal-quantile-shaded.svg}
   \text[id=s18c2-q, x=51, y=11, w=44, h=43, size=14, color=#1e293b, bg=#eff6ff]{\textbf{Finding the Quantile $z_{\alpha/2}$:} \\ Symmetry gives $\mathbf{P}(Z \le z_{\alpha/2}) = 1 - \frac{\alpha}{2}$, so: $$\boxed{z_{\alpha/2} = \Phi^{-1}\!\left(1 - \frac{\alpha}{2}\right)}, \quad \Phi(z) = \int_{-\infty}^{z} \frac{e^{-u^2/2}}{\sqrt{2\pi}}\,du$$ Look up $1 - \frac{\alpha}{2}$ in a $z$-table or inverse-CDF (\textit{e.g.} NORM.S.INV / norm.ppf): \\ • $90\%\;(\alpha=0.10) \to \Phi^{-1}(0.95) \approx 1.645$ \\ • $95\%\;(\alpha=0.05) \to \Phi^{-1}(0.975) \approx \mathbf{1.960}$ \\ • $99\%\;(\alpha=0.01) \to \Phi^{-1}(0.995) \approx 2.576$}
   \text[id=s18c2-bound, x=5, y=57, w=90, h=34, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Comparing} $\mathbf{P}\!\left(|Z| \le \frac{\varepsilon\sqrt{n}}{\sigma}\right) \approx \mathbf{P}(|Z| \le z_{\alpha/2}) = 1 - \alpha$ connects accuracy ($\varepsilon$), confidence ($z_{\alpha/2}$), and sample size ($n$): $$\boxed{\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}} \qquad \Longleftrightarrow \qquad \boxed{\varepsilon \ge z_{\alpha/2}\frac{\sigma}{\sqrt{n}}}$$}
@@ -1354,8 +1377,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18c, title={7.7 From Error Tolerance to Confidence Interval}, bg=#ffffff, layout=flow]
-  \text[id=s18c-title, size=29, color=#0f172a, bold=true]{7.7 From Error Tolerance to Confidence Interval}
+\begin{slide}[id=s18c, title={From Error Tolerance to Confidence Interval}, bg=#ffffff, layout=flow]
+  \text[id=s18c-title, size=29, color=#0f172a, bold=true]{From Error Tolerance to Confidence Interval}
   \begin{columns}[id=s18c-row, gap=2]
     \begin{column}[w=48]
       \text[id=s18c-n, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Required Sample Size $n$:} \\ Rearranging $\frac{\varepsilon\sqrt{n}}{\sigma} \ge z_{\alpha/2}$: $$\boxed{n \ge \left(\frac{z_{\alpha/2}\,\sigma}{\varepsilon}\right)^2}$$ \textit{Example:} $95\%$ CI ($z_{0.025}=1.96$), $\hat{\sigma}=2.0\text{ mV}$, $\varepsilon=0.5\text{ mV} \implies n \ge 61.47 \to \mathbf{62}$ trials.}
@@ -1375,10 +1398,12 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s18cw, title={7.8 Interactive: CI, Tolerance & Sample Size Explorer}, bg=#ffffff]
-  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{7.8 Interactive: CI, Tolerance \& Sample Size Explorer}
+\begin{slide}[id=s18cw, title={Interactive: CI, Tolerance & Sample Size Explorer}, bg=#ffffff]
+  \text[id=s18cw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: CI, Tolerance \& Sample Size Explorer}
   \widget[id=s18cw-widget, x=4, y=14, w=92, h=82]{widget/sample-size-calculator.html}
 \end{slide}
+
+\section*{}
 
 \begin{slide}[id=s19, title={Key Takeaways & Conclusion}, bg=#ffffff, layout=flow]
   \begin{columns}[id=s19-head, gap=2]

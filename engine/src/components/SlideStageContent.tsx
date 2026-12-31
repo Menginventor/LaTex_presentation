@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Slide, SlideElement } from '../parser/types';
+import { findSlideTitleElement } from '../parser/slideTitle';
 import type { ElementRenderState, ScheduledAnimation } from '../engine/animationEngine';
 import { SlideElementView } from './SlideElementView';
 
@@ -95,6 +96,8 @@ export const SlideStageContent: React.FC<SlideStageContentProps> = ({
   const floatElements = isFlowSlide ? slide.elements.filter((el) => Boolean(el.float)) : slide.elements;
 
   const flowChunks = isFlowSlide ? buildFlowChunks(flowElements) : [];
+  const titleElId =
+    !slide.kind || slide.kind === 'normal' ? findSlideTitleElement(slide.elements)?.id : undefined;
 
   const renderEl = (el: SlideElement, isFlowItem: boolean) => {
     const badges = scheduledAnimations
@@ -107,6 +110,7 @@ export const SlideStageContent: React.FC<SlideStageContentProps> = ({
         element={el}
         scale={scale}
         renderState={elementStates?.[el.id]}
+        autoNumberPrefix={el.id === titleElId ? slide.autoNumber : undefined}
         isEditorMode={isEditorMode}
         isFlowItem={isFlowItem}
         isSelected={selectedElementId === el.id}

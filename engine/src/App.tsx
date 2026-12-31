@@ -26,6 +26,7 @@ import type {
 import { parseTexDeck } from './parser/parseTex';
 import { serializeTexDeck } from './parser/serializeTex';
 import { deriveSlideTitle, extractPlainTitle, findSlideTitleElement } from './parser/slideTitle';
+import { resolveDeckStructure } from './parser/structure';
 import {
   buildAnimationSchedule,
   getAutoContinueDelay,
@@ -195,7 +196,7 @@ export const App: React.FC = () => {
 
       setTexSource(nextTex);
       if (opts?.parsedDeck) {
-        setDeck(opts.parsedDeck);
+        setDeck(resolveDeckStructure(opts.parsedDeck));
         setParseWarnings(opts.warnings ?? []);
       } else {
         const parsed = parseTexDeck(nextTex);

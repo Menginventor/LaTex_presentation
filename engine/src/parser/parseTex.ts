@@ -10,6 +10,7 @@ import type {
   TextAlign,
 } from './types';
 import { deriveSlideTitle } from './slideTitle';
+import { resolveDeckStructure } from './structure';
 
 const VALID_EFFECTS: Set<AnimationEffect> = new Set([
   'fade-in',
@@ -392,15 +393,95 @@ export function parseTexDeck(source: string): ParseResult {
   const slides: Slide[] = [];
   let cursor = 0;
   let slideIdx = 0;
+  let tocIdx = 0;
+  let secIdx = 0;
+  let pendingSectionEnd = false;
+  let pendingSubsection: string | undefined = undefined;
+  const defaultBg = theme === 'dark' ? '#0f172a' : '#ffffff';
+
+  const TOKEN_RE = /\\(begin\{slide\}|tableofcontents\b|section\*|section\b|subsection\b)/g;
 
   while (cursor < clean.length) {
-    const startToken = '\\begin{slide}';
-    const startPos = clean.indexOf(startToken, cursor);
-    if (startPos === -1) break;
+    TOKEN_RE.lastIndex = cursor;
+    const m = TOKEN_RE.exec(clean);
+    if (!m) break;
 
-    let pos = startPos + startToken.length;
+    const tok = m[1];
+    let pos = m.index + m[0].length;
     while (pos < clean.length && /\s/.test(clean[pos])) pos++;
 
+    if (tok === 'tableofcontents') {
+      let tocOpts: Record<string, string> = {};
+      if (clean[pos] === '[') {
+        const optBlock = readBalanced(clean, pos, '[', ']');
+        if (optBlock) {
+          tocOpts = parseOptions(optBlock.content);
+          pos = optBlock.endIndex;
+        }
+      }
+      tocIdx++;
+      slides.push({
+        id: tocIdx === 1 ? 'toc' : `toc-${tocIdx}`,
+        title: tocOpts.title || 'Table of Contents',
+        bg: tocOpts.bg || defaultBg,
+        layout: 'canvas',
+        kind: 'toc',
+        elements: [],
+        animations: [],
+      });
+      cursor = pos;
+      continue;
+    }
+
+    if (tok === 'section*') {
+      if (clean[pos] === '{') {
+        const arg = readBalanced(clean, pos, '{', '}');
+        if (arg) pos = arg.endIndex;
+      }
+      pendingSectionEnd = true;
+      pendingSubsection = undefined;
+      cursor = pos;
+      continue;
+    }
+
+    if (tok === 'section') {
+      if (clean[pos] === '{') {
+        const arg = readBalanced(clean, pos, '{', '}');
+        if (arg) {
+          const secTitle = arg.content.trim();
+          pos = arg.endIndex;
+          secIdx++;
+          pendingSectionEnd = false;
+          pendingSubsection = undefined;
+          slides.push({
+            id: `sec-${secIdx}`,
+            title: secTitle,
+            bg: defaultBg,
+            layout: 'canvas',
+            kind: 'section-intro',
+            section: secTitle,
+            elements: [],
+            animations: [],
+          });
+        }
+      }
+      cursor = pos;
+      continue;
+    }
+
+    if (tok === 'subsection') {
+      if (clean[pos] === '{') {
+        const arg = readBalanced(clean, pos, '{', '}');
+        if (arg) {
+          pendingSubsection = arg.content.trim();
+          pos = arg.endIndex;
+        }
+      }
+      cursor = pos;
+      continue;
+    }
+
+    // tok === 'begin{slide}'
     let slideOpts: Record<string, string> = {};
     if (clean[pos] === '[') {
       const optBlock = readBalanced(clean, pos, '[', ']');
@@ -424,14 +505,18 @@ export function parseTexDeck(source: string): ParseResult {
     slides.push({
       id: slideOpts.id || `s${slideIdx + 1}`,
       title: derivedTitle,
-      bg: slideOpts.bg || (theme === 'dark' ? '#0f172a' : '#ffffff'),
+      bg: slideOpts.bg || defaultBg,
       layout: slideOpts.layout === 'flow' ? 'flow' : 'canvas',
       margin: slideOpts.margin ? num(slideOpts.margin, 6) : 6,
       disabled: bool(slideOpts.disabled, false),
+      section: pendingSectionEnd ? '' : undefined,
+      subsection: pendingSubsection,
       elements,
       animations,
     });
 
+    pendingSectionEnd = false;
+    pendingSubsection = undefined;
     slideIdx++;
     cursor = endPos + endToken.length;
   }
@@ -441,14 +526,14 @@ export function parseTexDeck(source: string): ParseResult {
     slides.push({
       id: 's1',
       title: 'Slide 1',
-      bg: theme === 'dark' ? '#0f172a' : '#ffffff',
+      bg: defaultBg,
       elements: [],
       animations: [],
     });
   }
 
   return {
-    deck: { formatVersion, title, theme, slides },
+    deck: resolveDeckStructure({ formatVersion, title, theme, slides }),
     warnings,
   };
 }

@@ -24,6 +24,8 @@ interface SlideElementViewProps {
   element: SlideElement;
   scale: number;
   renderState?: ElementRenderState;
+  /** Optional runtime auto-number prefix prepended to slide title text (e.g. "1.2") */
+  autoNumberPrefix?: string;
   /** When true, always show element (dimmed if currently hidden in animation preview) */
   isEditorMode?: boolean;
   /** When true, render as a relative LaTeX flow block instead of absolute coordinates */
@@ -44,6 +46,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   element,
   scale,
   renderState,
+  autoNumberPrefix,
   isEditorMode = false,
   isFlowItem = false,
   isSelected = false,
@@ -69,7 +72,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       return renderEquationHtml(element.content, opts);
     }
     if (element.type === 'text') {
-      return renderRichTextHtml(element.content, {
+      const contentWithPrefix =
+        autoNumberPrefix && !element.content.trim().startsWith(autoNumberPrefix)
+          ? `${autoNumberPrefix} ${element.content}`
+          : element.content;
+      return renderRichTextHtml(contentWithPrefix, {
         morphStage: renderState?.morphStage,
       });
     }
@@ -77,6 +84,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   }, [
     element.type,
     element.content,
+    autoNumberPrefix,
     renderState?.revealedLines,
     renderState?.enteringLine,
     renderState?.morphStage,
