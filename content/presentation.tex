@@ -187,7 +187,7 @@
 \end{slide}
 
 \begin{slide}[id=s4, title={Theorem & Standardization}, bg=#ffffff]
-  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{4.1 CLT Statement \& Standardization}
+  \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{4.  CLT Statement \& Standardization}
   \text[id=s4-hyp, x=6, y=21, w=88, h=15, size=21, color=#1e293b]{\textbf{Setup:} Repeat the experiment independently $n$ times to obtain i.i.d. random variables $X_1, X_2, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$.}
   \text[id=s4-std-lbl, x=6, y=39, w=88, h=8, size=20, color=#334155]{Center ($-\mu$) and rescale ($\div\sigma$) each variable, then divide the sum by $\sqrt{n}$ to lock mean $= 0$ and variance $= 1$:}
   \eq[id=s4-std-eq, x=4, y=47, w=92, h=19, size=26, color=#1d4ed8]{Y_i = \frac{X_i - \mu}{\sigma}, \qquad \mathbf{E}[Y_i] = 0, \quad \operatorname{Var}(Y_i) = 1, \qquad Z_n = \frac{1}{\sqrt{n}}\sum_{i=1}^{n} Y_i}
@@ -203,7 +203,7 @@
 \end{slide}
 
 \begin{slide}[id=s6b, title={Step 1: CF of Normalized Sum}, bg=#ffffff]
-  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5. Step 1: Characteristic Function of $Z_n$}
+  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{5.1 Step 1: Characteristic Function of $Z_n$}
   \text[id=s6b-ind-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{Apply the product property to $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k$, where $Y_1, \dots, Y_n$ are \textbf{i.i.d.}:}
   \eq[id=s6b-ind-eq, x=4, y=29, w=92, h=21, size=26, color=#1d4ed8]{\varphi_{Z_n}(t) = \mathbf{E}\!\left[\prod_{k=1}^{n} e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \prod_{k=1}^{n} \mathbf{E}\!\left[e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}
   \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Gaussian characteristic function ($\ln \varphi_Z(t) = -t^2/2$, a parabola):}
@@ -219,7 +219,7 @@
 \end{slide}
 
 \begin{slide}[id=s9, title={5.1 Log of Characteristic Function}, bg=#ffffff, layout=flow]
-  \text[id=s9-title, size=32, color=#0f172a, bold=true]{5.1 Step 2: Taking the Logarithm of $\varphi_{Z_n}(t)$}
+  \text[id=s9-title, size=32, color=#0f172a, bold=true]{5.2 Step 2: Taking the Logarithm of $\varphi_{Z_n}(t)$}
   \vspace[id=s9-v1, h=2]
   \text[id=s9-t1, size=20, color=#1e293b]{Starting from $\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n$, take the natural logarithm of both sides to turn the $n$-th power into multiplication by $n$:}
   \eq[id=s9-eq1, size=26, color=#1d4ed8, bg=#eff6ff]{\ln\!\big(\varphi_{Z_n}(t)\big) = n \ln\!\left(\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right)}
@@ -235,7 +235,7 @@
 \end{slide}
 
 \begin{slide}[id=s13, title={5.2 Taylor Expansion Around u = 0}, bg=#ffffff, layout=flow]
-  \text[id=s13-title, size=32, color=#0f172a, bold=true]{5.2 Taylor Expansion of $\varphi_Y(u)$ Around $u = 0$}
+  \text[id=s13-title, size=32, color=#0f172a, bold=true]{5.3 Taylor Expansion of $\varphi_Y(u)$ Around $u = 0$}
   \vspace[id=s13-v1, h=2]
   \text[id=s13-t1, size=20, color=#1e293b]{Since $u = \frac{t}{\sqrt{n}} \to 0$ as $n \to \infty$, expand $\varphi_Y(u)$ around $u = 0$ (assuming finite moments up to 4th order for illustration):}
   \vspace[id=s13-v2, h=2]
@@ -260,7 +260,7 @@
 \end{slide}
 
 \begin{slide}[id=s14, title={5.3 Derivatives of CF at u = 0}, bg=#ffffff, layout=flow]
-  \text[id=s14-title, size=32, color=#0f172a, bold=true]{5.3 Derivatives of $\varphi_Y(u)$ at $u = 0$}
+  \text[id=s14-title, size=32, color=#0f172a, bold=true]{5.4 Derivatives of $\varphi_Y(u)$ at $u = 0$}
   \text[id=s14-t1, size=19, color=#1e293b]{Differentiating $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ gives $\varphi_Y^{(k)}(0) = i^k\,\mathbf{E}[Y^k]$:}
   \vspace[id=s14-v1, h=1]
   \eq[id=s14-eq1, size=22, color=#1d4ed8, bg=#f8fafc]{
@@ -281,7 +281,7 @@
 \end{slide}
 
 \begin{slide}[id=s15, title={5.4 Substitute Derivatives into Expansion}, bg=#ffffff, layout=flow]
-  \text[id=s15-title, size=32, color=#0f172a, bold=true]{5.4 Substitute Derivatives into $\varphi_Y(u)$}
+  \text[id=s15-title, size=32, color=#0f172a, bold=true]{5.5 Substitute Derivatives into $\varphi_Y(u)$}
   \vspace[id=s15-v1, h=2]
   \text[id=s15-t1, size=20, color=#1e293b]{Substituting $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$ into the Taylor expansion yields:}
   \vspace[id=s15-v2, h=2]
@@ -308,7 +308,7 @@
 \end{slide}
 
 \begin{slide}[id=s16, title={5.5 Substitute u = t / sqrt(n)}, bg=#ffffff, layout=flow]
-  \text[id=s16-title, size=32, color=#0f172a, bold=true]{5.5 Substitute $u = \frac{t}{\sqrt{n}}$}
+  \text[id=s16-title, size=32, color=#0f172a, bold=true]{5.6 Substitute $u = \frac{t}{\sqrt{n}}$}
   \text[id=s16-t1, size=19, color=#1e293b]{Replacing $u \mapsto \frac{t}{\sqrt{n}}$ (with $\mathbf{E}[Y] = 0$ and $\mathbf{E}[Y^2] = 1$) shows how each higher-order term decays with $n$:}
   \eq[id=s16-eq1, size=22, color=#1d4ed8]{
     \boxed{
@@ -332,7 +332,7 @@
 \end{slide}
 
 \begin{slide}[id=s17, title={5.6 Removing the Log via ln(1+z) Matching}, bg=#ffffff, layout=flow]
-  \text[id=s17-title, size=31, color=#0f172a, bold=true]{5.6 Removing the Log via $\ln(1 + z)$ Matching}
+  \text[id=s17-title, size=31, color=#0f172a, bold=true]{5.7 Removing the Log via $\ln(1 + z)$ Matching}
   \text[id=s17-t1, size=18, color=#1e293b]{Compare our $\ln\!\big(\varphi_Y(t/\sqrt{n})\big)$ against the series $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$ to identify $z$:}
   \eq[id=s17-eq1, size=19, color=#1d4ed8, bg=#f8fafc]{\ln\!\Big(1 \underbrace{- \frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o(n^{-2})}_{=\; z \;\to\; 0}\Big) = z - \frac{z^2}{2} + O(z^3)}
   \text[id=s17-t2, size=18, color=#1e293b]{Since $-\frac{z^2}{2} = -\frac{t^4}{8n^2} + o(n^{-2})$ and $z^3 = O(n^{-3})$, multiplying by $n$ eliminates $\ln$ on the right:}
