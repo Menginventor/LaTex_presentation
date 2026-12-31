@@ -1,13 +1,19 @@
 import {
   type AnimationEffect,
   type AnimationStep,
+  type SlideElement,
   isEntranceEffect,
   isExitEffect,
 } from '../parser/types';
+import { countEquationLines } from '../utils/latexRender';
 
 export interface ScheduledAnimation extends AnimationStep {
-  /** 1-based click step index */
+  /** 1-based click step index (first click for byLine animations) */
   clickStep: number;
+  /** Last click step index (equals clickStep unless byLine expands across multiple lines) */
+  endClickStep: number;
+  /** Number of lines revealed by this step (1 for normal animations) */
+  lineCount: number;
   /** Computed delay in ms relative to when this clickStep starts */
   computedDelay: number;
 }
@@ -20,12 +26,30 @@ export interface ElementRenderState {
   delay?: number;
   /** Unique key to retrigger CSS animation cleanly */
   animKey?: string;
+  /** For byLine equation animations: how many lines (1..N) are currently revealed */
+  revealedLines?: number;
+  /** For byLine equation animations: the 1-based line currently fading in */
+  enteringLine?: number;
+}
+
+/** Build a map of elementId -> line count for multi-line equations on a slide. */
+export function getSlideLineCounts(elements: SlideElement[]): Record<string, number> {
+  const map: Record<string, number> = {};
+  for (const el of elements) {
+    if (el.type === 'equation') {
+      map[el.id] = countEquationLines(el.content);
+    }
+  }
+  return map;
 }
 
 /**
  * Group a slide's linear animation queue into PowerPoint-style click steps.
  */
-export function buildAnimationSchedule(animations: AnimationStep[]): {
+export function buildAnimationSchedule(
+  animations: AnimationStep[],
+  lineCounts?: Record<string, number>
+): {
   scheduled: ScheduledAnimation[];
   totalSteps: number;
 } {
@@ -47,12 +71,23 @@ export function buildAnimationSchedule(animations: AnimationStep[]): {
       computedDelay = prevEndDelay + anim.delay;
     }
 
+    const lines =
+      anim.byLine && isEntranceEffect(anim.effect)
+        ? Math.max(1, lineCounts?.[anim.targetId] ?? 1)
+        : 1;
+
+    const startClickStep = currentClickStep;
+    const endClickStep = startClickStep + lines - 1;
+    currentClickStep = endClickStep;
+
     prevStartDelay = computedDelay;
     prevEndDelay = computedDelay + anim.duration;
 
     scheduled.push({
       ...anim,
-      clickStep: currentClickStep,
+      clickStep: startClickStep,
+      endClickStep,
+      lineCount: lines,
       computedDelay,
     });
   }
@@ -69,14 +104,16 @@ export function buildAnimationSchedule(animations: AnimationStep[]): {
  * @param animations The slide's animation queue
  * @param currentStep 0 = initial state before first click; 1..totalSteps = after click N
  * @param playTransition True when advancing forward or previewing a step
+ * @param lineCounts Optional map of elementId -> line count for byLine equations
  */
 export function computeSlideElementStates(
   elementIds: string[],
   animations: AnimationStep[],
   currentStep: number,
-  playTransition: boolean
+  playTransition: boolean,
+  lineCounts?: Record<string, number>
 ): Record<string, ElementRenderState> {
-  const { scheduled } = buildAnimationSchedule(animations);
+  const { scheduled } = buildAnimationSchedule(animations, lineCounts);
   const states: Record<string, ElementRenderState> = {};
 
   for (const elId of elementIds) {
@@ -89,8 +126,35 @@ export function computeSlideElementStates(
     let duration: number | undefined;
     let delay: number | undefined;
     let animKey: string | undefined;
+    let revealedLines: number | undefined;
+    let enteringLine: number | undefined;
 
     for (const anim of elAnims) {
+      if (anim.byLine && anim.lineCount > 1 && isEntranceEffect(anim.effect)) {
+        if (currentStep < anim.clickStep) {
+          visible = false;
+          revealedLines = 0;
+        } else if (currentStep <= anim.endClickStep) {
+          visible = true;
+          const lineIdx = currentStep - anim.clickStep + 1;
+          revealedLines = lineIdx;
+          if (playTransition) {
+            enteringLine = lineIdx;
+            duration = anim.duration;
+            // Only play container entrance on line 1; subsequent lines fade in cleanly inside the box
+            if (lineIdx === 1) {
+              activeEffect = anim.effect;
+              delay = anim.computedDelay;
+              animKey = `${anim.id}-step-${currentStep}`;
+            }
+          }
+        } else {
+          visible = true;
+          revealedLines = anim.lineCount;
+        }
+        continue;
+      }
+
       if (anim.clickStep < currentStep) {
         if (isEntranceEffect(anim.effect)) visible = true;
         if (isExitEffect(anim.effect)) visible = false;
@@ -113,6 +177,8 @@ export function computeSlideElementStates(
       duration,
       delay,
       animKey,
+      revealedLines,
+      enteringLine,
     };
   }
 

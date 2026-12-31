@@ -3,6 +3,7 @@ import type { Slide, SlideElement } from '../parser/types';
 import {
   buildAnimationSchedule,
   computeSlideElementStates,
+  getSlideLineCounts,
 } from '../engine/animationEngine';
 import { SlideStageContent } from './SlideStageContent';
 
@@ -53,7 +54,8 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const { scheduled } = buildAnimationSchedule(slide.animations);
+  const lineCounts = getSlideLineCounts(slide.elements);
+  const { scheduled } = buildAnimationSchedule(slide.animations, lineCounts);
 
   const elementStates =
     previewStep !== null
@@ -61,7 +63,8 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
           slide.elements.map((e) => e.id),
           slide.animations,
           previewStep,
-          playTransition
+          playTransition,
+          lineCounts
         )
       : undefined;
 

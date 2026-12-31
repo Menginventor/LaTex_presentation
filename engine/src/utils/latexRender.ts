@@ -7,8 +7,42 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;');
 }
 
-/** Render a display-mode LaTeX equation using KaTeX (also handles mixed text + \[...\] / $...$ gracefully) */
-export function renderEquationHtml(latex: string): string {
+const MULTILINE_ENV_RE =
+  /^([\s\S]*?\\begin\{(aligned|alignedat|gathered|array)\}(?:\{[^}]*\})?)([\s\S]*?)(\\end\{\2\}[\s\S]*)$/;
+
+/** Split the body of an aligned/array environment into rows, keeping any \\[dim] separator. */
+function splitAlignedRows(body: string): { text: string; sep: string }[] {
+  const rows: { text: string; sep: string }[] = [];
+  const re = /\\\\(?:\s*\[[^\]]*\])?/g;
+  let lastIdx = 0;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(body)) !== null) {
+    rows.push({ text: body.slice(lastIdx, match.index), sep: match[0] });
+    lastIdx = match.index + match[0].length;
+  }
+  const tail = body.slice(lastIdx);
+  if (tail.trim().length > 0) {
+    rows.push({ text: tail, sep: '' });
+  }
+  return rows.filter((r) => r.text.trim().length > 0);
+}
+
+/** Count logical lines inside a multi-line equation environment (returns 1 for single-line equations). */
+export function countEquationLines(latex: string): number {
+  let expr = latex.trim();
+  if (expr.startsWith('\\[') && expr.endsWith('\\]')) expr = expr.slice(2, -2).trim();
+  else if (expr.startsWith('$$') && expr.endsWith('$$') && expr.length >= 4) expr = expr.slice(2, -2).trim();
+  const m = expr.match(MULTILINE_ENV_RE);
+  if (!m) return 1;
+  const rows = splitAlignedRows(m[3]);
+  return Math.max(1, rows.length);
+}
+
+/** Render a display-mode LaTeX equation using KaTeX (also supports line-by-line reveal for aligned/array blocks) */
+export function renderEquationHtml(
+  latex: string,
+  lineReveal?: { revealedLines?: number; enteringLine?: number }
+): string {
   try {
     let expr = latex.trim();
     if (!expr) {
@@ -28,6 +62,46 @@ export function renderEquationHtml(latex: string): string {
       // Note: ignore `\\[8pt]` row-spacing syntax (preceded by `\`) and raw `\begin{...}` environments.
       return renderRichTextHtml(expr);
     }
+
+    // If line-by-line reveal is active, tag each row's cells with \htmlClass so KaTeX keeps exact alignment
+    if (lineReveal?.revealedLines !== undefined) {
+      const m = expr.match(MULTILINE_ENV_RE);
+      if (m) {
+        const prefix = m[1];
+        const body = m[3];
+        const suffix = m[4];
+        const rows = splitAlignedRows(body);
+        if (rows.length > 1) {
+          const taggedBody = rows
+            .map((row, idx) => {
+              const lineNum = idx + 1;
+              const isVisible = lineNum <= lineReveal.revealedLines!;
+              const isEntering = lineReveal.enteringLine === lineNum;
+              const cls = isVisible
+                ? isEntering
+                  ? 'eq-line eq-line-visible eq-line-entering'
+                  : 'eq-line eq-line-visible'
+                : 'eq-line eq-line-hidden';
+              // Split row on unescaped & and wrap each non-empty cell
+              const cells = row.text.split(/(?<!\\)&/).map((cell) => {
+                const t = cell.trim();
+                if (!t || t === '\\hline') return cell;
+                return `\\htmlClass{${cls}}{${t}}`;
+              });
+              return cells.join(' & ') + row.sep;
+            })
+            .join('\n');
+
+          return katex.renderToString(`${prefix}\n${taggedBody}\n${suffix}`, {
+            displayMode: true,
+            throwOnError: false,
+            strict: false,
+            trust: true,
+          });
+        }
+      }
+    }
+
     return katex.renderToString(expr, {
       displayMode: true,
       throwOnError: false,

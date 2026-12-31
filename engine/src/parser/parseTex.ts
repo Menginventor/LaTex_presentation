@@ -182,6 +182,7 @@ function parseAnimationsBlock(block: string, warnings: string[]): AnimationStep[
       trigger,
       duration: Math.max(50, num(opts.duration, 500)),
       delay: Math.max(0, num(opts.delay, 0)),
+      byLine: bool(opts.byLine, false),
     });
   }
 

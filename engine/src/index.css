@@ -1602,3 +1602,32 @@ button {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* Line-by-line Equation Reveal */
+.eq-line-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.eq-line-visible {
+  opacity: 1;
+}
+
+.eq-line-entering {
+  animation: lpFadeIn 420ms ease both;
+}
+
+.anim-byline-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.anim-byline-row input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}

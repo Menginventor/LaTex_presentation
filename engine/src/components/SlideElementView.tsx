@@ -57,13 +57,17 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 }) => {
   const renderedHtml = useMemo(() => {
     if (element.type === 'equation') {
-      return renderEquationHtml(element.content);
+      const reveal =
+        renderState?.revealedLines !== undefined
+          ? { revealedLines: renderState.revealedLines, enteringLine: renderState.enteringLine }
+          : undefined;
+      return renderEquationHtml(element.content, reveal);
     }
     if (element.type === 'text') {
       return renderRichTextHtml(element.content);
     }
     return '';
-  }, [element.type, element.content]);
+  }, [element.type, element.content, renderState?.revealedLines, renderState?.enteringLine]);
 
   const isVisible = renderState ? renderState.visible : true;
   const activeEffect = renderState?.activeEffect;

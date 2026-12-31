@@ -4,6 +4,7 @@ import type { PresentationDeck } from '../parser/types';
 import {
   buildAnimationSchedule,
   computeSlideElementStates,
+  getSlideLineCounts,
 } from '../engine/animationEngine';
 import { SlideStageContent } from './SlideStageContent';
 
@@ -56,7 +57,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
   }, [onExit]);
 
   const slide = deck.slides[slideIndex] || deck.slides[0];
-  const { totalSteps } = buildAnimationSchedule(slide.animations);
+  const lineCounts = React.useMemo(() => getSlideLineCounts(slide.elements), [slide.elements]);
+  const { totalSteps } = buildAnimationSchedule(slide.animations, lineCounts);
 
   const next = useCallback(() => {
     if (step < totalSteps) {
@@ -75,7 +77,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
       setPlayTransition(false);
     } else if (pos > 0) {
       const prevSlide = deck.slides[enabledIndices[pos - 1]];
-      const prevTotal = buildAnimationSchedule(prevSlide.animations).totalSteps;
+      const prevCounts = getSlideLineCounts(prevSlide.elements);
+      const prevTotal = buildAnimationSchedule(prevSlide.animations, prevCounts).totalSteps;
       setPos((p) => p - 1);
       setStep(prevTotal);
       setPlayTransition(false);
@@ -164,7 +167,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
     slide.elements.map((e) => e.id),
     slide.animations,
     step,
-    playTransition
+    playTransition,
+    lineCounts
   );
 
   return (

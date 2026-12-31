@@ -89,6 +89,9 @@ function serializeAnimation(anim: AnimationStep): string {
   if (anim.delay > 0) {
     opts.push(`delay=${Math.round(anim.delay)}`);
   }
+  if (anim.byLine) {
+    opts.push('byLine=true');
+  }
   return `    \\anim[${opts.join(', ')}]`;
 }
 

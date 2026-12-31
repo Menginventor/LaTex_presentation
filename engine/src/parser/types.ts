@@ -49,6 +49,8 @@ export interface AnimationStep {
   trigger: AnimationTrigger;
   duration: number; // ms
   delay: number; // ms
+  /** When true on a multi-line equation, reveals one line per click */
+  byLine?: boolean;
 }
 
 export interface Slide {

@@ -19,7 +19,7 @@ import type {
   Slide,
 } from '../parser/types';
 import { isEntranceEffect } from '../parser/types';
-import { buildAnimationSchedule } from '../engine/animationEngine';
+import { buildAnimationSchedule, getSlideLineCounts } from '../engine/animationEngine';
 
 interface AnimationPanelProps {
   slide: Slide;
@@ -53,7 +53,8 @@ export const AnimationPanel: React.FC<AnimationPanelProps> = ({
   onSelectElement,
   onSetPreviewStep,
 }) => {
-  const { scheduled, totalSteps } = buildAnimationSchedule(slide.animations);
+  const lineCounts = getSlideLineCounts(slide.elements);
+  const { scheduled, totalSteps } = buildAnimationSchedule(slide.animations, lineCounts);
 
   const getElementLabel = (targetId: string) => {
     const el = slide.elements.find((e) => e.id === targetId);
@@ -154,7 +155,11 @@ export const AnimationPanel: React.FC<AnimationPanelProps> = ({
         <div className="anim-queue-list">
           {scheduled.map((anim, index) => {
             const isEntrance = isEntranceEffect(anim.effect);
-            const isCurrentPreview = previewStep !== null && anim.clickStep === previewStep;
+            const isCurrentPreview =
+              previewStep !== null &&
+              previewStep >= anim.clickStep &&
+              previewStep <= anim.endClickStep;
+            const targetLineCount = lineCounts[anim.targetId] ?? 1;
             return (
               <div
                 key={anim.id}
@@ -163,7 +168,11 @@ export const AnimationPanel: React.FC<AnimationPanelProps> = ({
               >
                 <div className="anim-item-top">
                   <span className={`step-badge ${isEntrance ? 'in' : 'out'}`}>
-                    {anim.trigger === 'on-click' || index === 0 ? anim.clickStep : '↳'}
+                    {anim.trigger === 'on-click' || index === 0
+                      ? anim.endClickStep > anim.clickStep
+                        ? `${anim.clickStep}-${anim.endClickStep}`
+                        : anim.clickStep
+                      : '↳'}
                   </span>
                   <span className="anim-target-name" title={getElementLabel(anim.targetId)}>
                     {getElementLabel(anim.targetId)}
@@ -234,6 +243,18 @@ export const AnimationPanel: React.FC<AnimationPanelProps> = ({
                     }
                   />
                 </div>
+                {isEntrance && targetLineCount > 1 && (
+                  <label className="anim-byline-row" onClick={(e) => e.stopPropagation()}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(anim.byLine)}
+                      onChange={(e) =>
+                        onUpdateAnimation(anim.id, { byLine: e.target.checked })
+                      }
+                    />
+                    <span>Fade in line by line ({targetLineCount} lines)</span>
+                  </label>
+                )}
               </div>
             );
           })}
