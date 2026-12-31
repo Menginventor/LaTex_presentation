@@ -106,6 +106,15 @@ export const App: React.FC = () => {
     setTimeout(() => setSaveMessage(''), 2600);
   }, []);
 
+  // Disable default browser right-click context menu across the presentation app
+  useEffect(() => {
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener('contextmenu', onContextMenu);
+    return () => window.removeEventListener('contextmenu', onContextMenu);
+  }, []);
+
   // Load initial deck from content/presentation.tex
   useEffect(() => {
     let mounted = true;

@@ -398,6 +398,105 @@
   \end{animations}
 \end{slide}
 
+\begin{slide}[id=s16m, title={5.6b Action Equation: Taylor Substitution & Scaling (u = t/√n)}, bg=#ffffff, layout=flow]
+  \text[id=s16m-title, size=29, color=#0f172a, bold=true]{5.6b Action Equation: Taylor Substitution \& Scaling ($u = \frac{t}{\sqrt{n}}$)}
+  \vspace[id=s16m-v1, h=2]
+  \text[id=s16m-sub, size=18, color=#475569]{Click through each substitution one term at a time: derivatives $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$, standardization, and $u = \frac{t}{\sqrt{n}}$:}
+  \vspace[id=s16m-v2, h=4]
+  \eq[id=s16m-eq, size=22, color=#1d4ed8, bg=#eff6ff]{
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{d0}{\varphi_Y(0)} \m{t1}{+\,\varphi_Y'(0)\,u} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \hl{\m{d0}{\varphi_Y(0)}} \m{t1}{+\,\varphi_Y'(0)\,u} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t1}{+\,\varphi_Y'(0)\,u} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \hl{\m{t1}{+\,\varphi_Y'(0)\,u}} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \hl{\m{t2}{+\,\frac{\varphi_Y''(0)}{2!}\,u^2}} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \hl{\m{t3}{+\,\frac{\varphi_Y'''(0)}{3!}\,u^3}} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \hl{\m{t4}{+\,\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4}} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\m{u0}{u}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\big(}\hl{\m{u0}{u}}\m{rp}{\big)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{t2b}{-\,\frac{u^2}{2}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \hl{\m{t2b}{-\,\frac{u^2}{2}}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \hl{\m{t3b}{-\,\frac{i\,\mathbf{E}[Y^3]}{6}\,u^3}} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{e3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{e3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \hl{\m{t4b}{+\,\frac{\mathbf{E}[Y^4]}{24}\,u^4}} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{e3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{e4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o(u^4)}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{e3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{e4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \hl{\m{rem}{+\,o(u^4)}}
+    \morphstep
+    \m{lhs}{\varphi_Y}\!\m{lp}{\Bigg(}\m{s0}{\frac{t}{\sqrt{n}}}\m{rp}{\Bigg)} \m{eq}{=} \m{c0}{1} \m{e2}{-\,\frac{t^2}{2n}} \m{e3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{e4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem2}{+\,o\!\left(\frac{1}{n^2}\right)}
+  }
+  \vspace[id=s16m-v3, h=3]
+  \text[id=s16m-hint, size=17, color=#065f46, bg=#ecfdf5, align=center]{
+    4th-order Taylor expansion of $\varphi_Y(u)$ around $u = 0$.
+    \morphstep
+    $\varphi_Y(0) = \mathbf{E}[e^0] = 1$.
+    \morphstep
+    Constant term becomes $1$.
+    \morphstep
+    $\mathbf{E}[Y] = 0 \implies \varphi_Y'(0) = i\,\mathbf{E}[Y] = 0$.
+    \morphstep
+    Linear term vanishes.
+    \morphstep
+    $\mathbf{E}[Y^2] = 1 \implies \varphi_Y''(0) = -\mathbf{E}[Y^2] = -1$.
+    \morphstep
+    Quadratic term becomes $-\frac{u^2}{2}$.
+    \morphstep
+    $\varphi_Y'''(0) = -i\,\mathbf{E}[Y^3]$ and $3! = 6$.
+    \morphstep
+    Cubic term substituted.
+    \morphstep
+    $\varphi_Y^{(4)}(0) = \mathbf{E}[Y^4]$ and $4! = 24$.
+    \morphstep
+    Quartic term substituted. Next: set $u = \frac{t}{\sqrt{n}}$.
+    \morphstep
+    Substitute $u = \frac{t}{\sqrt{n}}$.
+    \morphstep
+    LHS scaled to $\frac{t}{\sqrt{n}}$.
+    \morphstep
+    $u^2 = \frac{t^2}{n}$.
+    \morphstep
+    Quadratic term scales as $O(n^{-1})$.
+    \morphstep
+    $u^3 = \frac{t^3}{n^{3/2}}$.
+    \morphstep
+    Cubic term decays as $O(n^{-3/2})$.
+    \morphstep
+    $u^4 = \frac{t^4}{n^2}$.
+    \morphstep
+    Quartic term decays as $O(n^{-2})$.
+    \morphstep
+    $u^4 = O(n^{-2})$.
+    \morphstep
+    Done: quadratic is $O(n^{-1})$; higher terms are $O(n^{-3/2})$ or smaller.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s16m-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s16m-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
+\end{slide}
+
 \begin{slide}[id=s17, title={5.7 Removing the Log via ln(1 + z) Matching}, bg=#ffffff, layout=flow]
   \text[id=s17-title, size=31, color=#0f172a, bold=true]{5.7 Removing the Log via $\ln(1 + z)$ Matching}
   \text[id=s17-t1, size=18, color=#1e293b]{Compare our $\ln\!\big(\varphi_Y(t/\sqrt{n})\big)$ against the series $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$ to identify $z$:}
@@ -416,9 +515,214 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s17b, title={5.7 Interactive Substitution (Experimental): Visual Derivation}, bg=#ffffff, disabled=true]
-  \text[id=s17b-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{5.7 Interactive Substitution (Experimental): Visual Derivation}
-  \widget[id=s17b-widget, x=4, y=14, w=92, h=82]{widget/interactive-substitution.html}
+\begin{slide}[id=s17m1, title={5.7b1 Action Equation: Define z_n & Apply ln(1 + z_n)}, bg=#ffffff, layout=flow]
+  \text[id=s17m1-title, size=29, color=#0f172a, bold=true]{5.7b1 Action Equation: Define $z_n$ \& Apply $\ln(1 + z_n)$}
+  \vspace[id=s17m1-v1, h=1]
+  \text[id=s17m1-sub, size=18, color=#475569]{Goal: Eliminate $\ln(\cdot)$ using $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$ by introducing the variable change $z_n$:}
+  \vspace[id=s17m1-v2, h=2]
+  \eq[id=s17m1-eq, size=21, color=#1d4ed8, bg=#eff6ff]{
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\hl{\m{phi}{\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)}}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\m{one}{1} \m{q2}{-\,\frac{t^2}{2n}} \m{q3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{q4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o\!\left(\frac{1}{n^2}\right)}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\hl{\m{lnR}{\ln}}\m{lp}{\Bigg(}\m{one}{1} \m{q2}{-\,\frac{t^2}{2n}} \m{q3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{q4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o\!\left(\frac{1}{n^2}\right)}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\Bigg(}\m{one}{1} \hl{\m{q2}{-\,\frac{t^2}{2n}} \m{q3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3} \m{q4}{+\,\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4} \m{rem}{+\,o\!\left(\frac{1}{n^2}\right)}}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lnR}{\ln}\m{lp}{\big(}\m{one}{1} \m{plus}{+} \m{zn}{z_n}\m{rp}{\big)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\hl{\m{lnR}{\ln}\m{lp}{\big(}\m{one}{1} \m{plus}{+} \m{zn}{z_n}\m{rp}{\big)}}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{n}{n}\,\m{lp}{\Bigg(}\m{zn}{z_n} \m{z2}{-\,\frac{z_n^2}{2}} \m{z3}{+\,\frac{z_n^3}{3} - \cdots}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{n}{n}}\,\m{lp}{\Bigg(}\m{zn}{z_n} \m{z2}{-\,\frac{z_n^2}{2}} \m{z3}{+\,\frac{z_n^3}{3} - \cdots}\m{rp}{\Bigg)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{nz1}{n z_n} \m{nz2}{-\,\frac{n}{2}z_n^2} \m{nz3}{+\,\frac{n}{3}z_n^3 - \cdots}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{nz1}{n z_n} \m{nz2}{-\,\frac{n}{2}z_n^2} \hl{\m{nz3}{+\,\frac{n}{3}z_n^3 - \cdots}}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{nz1}{n z_n} \m{nz2}{-\,\frac{n}{2}z_n^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+  }
+  \vspace[id=s17m1-v2b, h=1]
+  \eq[id=s17m1-eq2, size=19, color=#92400e, bg=#fffbeb]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hl{\m{rln0}{\ln(1 + z)}} \m{req}{=} \m{rser0}{z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots}
+    \morphstep
+    \hl{\m{rz}{z_n}} \m{req}{=} \m{zv}{-\,\frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o\!\left(\frac{1}{n^2}\right)}
+    \morphstep
+    \m{rz}{z_n} \m{req}{=} \m{zv}{-\,\frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o\!\left(\frac{1}{n^2}\right)}
+    \morphstep
+    \m{rln}{\ln(1 + z_n)} \m{req}{=} \hl{\m{rser}{z_n - \frac{z_n^2}{2} + \frac{z_n^3}{3} - \cdots}}
+    \morphstep
+    \m{rln}{\ln(1 + z_n)} \m{req}{=} \m{rser}{z_n - \frac{z_n^2}{2} + \frac{z_n^3}{3} - \cdots}
+    \morphstep
+    \m{ro1}{z_n = O(n^{-1}),} \quad \m{ro2}{z_n^2 = O(n^{-2}),} \quad \m{ro3}{z_n^3 = O(n^{-3})}
+    \morphstep
+    \m{rno1}{n z_n = O(1),} \quad \m{rno2}{n z_n^2 = O(n^{-1}),} \quad \m{rno3}{n z_n^3 = O(n^{-2})}
+    \morphstep
+    \m{rno1}{n z_n = O(1),} \quad \m{rno2}{n z_n^2 = O(n^{-1}),} \quad \hl{\m{rno3}{n z_n^3 = O(n^{-2}) = o(1/n)}}
+    \morphstep
+    \m{rno1}{n z_n = O(1),} \quad \m{rno2}{n z_n^2 = O(n^{-1}),} \quad \m{rno3}{n z_n^3 = O(n^{-2}) = o(1/n)}
+  }
+  \vspace[id=s17m1-v3, h=2]
+  \text[id=s17m1-hint, size=17, color=#065f46, bg=#ecfdf5, align=center]{
+    Log form from Step 5.1b.
+    \morphstep
+    Substitute the scaled Taylor expansion from Step 5.6b.
+    \morphstep
+    Expanded $\varphi_Y(t/\sqrt{n})$ inside $\ln(\cdot)$.
+    \morphstep
+    \textbf{Strategy:} We want to eliminate $\ln(\cdot)$ using the Taylor expansion $\ln(1 + z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$.
+    \morphstep
+    \textbf{Step 1:} To match $\ln(1 + z)$, introduce the variable change $z_n$ for everything after $1$.
+    \morphstep
+    Compact form: $\ln(\varphi_{Z_n}(t)) = n\ln(1 + z_n)$.
+    \morphstep
+    \textbf{Step 2:} Apply the expansion $\ln(1 + z_n) = z_n - \frac{z_n^2}{2} + \frac{z_n^3}{3} - \cdots$.
+    \morphstep
+    Log eliminated in terms of $z_n$.
+    \morphstep
+    Distribute $n$ across the series ($z_n^k = O(n^{-k})$).
+    \morphstep
+    Orders after multiplying by $n$: $O(1)$, $O(n^{-1})$, $O(n^{-2})$.
+    \morphstep
+    Since $n z_n^3 = O(n^{-2})$, cubic and higher powers are $o(1/n)$.
+    \morphstep
+    Keep only the first two terms: $\ln(\varphi_{Z_n}(t)) = n z_n - \frac{n}{2}z_n^2 + o(1/n)$.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s17m1-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s17m1-eq2, effect=morph, trigger=with-previous, duration=850]
+    \anim[id=a3, target=s17m1-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s17m2, title={5.7b2 Action Equation: Expand n z_n, -(n/2)z_n^2 & Gaussian Limit}, bg=#ffffff, layout=flow]
+  \text[id=s17m2-title, size=28, color=#0f172a, bold=true]{5.7b2 Action Equation: Expand $n z_n$, $-\frac{n}{2}z_n^2$ \& Gaussian Limit}
+  \vspace[id=s17m2-v1, h=1]
+  \text[id=s17m2-sub, size=18, color=#475569]{Steps 3–5: Expand $n z_n$, compute $-\frac{n}{2}z_n^2$, combine $t^4/n$ terms, and take $n \to \infty$:}
+  \vspace[id=s17m2-v2, h=2]
+  \eq[id=s17m2-eq, size=21, color=#1d4ed8, bg=#eff6ff]{
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{nz1}{n z_n} \m{nz2}{-\,\frac{n}{2}z_n^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \hl{\m{nz1}{n z_n}} \m{nz2}{-\,\frac{n}{2}z_n^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \m{nz2}{-\,\frac{n}{2}z_n^2} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \hl{\m{nz2}{-\,\frac{n}{2}z_n^2}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \hl{\m{nz2}{-\,\frac{n}{2}z_n^2}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \hl{\m{nz2}{-\,\frac{n}{2}z_n^2}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \m{r4b}{-\,\frac{t^4}{8n}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \hl{\m{r4a}{+\,\frac{\mathbf{E}[Y^4]}{24n}\,t^4} \m{r4b}{-\,\frac{t^4}{8n}}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3} \m{r4}{+\,\frac{\mathbf{E}[Y^4]-3}{24n}\,t^4} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \hl{\m{r3}{-\,\frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3}} \m{r4}{+\,\frac{\mathbf{E}[Y^4]-3}{24n}\,t^4} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{r4}{+\,\frac{\mathbf{E}[Y^4]-3}{24n}\,t^4} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \hl{\m{r4}{+\,\frac{\mathbf{E}[Y^4]-3}{24n}\,t^4}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \m{rem1}{+\,o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}} \hl{\m{rem1}{+\,o\!\left(\frac{1}{n}\right)}}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lnL}{\ln\!\big(}\m{lhs}{\varphi_{Z_n}(t)}\m{lnLr}{\big)} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\hl{\m{lnL}{\ln\!\big(}}\m{lhs}{\varphi_{Z_n}(t)}\hl{\m{lnLr}{\big)}} \m{eq}{=} \m{r2}{-\,\frac{t^2}{2}}
+    \morphstep
+    \m{lim}{\lim_{n \to \infty}}\m{lhs}{\varphi_{Z_n}(t)} \m{eq}{=} \m{exp}{e}^{\m{r2}{-t^2/2}}
+  }
+  \vspace[id=s17m2-v2b, h=1]
+  \eq[id=s17m2-eq2, size=19, color=#92400e, bg=#fffbeb]{
+    \m{hz}{z_n} \m{heq}{=} \m{hv}{-\,\frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o\!\left(\frac{1}{n^2}\right)}
+    \morphstep
+    \m{hnz}{n z_n} \m{heq}{=} \hl{\m{hnv}{-\,\frac{t^2}{2} - \frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24n}\,t^4 + o\!\left(\frac{1}{n}\right)}}
+    \morphstep
+    \m{hnz}{n z_n} \m{heq}{=} \m{hnv}{-\,\frac{t^2}{2} - \frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24n}\,t^4 + o\!\left(\frac{1}{n}\right)}
+    \morphstep
+    \m{hz}{z_n} \m{heq}{=} \m{hz1}{-\,\frac{t^2}{2n}} \m{hzr}{+\,O(n^{-3/2})}
+    \morphstep
+    \m{hz2}{z_n^2} \m{heq}{=} \m{hz2v}{\frac{t^4}{4n^2}} \m{hz2r}{+\,O(n^{-5/2})}
+    \morphstep
+    \m{hnz2}{-\,\frac{n}{2}z_n^2} \m{heq}{=} \hl{\m{hnz2v}{-\,\frac{t^4}{8n}}} \m{hnz2r}{+\,O(n^{-3/2})}
+    \morphstep
+    \m{hnz2}{-\,\frac{n}{2}z_n^2} \m{heq}{=} \m{hnz2v}{-\,\frac{t^4}{8n}} \m{hnz2r}{+\,O(n^{-3/2})}
+    \morphstep
+    \m{hfrac}{\frac{1}{8} = \frac{3}{24}} \quad \implies \quad \m{hcomb}{\frac{\mathbf{E}[Y^4]}{24n} - \frac{3}{24n} = \frac{\mathbf{E}[Y^4]-3}{24n}}
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+  }
+  \vspace[id=s17m2-v3, h=2]
+  \text[id=s17m2-hint, size=17, color=#065f46, bg=#ecfdf5, align=center]{
+    Result from 5.7b1 with $z_n$ defined below.
+    \morphstep
+    Step 3: Multiply $z_n$ by $n$ directly.
+    \morphstep
+    First term $n z_n$ substituted.
+    \morphstep
+    Step 4: Compute $-\frac{n}{2}z_n^2$ starting from $z_n = -\frac{t^2}{2n} + O(n^{-3/2})$.
+    \morphstep
+    Square $z_n$: $z_n^2 = \frac{t^4}{4n^2} + O(n^{-5/2})$.
+    \morphstep
+    Multiply by $-\frac{n}{2}$: contributes another $t^4/n$ term ($-\frac{t^4}{8n}$)!
+    \morphstep
+    Substituted $-\frac{n}{2}z_n^2 = -\frac{t^4}{8n} + o(1/n)$.
+    \morphstep
+    Step 5: Combine the two $t^4/n$ terms ($\frac{1}{8} = \frac{3}{24}$).
+    \morphstep
+    Combined 4th-order expansion — now take $n \to \infty$.
+    \morphstep
+    As $n \to \infty$, $O(n^{-1/2}) \to 0$.
+    \morphstep
+    Cubic term vanishes.
+    \morphstep
+    As $n \to \infty$, $O(n^{-1}) \to 0$.
+    \morphstep
+    Quartic term vanishes.
+    \morphstep
+    Remainder $o(1/n) \to 0$.
+    \morphstep
+    Only $-\frac{t^2}{2}$ survives!
+    \morphstep
+    Exponentiate both sides ($\exp \circ \ln = \mathrm{id}$).
+    \morphstep
+    Gaussian characteristic function: $\lim_{n\to\infty}\varphi_{Z_n}(t) = e^{-t^2/2}$!
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s17m2-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s17m2-eq2, effect=morph, trigger=with-previous, duration=850]
+    \anim[id=a3, target=s17m2-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
 \end{slide}
 
 \begin{slide}[id=s9a, title={6.1 Step 3: Bridging to Distributions (Lévy's Theorem)}, bg=#ffffff]

@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { SlideElement } from '../parser/types';
 import type { ElementRenderState } from '../engine/animationEngine';
-import { renderEquationHtml, renderRichTextHtml } from '../utils/latexRender';
+import { renderEquationHtml, renderRichTextHtml, splitMorphStages } from '../utils/latexRender';
 import { resolveAssetUrl } from '../services/contentStorage';
 
 function resolveWidgetUrl(raw: string): string {
@@ -82,7 +82,15 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     renderState?.morphStage,
   ]);
 
-  const isVisible = renderState ? renderState.visible : true;
+  const isMorphHidden = useMemo(() => {
+    if (element.type !== 'equation' && element.type !== 'text') return false;
+    if (!element.content.includes('\\morphstep')) return false;
+    const stages = splitMorphStages(element.content);
+    const idx = Math.max(0, Math.min(stages.length - 1, renderState?.morphStage ?? 0));
+    return (stages[idx] ?? '').trim() === '\\hide';
+  }, [element.type, element.content, renderState?.morphStage]);
+
+  const isVisible = (renderState ? renderState.visible : true) && !isMorphHidden;
   const activeEffect = renderState?.activeEffect;
 
   // Compute CSS animation style
@@ -98,12 +106,17 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     if (isEditorMode) {
       // In editor preview mode, keep hidden elements faintly visible so they remain clickable
       animStyle.opacity = 0.18;
+      animStyle.transition = 'opacity 380ms ease';
     } else {
       animStyle.opacity = 0;
       animStyle.pointerEvents = 'none';
+      animStyle.transition = 'opacity 380ms ease';
     }
   } else {
     animStyle.opacity = 1;
+    if (element.content.includes('\\hide')) {
+      animStyle.transition = 'opacity 420ms ease';
+    }
   }
 
   const scaledFontSize = (element.fontSize ?? (element.type === 'equation' ? 32 : 24)) * scale;
@@ -130,6 +143,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   const prevMorphStageRef = useRef<number | undefined>(renderState?.morphStage);
   const prevMorphRectsRef = useRef<Map<string, MorphTokenSnapshot>>(new Map());
   const prevMorphScaleRef = useRef<number>(scale);
+  const prevMorphInnerHtmlRef = useRef<string>('');
+  const prevMorphWasHiddenRef = useRef<boolean>(isMorphHidden);
 
   /** Compute the true visual bounding box of a KaTeX token (including tall delimiters like \Bigg[). */
   const getVisualRect = (node: HTMLElement) => {
@@ -266,7 +281,105 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     ) {
       const scaleMatches = Math.abs(prevMorphScaleRef.current - scale) < 0.03;
       const firstRects = scaleMatches ? prevMorphRectsRef.current : new Map<string, MorphTokenSnapshot>();
+      const prevInnerHtml = prevMorphInnerHtmlRef.current;
+      const prevWasHidden = prevMorphWasHiddenRef.current;
       const tokens = Array.from(inner.querySelectorAll<HTMLElement>('.m-tok'));
+
+      // Capture the clean resting snapshot of the NEW stage immediately (before any transforms/animations),
+      // so clicking rapidly to the next stage never uses stale rects or replays the previous substitution!
+      const nextStageRects = captureMorphTokenRects();
+      prevMorphRectsRef.current = nextStageRects;
+      prevMorphScaleRef.current = scale;
+      prevMorphStageRef.current = nextStage;
+      prevMorphInnerHtmlRef.current = inner.innerHTML;
+      prevMorphWasHiddenRef.current = isMorphHidden;
+
+      // Count how many non-operator tokens actually carry over from the previous stage.
+      // If none carry over (a completely new equation appeared, or transitioning from \hide),
+      // do a clean in-place cross-fade (fade out old, fade in new) instead of morphing/dropping!
+      let matchedContentTokens = 0;
+      if (!prevWasHidden && !isMorphHidden && firstRects.size > 0) {
+        tokens.forEach((node) => {
+          const keyClass = Array.from(node.classList).find(
+            (c) => c.startsWith('m-tok-') && c !== 'm-tok'
+          );
+          if (keyClass && firstRects.has(keyClass)) {
+            const txt = (node.textContent || '').replace(/\s+/g, '');
+            if (txt && txt !== '=' && txt !== '+' && txt !== '-' && txt !== '−') {
+              matchedContentTokens++;
+            }
+          }
+        });
+      }
+
+      if (isMorphHidden) {
+        return;
+      }
+
+      if (prevWasHidden) {
+        // Appearing from \hide: clean fade-in only (no drop/morph)
+        if (typeof inner.animate === 'function') {
+          inner.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: Math.round(dur * 0.6),
+            easing: 'ease',
+            fill: 'both',
+          });
+        }
+        return;
+      }
+
+      if (tokens.length > 0 && firstRects.size > 0 && matchedContentTokens === 0) {
+        // Completely new equation: fade out old equation in place, then fade in new equation in place
+        const ghosts: HTMLElement[] = [];
+        if (boxEl && prevInnerHtml) {
+          boxEl.querySelectorAll('.m-tok-ghost').forEach((g) => g.remove());
+          const innerRect = inner.getBoundingClientRect();
+          const boxRect = boxEl.getBoundingClientRect();
+          const ghost = document.createElement('div');
+          ghost.className = 'm-tok-ghost';
+          ghost.style.left = '0px';
+          ghost.style.right = '0px';
+          ghost.style.top = `${(innerRect.top - boxRect.top).toFixed(1)}px`;
+          ghost.style.display = 'flex';
+          ghost.style.justifyContent =
+            element.align === 'left'
+              ? 'flex-start'
+              : element.align === 'right'
+              ? 'flex-end'
+              : 'center';
+          ghost.innerHTML = prevInnerHtml;
+          boxEl.appendChild(ghost);
+          ghosts.push(ghost);
+
+          if (typeof ghost.animate === 'function') {
+            const gAnim = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+              duration: Math.round(dur * 0.42),
+              easing: 'ease-out',
+              fill: 'forwards',
+            });
+            gAnim.onfinish = () => ghost.remove();
+          } else {
+            ghost.remove();
+          }
+        }
+
+        if (typeof inner.animate === 'function') {
+          inner.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: Math.round(dur * 0.55),
+            delay: Math.round(dur * 0.28),
+            easing: 'ease-in-out',
+            fill: 'both',
+          });
+        }
+
+        const timer = window.setTimeout(() => {
+          ghosts.forEach((g) => g.remove());
+        }, dur + 60);
+        return () => {
+          window.clearTimeout(timer);
+          ghosts.forEach((g) => g.remove());
+        };
+      }
 
       if (tokens.length > 0 && firstRects.size > 0) {
         const animated: HTMLElement[] = [];
@@ -290,73 +403,130 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           }
         });
 
-        // Spawn slide-down & fade-out ghosts for exiting tokens (e.g. E[...] replaced by CF)
-        let hasExitingGhosts = false;
-        if (boxEl) {
-          boxEl.querySelectorAll('.m-tok-ghost').forEach((g) => g.remove());
-          firstRects.forEach((prevSnap, keyClass) => {
-            if (!nextKeys.has(keyClass) && prevSnap.isTopLevel) {
-              hasExitingGhosts = true;
-              const ghost = document.createElement('span');
-              ghost.className = 'm-tok-ghost';
-              ghost.style.left = `${prevSnap.relLeft.toFixed(1)}px`;
-              ghost.style.top = `${prevSnap.relTop.toFixed(1)}px`;
-              ghost.style.transformOrigin = 'top left';
-              ghost.innerHTML = `<span class="katex"><span class="katex-html">${prevSnap.html}</span></span>`;
-              boxEl.appendChild(ghost);
-              ghosts.push(ghost);
+        // Measure exiting vs entering spans to choreograph:
+        // - Expanding substitution (new wider than old): Expand neighbors FIRST -> Drop in replacement
+        // - Shrinking substitution (new narrower than old, or deletion): Drop in replacement FIRST -> Shrink neighbors LATER
+        const exitingSnaps: MorphTokenSnapshot[] = [];
+        firstRects.forEach((prevSnap, keyClass) => {
+          if (!nextKeys.has(keyClass) && prevSnap.isTopLevel) {
+            exitingSnaps.push(prevSnap);
+          }
+        });
+        const hasExitingGhosts = exitingSnaps.length > 0;
 
-              const sPrefix = prevSnap.fitScale < 0.99 ? `scale(${prevSnap.fitScale}) ` : '';
-              const exitDur = Math.round(dur * 0.72);
-              if (typeof ghost.animate === 'function') {
-                const anim = ghost.animate(
-                  [
-                    { opacity: 1, transform: `${sPrefix}translateY(0px)` },
-                    { opacity: 0, transform: `${sPrefix}translateY(28px)` },
-                  ],
-                  {
-                    duration: exitDur,
-                    easing: 'cubic-bezier(0.4, 0, 1, 1)',
-                    fill: 'forwards',
-                  }
-                );
-                anim.onfinish = () => ghost.remove();
-              } else {
-                ghost.remove();
-              }
-            }
-          });
-        }
-
-        const hasEnteringTokens = tokens.some((node) => {
+        const enteringNodes: HTMLElement[] = [];
+        tokens.forEach((node) => {
           const keyClass = Array.from(node.classList).find(
             (c) => c.startsWith('m-tok-') && c !== 'm-tok'
           );
-          return !keyClass || !firstRects.has(keyClass);
+          if (!keyClass || !firstRects.has(keyClass)) {
+            enteringNodes.push(node);
+          }
         });
+        const hasEnteringTokens = enteringNodes.length > 0;
+
+        let exitMinL = Infinity;
+        let exitMaxR = -Infinity;
+        exitingSnaps.forEach((s) => {
+          if (s.left < exitMinL) exitMinL = s.left;
+          if (s.left + s.width > exitMaxR) exitMaxR = s.left + s.width;
+        });
+        const exitingSpan = hasExitingGhosts ? Math.max(0, exitMaxR - exitMinL) : 0;
+
+        let enterMinL = Infinity;
+        let enterMaxR = -Infinity;
+        enteringNodes.forEach((node) => {
+          const r = getVisualRect(node);
+          if (r.left < enterMinL) enterMinL = r.left;
+          if (r.left + r.width > enterMaxR) enterMaxR = r.left + r.width;
+        });
+        const enteringSpan = hasEnteringTokens ? Math.max(0, enterMaxR - enterMinL) : 0;
+
+        const isExpandingSub = hasExitingGhosts && hasEnteringTokens && enteringSpan > exitingSpan + 6;
+        const isShrinkingSub = hasExitingGhosts && enteringSpan < exitingSpan - 6;
+
+        // Timing schedule for substitution phases
+        const neighborDelay = isShrinkingSub ? Math.round(dur * 0.52) : 0;
+        const neighborDur =
+          hasSymbolMorph && !hasExitingGhosts
+            ? Math.round(dur * 0.55)
+            : isExpandingSub
+            ? Math.round(dur * 0.46)
+            : isShrinkingSub
+            ? Math.round(dur * 0.56)
+            : dur;
+
+        const exitDelay = isExpandingSub ? Math.round(dur * 0.16) : 0;
+        const exitDur =
+          isExpandingSub || isShrinkingSub ? Math.round(dur * 0.44) : Math.round(dur * 0.7);
+
+        const enterDelay = isExpandingSub
+          ? Math.round(dur * 0.38)
+          : isShrinkingSub
+          ? Math.round(dur * 0.12)
+          : hasExitingGhosts
+          ? Math.round(dur * 0.12)
+          : 0;
+        const enterDur =
+          hasSymbolMorph && !hasExitingGhosts
+            ? Math.round(dur * 0.45)
+            : isExpandingSub
+            ? Math.round(dur * 0.6)
+            : isShrinkingSub
+            ? Math.round(dur * 0.46)
+            : Math.round(dur * 0.85);
+
+        maxAnimDur = Math.max(
+          maxAnimDur,
+          neighborDelay + neighborDur,
+          exitDelay + exitDur,
+          enterDelay + enterDur
+        );
+
+        // Spawn slide-down & fade-out ghosts for exiting tokens
+        if (boxEl) {
+          boxEl.querySelectorAll('.m-tok-ghost').forEach((g) => g.remove());
+          exitingSnaps.forEach((prevSnap) => {
+            const ghost = document.createElement('span');
+            ghost.className = 'm-tok-ghost';
+            ghost.style.left = `${prevSnap.relLeft.toFixed(1)}px`;
+            ghost.style.top = `${prevSnap.relTop.toFixed(1)}px`;
+            ghost.style.transformOrigin = 'top left';
+            ghost.innerHTML = `<span class="katex"><span class="katex-html">${prevSnap.html}</span></span>`;
+            boxEl.appendChild(ghost);
+            ghosts.push(ghost);
+
+            const sPrefix = prevSnap.fitScale < 0.99 ? `scale(${prevSnap.fitScale}) ` : '';
+            if (typeof ghost.animate === 'function') {
+              const anim = ghost.animate(
+                [
+                  { opacity: 1, transform: `${sPrefix}translate(0px, 0px)` },
+                  { opacity: 0, transform: `${sPrefix}translate(0px, 30px)` },
+                ],
+                {
+                  duration: exitDur,
+                  delay: exitDelay,
+                  easing: 'cubic-bezier(0.4, 0, 1, 1)',
+                  fill: 'both',
+                }
+              );
+              anim.onfinish = () => ghost.remove();
+            } else {
+              ghost.remove();
+            }
+          });
+        }
 
         // Find leftmost entering token (e.g. left bracket) for 2-phase symbol-morph mid-shift
         let leftmostEnteringLeft: number | null = null;
         if (hasSymbolMorph && hasEnteringTokens) {
-          tokens.forEach((node) => {
-            const keyClass = Array.from(node.classList).find(
-              (c) => c.startsWith('m-tok-') && c !== 'm-tok'
-            );
-            if (!keyClass || !firstRects.has(keyClass)) {
-              const r = getVisualRect(node);
-              if (leftmostEnteringLeft === null || r.left < leftmostEnteringLeft) {
-                leftmostEnteringLeft = r.left;
-              }
+          enteringNodes.forEach((node) => {
+            const r = getVisualRect(node);
+            if (leftmostEnteringLeft === null || r.left < leftmostEnteringLeft) {
+              leftmostEnteringLeft = r.left;
             }
           });
         }
-
-        const enterDelay = hasExitingGhosts ? Math.round(dur * 0.12) : 0;
-        const enterDur =
-          hasSymbolMorph && !hasExitingGhosts
-            ? Math.round(dur * 0.45)
-            : Math.round(dur * 0.85);
-        maxAnimDur = Math.max(maxAnimDur, enterDelay + enterDur);
 
         tokens.forEach((node) => {
           const keyClass = Array.from(node.classList).find(
@@ -375,18 +545,18 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           if (firstRect) {
             const dx =
               firstRect.left + firstRect.width / 2 - (lastRect.left + lastRect.width / 2);
-            const dy =
+            const rawDy =
               firstRect.top + firstRect.height / 2 - (lastRect.top + lastRect.height / 2);
             const rawSx = lastRect.width > 0.5 ? firstRect.width / lastRect.width : 1;
             const rawSy = lastRect.height > 0.5 ? firstRect.height / lastRect.height : 1;
             const nextText = (node.textContent || '').replace(/\s+/g, '');
             const textChanged = Boolean(firstRect.text && nextText && firstRect.text !== nextText);
             const sizeChanged = Math.abs(rawSy - 1) > 0.14 || Math.abs(rawSx - 1) > 0.18;
+            // Suppress small vertical baseline jitter when a taller symbol (e.g. fraction or \Bigg() ) appears in the equation
+            const dy = !textChanged && Math.abs(rawDy) < 14 ? 0 : rawDy;
 
             if (typeof node.animate === 'function' && textChanged) {
               // 2-Phase Symbol Morph (e.g. \prod_{k=1}^n -> exponent n):
-              // Phase 1 (0..0.44): Brackets appear while \prod shifts neatly beside the bracket (mid-transition).
-              // Phase 2 (0.44..1.0): \prod arcs over the brackets and morphs into the exponent n.
               const totalMorphDur = hasEnteringTokens ? Math.round(dur * 1.65) : Math.round(dur * 1.05);
               maxAnimDur = Math.max(maxAnimDur, totalMorphDur);
 
@@ -396,7 +566,6 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const midSy = (sy + 1) / 2;
               const arcLift = Math.min(32, Math.max(16, Math.abs(dx) * 0.14));
 
-              // Mid-transition shift so \prod shifts with the appearing bracket before launching
               const rawMidShiftX =
                 hasEnteringTokens && leftmostEnteringLeft !== null
                   ? leftmostEnteringLeft - 8 - (firstRect.left + firstRect.width)
@@ -406,7 +575,6 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const toDx = -dx;
               const toDy = -dy;
 
-              // Cross-fade ghost of old symbol (\prod_{k=1}^n)
               if (boxEl) {
                 const ghost = document.createElement('span');
                 ghost.className = 'm-tok-ghost';
@@ -479,7 +647,6 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 gAnim.onfinish = () => ghost.remove();
               }
 
-              // Target symbol (exponent n): stays hidden during Phase 1, then materializes along the Phase 2 arc
               const startFromMidDx = dx + midShiftX;
               const nKeyframes = hasEnteringTokens
                 ? [
@@ -528,11 +695,10 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 fill: 'both',
               });
             } else if (typeof node.animate === 'function' && sizeChanged) {
-              // Keep horizontal stroke width gentle while letting vertical height morph smoothly from old to new size
               const sx = Math.max(0.75, Math.min(1.35, rawSx));
               const sy = Math.max(0.25, Math.min(3.8, rawSy));
               const scaleDur = Math.round(dur * 1.35);
-              maxAnimDur = Math.max(maxAnimDur, scaleDur);
+              maxAnimDur = Math.max(maxAnimDur, neighborDelay + scaleDur);
 
               const isShrinking = sy > 1;
               const keyframes = isShrinking
@@ -563,9 +729,30 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
               node.animate(keyframes, {
                 duration: scaleDur,
+                delay: neighborDelay,
                 easing: 'cubic-bezier(0.35, 0, 0.2, 1)',
-                fill: 'none',
+                fill: 'both',
               });
+            } else if (typeof node.animate === 'function' && (isExpandingSub || isShrinkingSub)) {
+              // Neighbor tokens hold during Phase 1 on shrinking substitutions, or expand immediately on expanding substitutions
+              const sx = Math.max(0.4, Math.min(2.6, rawSx));
+              const sy = Math.max(0.4, Math.min(2.6, rawSy));
+              node.animate(
+                [
+                  {
+                    transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                  },
+                  {
+                    transform: 'translate(0px, 0px) scale(1, 1)',
+                  },
+                ],
+                {
+                  duration: neighborDur,
+                  delay: neighborDelay,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  fill: 'both',
+                }
+              );
             } else {
               const sx = Math.max(0.4, Math.min(2.6, rawSx));
               const sy = Math.max(0.4, Math.min(2.6, rawSy));
@@ -574,25 +761,34 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               animated.push(node);
             }
           } else if (typeof node.animate === 'function') {
-            // Entering token:
-            // - With symbol morph (Step 3 brackets): fade+scale in cleanly first during Phase 1.
-            // - Otherwise (Step 2 CF substitution): pure vertical drop straight down from above (zero horizontal drift).
-            const enterKeyframes =
-              hasSymbolMorph && !hasExitingGhosts
-                ? [
-                    { opacity: 0, transform: 'scale(0.86)' },
-                    { opacity: 1, transform: 'scale(1)' },
-                  ]
-                : [
-                    { opacity: 0, transform: 'translate(0px, -36px)' },
-                    { opacity: 1, transform: 'translate(0px, 0px)' },
-                  ];
-            node.animate(enterKeyframes, {
-              duration: enterDur,
-              delay: enterDelay,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'both',
-            });
+            if (hasSymbolMorph && !hasExitingGhosts) {
+              node.animate(
+                [
+                  { opacity: 0, transform: 'scale(0.86)' },
+                  { opacity: 1, transform: 'scale(1)' },
+                ],
+                {
+                  duration: enterDur,
+                  delay: enterDelay,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  fill: 'both',
+                }
+              );
+            } else {
+              // Strictly vertical drop straight down from above (zero horizontal offset)
+              node.animate(
+                [
+                  { opacity: 0, transform: 'translate(0px, -36px)' },
+                  { opacity: 1, transform: 'translate(0px, 0px)' },
+                ],
+                {
+                  duration: enterDur,
+                  delay: enterDelay,
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  fill: 'both',
+                }
+              );
+            }
           } else {
             node.style.transition = 'none';
             node.style.opacity = '0';
@@ -603,12 +799,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
         inner.offsetHeight;
 
-        const glideDur =
-          hasSymbolMorph && !hasExitingGhosts ? Math.round(dur * 0.55) : dur;
-
         requestAnimationFrame(() => {
           animated.forEach((node) => {
-            node.style.transition = `transform ${glideDur}ms cubic-bezier(0.22, 1, 0.36, 1), opacity ${Math.round(glideDur * 0.78)}ms ease`;
+            node.style.transition = `transform ${neighborDur}ms cubic-bezier(0.22, 1, 0.36, 1) ${neighborDelay}ms, opacity ${Math.round(neighborDur * 0.78)}ms ease ${neighborDelay}ms`;
             node.style.transform = 'translate(0, 0) scale(1, 1)';
             node.style.opacity = '1';
           });
@@ -621,10 +814,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
         const timer = window.setTimeout(() => {
           ghosts.forEach((g) => g.remove());
-          prevMorphRectsRef.current = captureMorphTokenRects();
-          prevMorphScaleRef.current = scale;
         }, maxAnimDur + 60);
-        prevMorphStageRef.current = nextStage;
         return () => {
           window.clearTimeout(timer);
           ghosts.forEach((g) => g.remove());
@@ -652,7 +842,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     prevMorphStageRef.current = nextStage;
     prevMorphRectsRef.current = captureMorphTokenRects();
     prevMorphScaleRef.current = scale;
-  }, [element.type, renderedHtml, renderState?.morphStage, renderState?.morphDuration]);
+    if (inner) prevMorphInnerHtmlRef.current = inner.innerHTML;
+    prevMorphWasHiddenRef.current = isMorphHidden;
+  }, [element.type, renderedHtml, renderState?.morphStage, renderState?.morphDuration, isMorphHidden]);
 
   useLayoutEffect(() => {
     if (element.type !== 'equation') return;
@@ -765,9 +957,14 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       {element.type === 'equation' && (
         <div
           ref={eqBoxRef}
-          className="element-equation-body"
+          className={`element-equation-body ${
+            element.content.includes('\\morphstep') ? 'is-morph-eq' : ''
+          }`}
           style={{
             fontSize: `${scaledFontSize}px`,
+            minHeight: element.content.includes('\\morphstep')
+              ? `${Math.round(scaledFontSize * 4.2)}px`
+              : undefined,
             justifyContent:
               element.align === 'left'
                 ? 'flex-start'

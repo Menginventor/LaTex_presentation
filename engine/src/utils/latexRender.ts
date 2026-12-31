@@ -111,6 +111,13 @@ export function renderEquationHtml(
     const stages = splitMorphStages(latex);
     const stageIdx = Math.max(0, Math.min(stages.length - 1, opts?.morphStage ?? 0));
     let expr = (stages[stageIdx] ?? '').trim();
+    if (expr === '\\hide') {
+      return katex.renderToString('\\vphantom{\\Bigg[}', {
+        displayMode: true,
+        throwOnError: false,
+        strict: false,
+      });
+    }
     if (!expr) {
       return katex.renderToString('\\text{(empty equation)}', {
         displayMode: true,
@@ -132,6 +139,11 @@ export function renderEquationHtml(
     const hasMorphTokens = expr.includes('\\m{') || expr.includes('\\hl{');
     if (hasMorphTokens) {
       expr = expandMorphMacros(expr);
+    }
+
+    // Lock vertical math-axis height across single-line \morphstep stages so taller symbols never shift the equation vertically
+    if (stages.length > 1 && !MULTILINE_ENV_RE.test(expr)) {
+      expr = `${expr}\\vphantom{\\Bigg[}`;
     }
 
     // If line-by-line reveal is active, tag each row's cells with \htmlClass so KaTeX keeps exact alignment
@@ -196,10 +208,14 @@ export function renderRichTextHtml(
   opts?: { morphStage?: number }
 ): string {
   let source = input;
+  let stepBadgeHtml = '';
   if (input.includes('\\morphstep')) {
     const stages = splitMorphStages(input);
     const stageIdx = Math.max(0, Math.min(stages.length - 1, opts?.morphStage ?? 0));
     source = stages[stageIdx] ?? '';
+    if (stages.length > 1) {
+      stepBadgeHtml = `<span class="morph-step-pill">(${stageIdx + 1}/${stages.length})</span> `;
+    }
   }
 
   // 1. Extract and render math segments into placeholders first
@@ -262,5 +278,5 @@ export function renderRichTextHtml(
   html = html.replace(/\n/g, '<br/>');
 
   // 3. Restore rendered KaTeX HTML
-  return html.replace(/@@MATH_TOKEN_(\d+)@@/g, (_m, i) => mathTokens[Number(i)] ?? '');
+  return stepBadgeHtml + html.replace(/@@MATH_TOKEN_(\d+)@@/g, (_m, i) => mathTokens[Number(i)] ?? '');
 }

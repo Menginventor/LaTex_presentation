@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Maximize2, Minimize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, RotateCcw, X } from 'lucide-react';
 import type { PresentationDeck } from '../parser/types';
 import {
   buildAnimationSchedule,
@@ -85,10 +85,20 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
     }
   }, [step, pos, enabledIndices, deck.slides]);
 
+  const restartSlide = useCallback(() => {
+    setStep(0);
+    setPlayTransition(false);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         exitPresenter();
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (totalSteps > 0) {
+          e.preventDefault();
+          restartSlide();
+        }
       } else if (
         e.key === 'ArrowRight' ||
         e.key === 'ArrowDown' ||
@@ -125,7 +135,7 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('message', onMessage);
     };
-  }, [next, prev, exitPresenter]);
+  }, [next, prev, exitPresenter, restartSlide, totalSteps]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -171,6 +181,8 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
     lineCounts
   );
 
+  const hasMorph = slide.animations.some((a) => a.effect === 'morph');
+
   return (
     <div ref={containerRef} className="presenter-overlay" onClick={next}>
       <div
@@ -186,6 +198,20 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
           elementStates={elementStates}
           isEditorMode={false}
         />
+
+        {hasMorph && step > 0 && (
+          <button
+            className="morph-restart-pill"
+            onClick={(e) => {
+              e.stopPropagation();
+              restartSlide();
+            }}
+            title="Reset Action Equation to beginning (Press R)"
+          >
+            <RotateCcw size={13} />
+            <span>Restart ({step}/{totalSteps})</span>
+          </button>
+        )}
       </div>
 
       <div className="presenter-hud" onClick={(e) => e.stopPropagation()}>
@@ -196,6 +222,21 @@ export const PresenterMode: React.FC<PresenterModeProps> = ({
         <button className="hud-btn" onClick={next} title="Next (Space / Right Arrow)">
           <ChevronRight size={16} />
         </button>
+
+        {totalSteps > 0 && (
+          <>
+            <div className="hud-divider" />
+            <button
+              className="hud-btn hud-btn-label"
+              onClick={restartSlide}
+              disabled={step === 0}
+              title={`Reset to beginning (${step}/${totalSteps}) — Press R`}
+            >
+              <RotateCcw size={14} />
+              <span>Restart</span>
+            </button>
+          </>
+        )}
 
         <div className="hud-divider" />
 
