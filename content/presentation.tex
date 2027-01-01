@@ -764,62 +764,67 @@
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \hl{\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]}} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2__1}{\mathbf{E}\big[}\phantom{2\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e__1}{\big]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\phantom{2\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e}{\big]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{E2}{\mathbf{E}\big[}\hl{\m{two}{2}}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2__1}{\mathbf{E}\big[}\m{two__1}{2}\phantom{\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e__1}{\big]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\phantom{\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e}{\big]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\hl{\m{b__1}{\mathbf{E}[X + Y]}}\m{rb2e}{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2__1}{\mathbf{E}\big[}\m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\phantom{\,(X + Y)}\m{rb2e__1}{\big]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2}\m{a__2}{(X + Y)}\phantom{\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\,(X + Y)}\m{rb2e}{\big]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{E2}{\mathbf{E}\big[}\m{two}{2}\hl{\m{a__2}{(X + Y)}}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2__1}{\mathbf{E}\big[}\m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{a__2__1}{(X + Y)}\m{rb2e__1}{\big]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{a__2}{(X + Y)}\m{rb2e}{\big]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \hl{\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]}} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2__1}{\mathbf{E}\big[}\hl{\m{gl}{(}{\m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}}\m{gr}{)}}\,\m{a__2__1}{(X + Y)}\m{rb2e__1}{\big]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\hl{\m{gl}{(}{\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}}\m{gr}{)}}\,\m{a__2}{(X + Y)}\m{rb2e}{\big]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \hl{\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]}} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{E2__1}{\mathbf{E}[}\m{a__2__1}{X + Y}\m{rb2e__1}{]}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\mathllap{\arc{\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}}\,}\m{E2}{\mathbf{E}\big[}\phantom{(2\mathbf{E}[X + Y])\,}\m{a__2}{(X + Y)}\m{rb2e}{\big]}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{X + Y}\m{rb2e}{]}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{E2__1}{\mathbf{E}[}\m{a__2__1}{X + Y}\m{rb2e__1}{]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{X + Y}\m{rb2e}{]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{E2__1}{\mathbf{E}[}\m{a__2__1}{X + Y}\m{rb2e__1}{]} \m{p1}{+} \hl{\m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]}} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{X + Y}\m{rb2e}{]} \m{p1}{+} \hl{\m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]}} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two__1}{2}\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{E2__1}{\mathbf{E}[}\m{a__2__1}{X + Y}\m{rb2e__1}{]} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{X + Y}\m{rb2e}{]} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two__1}{2}\hl{\m{b__1__1}{\mathbf{E}[X + Y]}\,\m{E2__1}{\mathbf{E}[}\m{a__2__1}{X + Y}\m{rb2e__1}{]}} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\hl{\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{X + Y}\m{rb2e}{]}} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two__1}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \hl{\m{m0__1}{-} \m{two__1}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}} \\[28pt]
+      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \hl{\m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}} \\[28pt]
       &\vphantom{\mathbf{E}\Big[}
     \end{aligned}
     \morphstep
@@ -877,6 +882,8 @@
     Finally, pull the random variable $(X + Y)$ down to the right.
     \morphstep
     Group $(2\mathbf{E}[X + Y])$ together as a single constant factor.
+    \morphstep
+    Move the constant $2\mathbf{E}[X + Y]$ out to the front of the expectation: $2\mathbf{E}[X + Y]\,\mathbf{E}[X + Y]$.
     \morphstep
     Move the constant $2\mathbf{E}[X + Y]$ out to the front of the expectation: $2\mathbf{E}[X + Y]\,\mathbf{E}[X + Y]$.
     \morphstep
@@ -1013,12 +1020,22 @@
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}$} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\,\hl{\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{cov}{\operatorname{Cov}(X, Y)}$} \\[28pt]
       \vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphauto
     \begin{aligned}
-      \boxed{\vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}} \\[28pt]
+      \boxed{\vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{cov}{\operatorname{Cov}(X, Y)}} \\[28pt]
       \vphantom{\mathbf{E}\big[}
     \end{aligned}
   }
@@ -1065,9 +1082,13 @@
     \morphstep
     Factor $2$ out of the remaining cross term $+2\mathbf{E}[XY] - 2\mathbf{E}[X]\mathbf{E}[Y]$.
     \morphstep
-    \textbf{Key Cross Term:} $\mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$ captures the relationship between $X$ and $Y$ — next, we name this \textbf{Covariance}!
+    Factoring $2$ out gives $\operatorname{Var}(X) + \operatorname{Var}(Y) + 2\big(\mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]\big)$.
     \morphstep
-    \textbf{Key Cross Term:} $\mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$ captures the relationship between $X$ and $Y$ — next, we name this \textbf{Covariance}!
+    This cross term captures how $X$ and $Y$ vary together — we name it \textbf{Covariance}: $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$.
+    \morphstep
+    \textbf{Result:} Substituting $\operatorname{Cov}(X, Y)$ gives $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.
+    \morphstep
+    \textbf{Result:} Substituting $\operatorname{Cov}(X, Y)$ gives $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.
   }
 
   \begin{animations}

@@ -72,12 +72,13 @@ export function getMorphAutoSteps(latex: string): boolean[] {
 
 /** Expand \m{key}{body} morph token macros and \hl{body} highlight macros into KaTeX \htmlClass */
 export function expandMorphMacros(input: string): string {
-  if (!input.includes('\\m{') && !input.includes('\\hl{')) return input;
+  if (!input.includes('\\m{') && !input.includes('\\hl{') && !input.includes('\\arc{')) return input;
   let out = '';
   let i = 0;
   while (i < input.length) {
-    if (input.startsWith('\\hl{', i)) {
-      const bStart = i + 3;
+    if (input.startsWith('\\hl{', i) || input.startsWith('\\arc{', i)) {
+      const isArc = input.startsWith('\\arc{', i);
+      const bStart = i + (isArc ? 4 : 3);
       let depth = 0;
       let k = bStart;
       for (; k < input.length; k++) {
@@ -89,7 +90,7 @@ export function expandMorphMacros(input: string): string {
       }
       if (depth === 0) {
         const inner = expandMorphMacros(input.slice(bStart + 1, k));
-        out += `\\htmlClass{m-hl}{${inner}}`;
+        out += `\\htmlClass{${isArc ? 'm-arc' : 'm-hl'}}{${inner}}`;
         i = k + 1;
         continue;
       }
@@ -162,7 +163,7 @@ export function renderEquationHtml(
       return renderRichTextHtml(expr);
     }
 
-    const hasMorphTokens = expr.includes('\\m{') || expr.includes('\\hl{');
+    const hasMorphTokens = expr.includes('\\m{') || expr.includes('\\hl{') || expr.includes('\\arc{');
     if (hasMorphTokens) {
       expr = expandMorphMacros(expr);
     }

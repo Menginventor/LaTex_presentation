@@ -925,6 +925,26 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                     fill: 'both',
                   }
                 );
+              } else if (node.closest('.m-arc') && Math.abs(dx) > 12) {
+                const steps = 16;
+                const arcH = Math.min(54, Math.max(32, Math.abs(dx) * 0.32));
+                const arcFrames: Keyframe[] = [];
+                for (let s = 0; s <= steps; s++) {
+                  const t = s / steps;
+                  const u = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                  const cx = dx * (1 - u);
+                  const cy = dy * (1 - u) - arcH * 4 * u * (1 - u);
+                  arcFrames.push({
+                    transform: `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`,
+                    offset: t,
+                  });
+                }
+                node.animate(arcFrames, {
+                  duration: Math.max(neighborDur, 780),
+                  delay: neighborDelay,
+                  easing: 'linear',
+                  fill: 'both',
+                });
               } else {
                 node.animate(
                   [
