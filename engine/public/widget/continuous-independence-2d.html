@@ -103,6 +103,12 @@
 <body>
   <div class="toolbar">
     <div class="grp">
+      <span class="lbl">Dist:</span>
+      <button class="btn active" id="dGauss">Gaussian</button>
+      <button class="btn" id="dUnif">Uniform</button>
+    </div>
+    <div class="divider"></div>
+    <div class="grp">
       <span class="lbl">Mode:</span>
       <button class="btn active" id="mIndep">Independent (ρ=0)</button>
       <button class="btn dep" id="mPos">Linear Dep. (ρ=+0.85)</button>
@@ -133,8 +139,8 @@
     </div>
     <div class="panel">
       <div class="panel-hdr">
-        <span>Sum Distribution (X + Y)</span>
-        <span class="panel-sub">Dashed = Independent N(0, 2)</span>
+        <span>Sum Distribution (X + Y) — Analytical PDF</span>
+        <span class="panel-sub" id="histHint">Solid = Analytical | Dashed = Indep. N(0, 2)</span>
       </div>
       <div class="canvas-box"><canvas id="histCanvas"></canvas></div>
     </div>
@@ -172,9 +178,11 @@ const hCtx = histCanvas.getContext('2d');
 const sliderRho = document.getElementById('sliderRho');
 const rhoValEl = document.getElementById('rhoVal');
 
+let dist = 'gaussian'; // 'gaussian' | 'uniform'
 let mode = 'linear'; // 'linear' | 'quad'
 let rho = 0.0;
 let samples = [];
+const SQRT3 = Math.sqrt(3);
 
 function randn() {
   let u = 0, v = 0;
@@ -183,19 +191,37 @@ function randn() {
   return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
 }
 
+function randBase() {
+  return dist === 'uniform' ? (Math.random() * 2 - 1) * SQRT3 : randn();
+}
+
 function addSamples(k) {
   for (let i = 0; i < k; i++) {
-    const x = randn();
+    const x = randBase();
     let y;
     if (mode === 'quad') {
-      y = (x * x - 1) / Math.SQRT2 + 0.12 * randn();
+      const denom = dist === 'uniform' ? Math.sqrt(0.8) : Math.SQRT2;
+      y = (x * x - 1) / denom + 0.12 * randn();
     } else {
-      const z = randn();
+      const z = randBase();
       y = rho * x + Math.sqrt(Math.max(0, 1 - rho * rho)) * z;
     }
     samples.push({ x, y });
   }
   render();
+}
+
+function setDist(newDist) {
+  dist = newDist;
+  document.getElementById('dGauss').classList.toggle('active', dist === 'gaussian');
+  document.getElementById('dUnif').classList.toggle('active', dist === 'uniform');
+  document.getElementById('stMode').textContent =
+    dist === 'uniform' ? 'Uniform U(−√3, √3) marginals' : 'Gaussian N(0, 1) marginals';
+  document.getElementById('histHint').textContent =
+    dist === 'uniform'
+      ? 'Solid = Analytical PDF | Dashed = Indep. Triangular'
+      : 'Solid = Analytical PDF | Dashed = Indep. N(0, 2)';
+  setMode(mode, rho);
 }
 
 function setMode(newMode, newRho = 0) {
@@ -210,14 +236,17 @@ function setMode(newMode, newRho = 0) {
   document.getElementById('mQuad').classList.toggle('active', mode === 'quad');
 
   const hint = document.getElementById('jointHint');
-  if (mode === 'quad') hint.textContent = 'Y = (X²−1)/√2: Cov = 0, yet strongly dependent!';
-  else if (Math.abs(rho) < 0.04) hint.textContent = 'Circular cloud: f(x,y) = f(x)f(y)';
-  else if (rho > 0) hint.textContent = 'Tilted ellipse: knowing X predicts Y (+ slope)';
-  else hint.textContent = 'Tilted ellipse: knowing X predicts Y (− slope)';
+  if (mode === 'quad') hint.textContent = 'U-shaped cloud (Y ≈ X²−1): Cov = 0, yet strongly dependent!';
+  else if (Math.abs(rho) < 0.04) hint.textContent = dist === 'uniform' ? 'Uniform square cloud: f(x,y) = f(x)f(y)' : 'Circular cloud: f(x,y) = f(x)f(y)';
+  else if (rho > 0) hint.textContent = dist === 'uniform' ? 'Tilted parallelogram: knowing X predicts Y (+ slope)' : 'Tilted ellipse: knowing X predicts Y (+ slope)';
+  else hint.textContent = dist === 'uniform' ? 'Tilted parallelogram: knowing X predicts Y (− slope)' : 'Tilted ellipse: knowing X predicts Y (− slope)';
 
   samples = [];
   addSamples(600);
 }
+
+document.getElementById('dGauss').onclick = () => setDist('gaussian');
+document.getElementById('dUnif').onclick = () => setDist('uniform');
 
 document.getElementById('mIndep').onclick = () => setMode('linear', 0);
 document.getElementById('mPos').onclick = () => setMode('linear', 0.85);
@@ -299,6 +328,48 @@ function drawScatter() {
   }
 }
 
+function analyticalSumPdf(s) {
+  if (mode === 'quad') {
+    const denom = dist === 'uniform' ? Math.sqrt(0.8) : Math.SQRT2;
+    const sig = 0.12;
+    const invSig = 1 / sig;
+    const normC = 1 / (sig * Math.sqrt(2 * Math.PI));
+    const xLo = dist === 'uniform' ? -SQRT3 : -4.2;
+    const xHi = dist === 'uniform' ? SQRT3 : 4.2;
+    const steps = 220;
+    const dx = (xHi - xLo) / steps;
+    let sum = 0;
+    for (let i = 0; i < steps; i++) {
+      const x = xLo + (i + 0.5) * dx;
+      const fx = dist === 'uniform'
+        ? 1 / (2 * SQRT3)
+        : Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+      const meanS = x + (x * x - 1) / denom;
+      const z = (s - meanS) * invSig;
+      sum += fx * Math.exp(-0.5 * z * z) * normC;
+    }
+    return sum * dx;
+  }
+
+  if (dist === 'uniform') {
+    const A = SQRT3 * (1 + rho);
+    const B = SQRT3 * Math.sqrt(Math.max(0, 1 - rho * rho));
+    const M = Math.max(A, B);
+    const m = Math.min(A, B);
+    const as = Math.abs(s);
+    if (M < 1e-4) return as < 0.05 ? 10 : 0;
+    if (m < 1e-4) return as <= M ? 1 / (2 * M) : 0;
+    if (as <= M - m) return 1 / (2 * M);
+    if (as <= M + m) return (M + m - as) / (4 * M * m);
+    return 0;
+  }
+
+  // Gaussian: X + Y ~ N(0, 2(1 + rho))
+  const v = Math.max(1e-3, 2 * (1 + rho));
+  const sd = Math.sqrt(v);
+  return Math.exp(-0.5 * (s / sd) ** 2) / (sd * Math.sqrt(2 * Math.PI));
+}
+
 function drawHist() {
   const dpr = window.devicePixelRatio || 1;
   const rect = histCanvas.parentElement.getBoundingClientRect();
@@ -313,18 +384,28 @@ function drawHist() {
   const baseY = padT + ch;
 
   const xMin = -6, xMax = 6;
-  const nBins = 44;
-  const binW = (xMax - xMin) / nBins;
-  const counts = Array(nBins).fill(0);
-  samples.forEach(p => {
-    const idx = Math.floor(((p.x + p.y) - xMin) / binW);
-    if (idx >= 0 && idx < nBins) counts[idx]++;
-  });
-  const N = samples.length;
-  const dens = counts.map(c => (N > 0 ? c / (N * binW) : 0));
-  const yMax = Math.max(0.45, ...dens) * 1.12;
+  const nPts = 240;
+  const xs = [];
+  const anaVals = [];
+  const refVals = [];
+  const s2 = Math.sqrt(2);
+  const halfSpan = 2 * SQRT3;
+
+  for (let i = 0; i <= nPts; i++) {
+    const xv = xMin + ((xMax - xMin) * i) / nPts;
+    xs.push(xv);
+    anaVals.push(analyticalSumPdf(xv));
+    const rp = dist === 'uniform'
+      ? (Math.abs(xv) <= halfSpan ? (1 - Math.abs(xv) / halfSpan) / halfSpan : 0)
+      : Math.exp(-0.5 * (xv / s2) ** 2) / (s2 * Math.sqrt(2 * Math.PI));
+    refVals.push(rp);
+  }
+
+  const maxAna = Math.min(2.5, Math.max(...anaVals));
+  const maxRef = Math.max(...refVals);
+  const yMax = Math.max(0.45, maxAna, maxRef) * 1.12;
   const toX = (v) => padL + ((v - xMin) / (xMax - xMin)) * cw;
-  const toY = (d) => baseY - (d / yMax) * ch;
+  const toY = (d) => baseY - (Math.min(d, yMax) / yMax) * ch;
 
   // Grid
   hCtx.font = '10px system-ui, sans-serif';
@@ -357,27 +438,36 @@ function drawHist() {
   hCtx.font = '700 11px system-ui, sans-serif';
   hCtx.fillText('Sum X + Y', padL + cw / 2, baseY + 17);
 
+  // Shaded analytical PDF of X + Y
   const isIndep = mode === 'linear' && Math.abs(rho) < 0.04;
-  hCtx.fillStyle = isIndep ? 'rgba(37, 99, 235, 0.55)' : 'rgba(225, 29, 72, 0.55)';
-  dens.forEach((d, i) => {
-    if (d <= 0) return;
-    const x1 = toX(xMin + i * binW);
-    const x2 = toX(xMin + (i + 1) * binW);
-    hCtx.fillRect(x1, toY(d), Math.max(1, x2 - x1 - 0.8), baseY - toY(d));
-  });
+  hCtx.fillStyle = isIndep ? 'rgba(37, 99, 235, 0.28)' : 'rgba(225, 29, 72, 0.26)';
+  hCtx.beginPath();
+  hCtx.moveTo(toX(xs[0]), baseY);
+  for (let i = 0; i <= nPts; i++) hCtx.lineTo(toX(xs[i]), toY(anaVals[i]));
+  hCtx.lineTo(toX(xs[nPts]), baseY);
+  hCtx.closePath();
+  hCtx.fill();
 
-  // Independent reference N(0, 2)
+  // Solid analytical PDF stroke
+  hCtx.strokeStyle = isIndep ? '#1d4ed8' : '#e11d48';
+  hCtx.lineWidth = 2.4;
+  hCtx.beginPath();
+  for (let i = 0; i <= nPts; i++) {
+    const yy = toY(anaVals[i]);
+    if (i === 0) hCtx.moveTo(toX(xs[i]), yy);
+    else hCtx.lineTo(toX(xs[i]), yy);
+  }
+  hCtx.stroke();
+
+  // Independent reference PDF: Triangular for U(-√3, √3) or N(0, 2) for Gaussian
   hCtx.strokeStyle = '#0f172a';
   hCtx.setLineDash([5, 4]);
   hCtx.lineWidth = 1.8;
   hCtx.beginPath();
-  const s2 = Math.sqrt(2);
-  for (let i = 0; i <= 180; i++) {
-    const xv = xMin + ((xMax - xMin) * i) / 180;
-    const gp = Math.exp(-0.5 * (xv / s2) ** 2) / (s2 * Math.sqrt(2 * Math.PI));
-    const yy = toY(gp);
-    if (i === 0) hCtx.moveTo(toX(xv), yy);
-    else hCtx.lineTo(toX(xv), yy);
+  for (let i = 0; i <= nPts; i++) {
+    const yy = toY(refVals[i]);
+    if (i === 0) hCtx.moveTo(toX(xs[i]), yy);
+    else hCtx.lineTo(toX(xs[i]), yy);
   }
   hCtx.stroke();
   hCtx.setLineDash([]);
@@ -399,18 +489,19 @@ function updateStats() {
   document.getElementById('stCorr').textContent = `Sample corr r = ${(corr >= 0 ? '+' : '') + corr.toFixed(2)}`;
   document.getElementById('stVar').textContent = vs.toFixed(2);
 
+  const refName = dist === 'uniform' ? 'Triangular PDF' : 'N(0, 2)';
   if (mode === 'quad') {
     document.getElementById('stNote').textContent = 'Uncorrelated ≠ Independent!';
-    document.getElementById('stNoteSub').textContent = 'r ≈ 0, but X+Y is skewed (non-Gaussian)';
+    document.getElementById('stNoteSub').textContent = `r ≈ 0, but X+Y does not match ${refName}`;
   } else if (Math.abs(rho) < 0.04) {
     document.getElementById('stNote').textContent = 'Independent ✓';
-    document.getElementById('stNoteSub').textContent = 'Matches N(0, 2) perfectly';
+    document.getElementById('stNoteSub').textContent = `Matches ${refName} perfectly`;
   } else if (rho > 0) {
     document.getElementById('stNote').textContent = 'Variance Inflated (+2Cov)';
-    document.getElementById('stNoteSub').textContent = `Wider than N(0, 2): Var ≈ ${vs.toFixed(2)}`;
+    document.getElementById('stNoteSub').textContent = `Wider than ${refName}: Var ≈ ${vs.toFixed(2)}`;
   } else {
     document.getElementById('stNote').textContent = 'Variance Cancelled (−2|Cov|)';
-    document.getElementById('stNoteSub').textContent = `Narrower than N(0, 2): Var ≈ ${vs.toFixed(2)}`;
+    document.getElementById('stNoteSub').textContent = `Narrower than ${refName}: Var ≈ ${vs.toFixed(2)}`;
   }
 }
 

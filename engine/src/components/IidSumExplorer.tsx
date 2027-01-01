@@ -36,26 +36,24 @@ function logFact(n: number): number {
   return s;
 }
 
-/** Exact Irwin-Hall PDF for sum of n i.i.d. Uniform[0, 1] */
+/** Exact Irwin-Hall PDF for sum of n i.i.d. Uniform[0, 1] via Cox-de Boor B-spline recurrence (exact for all n) */
 function irwinHallPdf(n: number, u: number): number {
   if (u < 0 || u > n) return 0;
   if (n === 1) return 1;
-  if (n <= 12) {
-    let sum = 0;
-    let binom = 1;
-    const fact = Math.exp(logFact(n - 1));
-    const maxK = Math.floor(u);
-    for (let k = 0; k <= maxK; k++) {
-      if (k > 0) binom = (binom * (n - k + 1)) / k;
-      const sign = k % 2 === 0 ? 1 : -1;
-      sum += sign * binom * Math.pow(u - k, n - 1);
+  if (u === 0 || u === n) return 0;
+  const k0 = Math.floor(u);
+  const t = u - k0;
+  const b = new Float64Array(n);
+  b[0] = 1;
+  for (let m = 2; m <= n; m++) {
+    const inv = 1 / (m - 1);
+    b[m - 1] = (1 - t) * inv * b[m - 2];
+    for (let j = m - 2; j >= 1; j--) {
+      b[j] = ((t + j) * b[j] + (m - t - j) * b[j - 1]) * inv;
     }
-    return Math.max(0, sum / fact);
+    b[0] = t * inv * b[0];
   }
-  const mean = n / 2;
-  const sd = Math.sqrt(n / 12);
-  const z = (u - mean) / sd;
-  return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+  return b[k0] || 0;
 }
 
 /**
@@ -80,20 +78,15 @@ export function evalStandardizedUnitSumPdf(dist: DistKind, n: number, w: number)
     // B_i = (V_i - 2) + 3*Bern(0.5) => sum = (IH_n - 2n) + 3*Bin(n, 0.5)
     const sigma0 = Math.sqrt(7 / 3);
     const bSum = w * sigma0;
-    if (n <= 12) {
-      let total = 0;
-      let binom = 1;
-      const pow2 = Math.pow(2, -n);
-      for (let k = 0; k <= n; k++) {
-        if (k > 0) binom = (binom * (n - k + 1)) / k;
-        const ih = irwinHallPdf(n, bSum + 2 * n - 3 * k);
-        if (ih > 0) total += binom * pow2 * ih;
-      }
-      return total * sigma0;
+    let total = 0;
+    let binom = 1;
+    const pow2 = Math.pow(2, -n);
+    for (let k = 0; k <= n; k++) {
+      if (k > 0) binom = (binom * (n - k + 1)) / k;
+      const ih = irwinHallPdf(n, bSum + 2 * n - 3 * k);
+      if (ih > 0) total += binom * pow2 * ih;
     }
-    const sd = Math.sqrt(n);
-    const z = w / sd;
-    return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    return total * sigma0;
   }
   // Normal(0, 1)
   const sd = Math.sqrt(n);

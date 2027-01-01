@@ -109,6 +109,7 @@
     <div class="grp">
       <span class="lbl">Base Continuous PDF:</span>
       <button class="btn active" data-dist="uniform">Uniform U(0.5, 2.5)</button>
+      <button class="btn" data-dist="twoblock">Two-Block Uniform</button>
       <button class="btn" data-dist="exp">Exp(1)</button>
       <button class="btn" data-dist="tri">Triangular [0.5, 2.5]</button>
     </div>
@@ -157,6 +158,14 @@ const BASE = {
     mu1: 1.5,
     e2: (2.5 ** 3 - 0.5 ** 3) / (3 * 2), // 15.5/6 = 2.583333
     e3: (2.5 ** 4 - 0.5 ** 4) / (4 * 2), // 39/8 = 4.875
+    minX: 0.5, maxX: 2.5,
+    uMin: Math.log(0.5), uMax: Math.log(2.5)
+  },
+  twoblock: {
+    pdf: (x) => ((x >= 0.5 && x <= 1.0) || (x >= 2.0 && x <= 2.5) ? 1.0 : 0),
+    mu1: 1.5,
+    e2: 8.5 / 3, // var = 7/12 ≈ 0.583333
+    e3: 6.0, // symmetric around 1.5 => mu3 = 0
     minX: 0.5, maxX: 2.5,
     uMin: Math.log(0.5), uMax: Math.log(2.5)
   },

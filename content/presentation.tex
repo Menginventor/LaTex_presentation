@@ -292,7 +292,7 @@
 \end{slide}
 
 \subsection{Expected Value & Variance}
-\begin{slide}[id=s2_ev, title={Expected Value (Discrete & Continuous)}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s2_ev, title={Expected Value (E[X])}, bg=#ffffff, layout=flow]
   \text[id=s2_ev-title, size=28, color=#0f172a, bold=true]{Expected Value ($\mathbf{E}[X]$)}
   \text[id=s2_ev-intro, size=16.5, color=#1e293b]{The \textbf{expected value} (or \textbf{mean} $\mu$) is the probability-weighted average of all values $X$ can take:}
   \begin{columns}[id=s2_ev-cols, gap=2]
@@ -312,7 +312,7 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s2_var, title={Variance (Discrete & Continuous)}, bg=#ffffff, layout=flow]
+\begin{slide}[id=s2_var, title={Variance (Var(X))}, bg=#ffffff, layout=flow]
   \text[id=s2_var-title, size=28, color=#0f172a, bold=true]{Variance ($\operatorname{Var}(X)$)}
   \text[id=s2_var-intro, size=16.5, color=#1e293b]{The \textbf{variance} $\sigma^2 = \operatorname{Var}(X) = \mathbf{E}\big[(X - \mu)^2\big]$ measures the expected squared spread around the mean $\mu = \mathbf{E}[X]$:}
   \begin{columns}[id=s2_var-cols, gap=2]
@@ -334,7 +334,7 @@
 
 \begin{slide}[id=s3b0v, title={Equation: Variance Formula (Var(X) = E[X^2] - E[X]^2)}, bg=#ffffff]
   \text[id=s3b0v-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Variance Formula ($\operatorname{Var}(X) = \mathbf{E}[X^2] - \mathbf{E}[X]^2$)}
-  \text[id=s3b0v-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Deriving the computational variance identity directly from $\operatorname{Var}(X) = \mathbf{E}[(X - \mu)^2]$, where $\mu = \mathbf{E}[X]$.}
+  \text[id=s3b0v-sub, x=5, y=13, w=90, h=9, size=16.5, color=#475569]{Deriving the universal variance identity from $\operatorname{Var}(X) = \mathbf{E}[(X - \mu)^2]$ ($\mu = \mathbf{E}[X]$) — \textbf{holds for both discrete and continuous RVs} because it uses only linearity of $\mathbf{E}[\cdot]$.}
   \eq[id=s3b0v-eq, x=4, y=24, w=92, h=36, size=25, color=#1d4ed8]{
     \begin{aligned}
       \m{var}{\operatorname{Var}(X)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\big[}\m{sqdev}{(X - \mu)^2}\m{rb}{\big]} \\[28pt]
@@ -433,23 +433,12 @@
     \morphstep
     $\operatorname{Var}(X) = \mathbf{E}[X^2] - \mu^2$.
     \morphstep
-    \textbf{Result:} Replace $\mu$ with $\mathbf{E}[X]$ to obtain $\operatorname{Var}(X) = \mathbf{E}[X^2] - \mathbf{E}[X]^2$.
+    \textbf{Result:} Replace $\mu$ with $\mathbf{E}[X]$ to obtain $\operatorname{Var}(X) = \mathbf{E}[X^2] - \mathbf{E}[X]^2$ — \textbf{works identically for both discrete and continuous RVs!}
   }
 
   \begin{animations}
     \anim[id=a1, target=s3b0v-eq, effect=morph, trigger=on-click, duration=750]
     \anim[id=a2, target=s3b0v-hint, effect=morph, trigger=with-previous, duration=400]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b0v2, title={Variance Formula: Fair Die Example & Key Uses}, bg=#ffffff, layout=flow]
-  \text[id=s3b0v2-title, size=27, color=#0f172a, bold=true]{Variance Formula: Fair Die Example \& Key Uses}
-  \text[id=s3b0v2-ex, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Worked Example — Fair 6-Sided Die ($p_X(x) = \tfrac{1}{6}$ for $x \in \{1..6\}$):} \\ • \textbf{First moment (mean):} $\;\mathbf{E}[X] = \frac{1+2+3+4+5+6}{6} = \frac{21}{6} = 3.5$ \\ • \textbf{Second moment:} $\;\mathbf{E}[X^2] = \sum_{x=1}^{6} x^2 p_X(x) = \frac{1+4+9+16+25+36}{6} = \frac{91}{6} \approx 15.17$ \\ • \textbf{Variance:} $\;\operatorname{Var}(X) = \frac{91}{6} - (3.5)^2 = \frac{91}{6} - \frac{49}{4} = \frac{35}{12} \approx \mathbf{2.92}$}
-  \text[id=s3b0v2-note, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Why This Identity Matters:} \\ • \textbf{Universal:} Holds identically for discrete and continuous RVs (using $\mathbf{E}[X^2] = \int x^2 f_X(x)\,dx$). \\ • \textbf{Rearranged form:} $\;\mathbf{E}[X^2] = \operatorname{Var}(X) + (\mathbf{E}[X])^2$ — essential for product variances and for standardized RVs ($\mu = 0,\; \sigma^2 = 1 \implies \mathbf{E}[Y^2] = 1$) in the CLT proof.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b0v2-ex, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b0v2-note, effect=fade-in-up, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
@@ -570,38 +559,6 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b_two_conv, title={Convolution Intuition: Discrete Dice & Continuous Uniform}, bg=#ffffff, layout=flow]
-  \text[id=s3b_two_conv-title, size=26, color=#0f172a, bold=true]{Convolution Intuition: Discrete Dice \& Continuous Uniform}
-  \begin{columns}[id=s3b_two_conv-cols, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b_two_conv-ex, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Discrete — 2 Fair Dice ($Z = X + Y$):} \\ • Fix target sum $z = 7$. \\ • Pair every $x$ with partner $y = 7 - x$: \\ \quad $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$ \\ • $(p_X * p_Y)(7) = \sum_{x=1}^{6} \frac{1}{6} \cdot \frac{1}{6} = \frac{6}{36} = \frac{1}{6}$}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b_two_conv-cont, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Continuous — Uniforms ($\mathcal{U}(0,1) + \mathcal{U}(0,1)$):} \\ • Sum $z$ accumulates density along $x + y = z$. \\ • Overlap length of two unit boxes grows linearly on $[0,1]$ and shrinks on $[1,2]$ — forming a \textbf{triangle}. \\ • Adding more i.i.d. terms rapidly approaches a \textbf{Gaussian}.}
-    \end{column}
-  \end{columns}
-  \text[id=s3b_two_conv-same, size=16, color=#b45309, bg=#fffbeb, align=center]{\textbf{Same Mathematical Idea:} $$\boxed{\text{Summation} \;\longrightarrow\; \text{Integration}}$$ Both pair every $x$ with $y = z - x$, multiply independent weights, and accumulate.}
-  \text[id=s3b_two_conv-bridge, size=15, color=#065f46, bg=#ecfdf5]{\textbf{Extending to $n$ Independent RVs:} Repeatedly adding independent RVs applies $n$-fold convolution ($p_{S_n} = p_{X_1} * \cdots * p_{X_n}$ or $f_{S_n} = f_{X_1} * \cdots * f_{X_n}$). Let's explore both interactively, then prove each formula once.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b_two_conv-ex, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b_two_conv-cont, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b_two_conv-same, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a4, target=s3b_two_conv-bridge, effect=fade-in-up, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2op, title={Sum of Continuous Random Variables (Convolution)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s3b2op-title, size=28, color=#0f172a, bold=true]{Sum of Continuous Random Variables (Convolution)}
-  \text[id=s3b2op-sum, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Sum ($Z = X + Y$, independent) — Continuous Convolution:} $\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}$ • $\mathbf{E}[X+Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ \\ • $\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ \textit{Example:} $\mathcal{U}(0,1) + \mathcal{U}(0,1)$ is triangular; adding more independent terms rapidly approaches a \textbf{Gaussian bell curve}.}
-  \text[id=s3b2op-bridge, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Next Step:} Both discrete and continuous \textbf{sums} obey the same convolution structure — next we prove the $X + Y$ convolution formula directly and see why characteristic functions make $n$-fold sums effortless.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2op-sum, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3b2op-bridge, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
 \begin{slide}[id=s3b_twow, title={Interactive: Building the Sum PMF of 2 Fair Dice (Z = X + Y)}, bg=#ffffff]
   \text[id=s3b_twow-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Building the Sum PMF of 2 Fair Dice ($Z = X + Y$)}
   \widget[id=s3b_twow-widget, x=4, y=14, w=92, h=82]{widget/discrete-sum-builder.html}
@@ -610,66 +567,6 @@
 \begin{slide}[id=s3b2opw, title={Interactive: Sum of Continuous Random Variables}, bg=#ffffff]
   \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Sum of Continuous Random Variables}
   \widget[id=s3b2opw-widget, x=4, y=14, w=92, h=82]{widget/continuous-sum-product-explorer.html}
-\end{slide}
-
-\begin{slide}[id=s3b_two, title={Equation: Sum of Two Discrete RVs (Z = X + Y)}, bg=#ffffff, disabled=true]
-  \text[id=s3b_two-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Sum of Two Discrete RVs ($Z = X + Y$)}
-  \text[id=s3b_two-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Deriving the PMF of $Z = X + Y$ for two \textbf{independent} discrete random variables (discrete convolution).}
-  \eq[id=s3b_two-eq, x=4, y=28, w=92, h=28, size=26, color=#1d4ed8]{
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{P}{\mathbf{P}}\m{lp}{(}{\m{ev}{X + Y = z}}\m{rp}{)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{P}{\mathbf{P}}\m{lp}{(}{\hl{\m{ev}{X + Y = z}}}\m{rp}{)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{P}{\mathbf{P}}\m{lp}{(}{\m{xx}{X = x}\m{cm}{,\;}\m{ev}{X + Y = z}}\m{rp}{)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{P}{\mathbf{P}}\m{lp}{(}{\m{xx}{X = x}\m{cm}{,\;}\hl{\m{ev}{X + Y = z}}}\m{rp}{)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{P}{\mathbf{P}}\m{lp}{(}{\m{xx}{X = x}\m{cm}{,\;}\m{yzx}{Y = z - x}}\m{rp}{)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \hl{\m{P}{\mathbf{P}}\m{lp}{(}{\m{xx}{X = x}\m{cm}{,\;}\m{yzx}{Y = z - x}}\m{rp}{)}}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{Px}{\mathbf{P}(X = x)}\,\m{Py}{\mathbf{P}(Y = z - x)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \hl{\m{Px}{\mathbf{P}(X = x)}}\,\hl{\m{Py}{\mathbf{P}(Y = z - x)}}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}
-    \morphstep
-    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \hl{\m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}}
-    \morphstep
-    \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}$}
-    \morphauto
-    \boxed{\vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}}
-  }
-  \text[id=s3b_two-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Start from the definition of the PMF of the sum: $p_{X+Y}(z) = \mathbf{P}(X + Y = z)$.
-    \morphstep
-    Partition the event $\{X + Y = z\}$ across all possible values $x$ of $X$ (mutually exclusive cases).
-    \morphstep
-    By countable additivity, sum the joint probabilities $\mathbf{P}(X = x,\; X + Y = z)$ over all $x$.
-    \morphstep
-    Inside each term, $X = x$ is fixed, so $X + Y = z$ is equivalent to $Y = z - x$.
-    \morphstep
-    Substitute $Y = z - x$ to obtain $\sum_{x} \mathbf{P}(X = x,\; Y = z - x)$.
-    \morphstep
-    Because $X$ and $Y$ are \textbf{independent}, the joint probability factors into the product of marginal probabilities.
-    \morphstep
-    Factor into $\mathbf{P}(X = x)\,\mathbf{P}(Y = z - x)$.
-    \morphstep
-    Rewrite each marginal probability in PMF notation: $\mathbf{P}(X = x) = p_X(x)$ and $\mathbf{P}(Y = z - x) = p_Y(z - x)$.
-    \morphstep
-    We obtain $p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
-    \morphstep
-    This sum has a special name and symbol: the \textbf{discrete convolution} $(p_X * p_Y)(z)$.
-    \morphstep
-    \textbf{Discrete Convolution:} $p_{X+Y}(z) = (p_X * p_Y)(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
-    \morphstep
-    \textbf{Discrete Convolution:} $p_{X+Y}(z) = (p_X * p_Y)(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
-  }
-
-  \begin{animations}
-    \anim[id=a1, target=s3b_two-eq, effect=morph, trigger=on-click, duration=750]
-    \anim[id=a2, target=s3b_two-hint, effect=morph, trigger=with-previous, duration=400]
-  \end{animations}
 \end{slide}
 
 \begin{slide}[id=s3c, title={Equation: Distribution of X + Y (Discrete Case)}, bg=#ffffff]
@@ -717,20 +614,6 @@
   \begin{animations}
     \anim[id=a1, target=s3c-eq, effect=morph, trigger=on-click, duration=750]
     \anim[id=a2, target=s3c-hint, effect=morph, trigger=with-previous, duration=400]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3c2, title={Proof: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s3c2-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Continuous Case)}
-  \text[id=s3c2-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Start from the CDF $\mathbf{P}(X + Y \le z)$:} Integrate the joint density $f_{X,Y}(x, y)$ over the half-plane $\{(x, y) : x + y \le z\}$: $$\mathbf{P}(X + Y \le z) = \iint_{x + y \le z} f_{X,Y}(x, y)\,dy\,dx = \int_{-\infty}^{\infty}\!\int_{-\infty}^{z - x} f_{X,Y}(x, y)\,dy\,dx$$}
-  \text[id=s3c2-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Apply independence} ($f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$) and differentiate in $z$: $$f_{X+Y}(z) = \frac{d}{dz}\int_{-\infty}^{\infty} f_X(x)\!\left(\int_{-\infty}^{z - x} f_Y(y)\,dy\right)dx$$}
-  \text[id=s3c2-s3, size=17, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Continuous Convolution Formula:} $$\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx = (f_X * f_Y)(z)}$$}
-  \text[id=s3c2-note, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Intuition:} Just like the discrete sum over disjoint pairs $(x, z-x)$, this integral accumulates density along the diagonal line $x + y = z$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3c2-s2, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3c2-s3, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a3, target=s3c2-note, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
@@ -803,11 +686,11 @@
   }
   \vspace[id=s3c2m-v3, h=1]
   \text[id=s3c2m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Start from the CDF $\mathbf{P}(X + Y \le z)$ as a 2D integral over the half-plane $x + y \le z$.
+    Start from the CDF $\mathbf{P}(X + Y \le z)$: the condition $x + y \le z$ defines the region below the line $y = z - x$ in $XY$-space.
     \morphstep
-    Rewrite the 2D region $x + y \le z$ as iterated integral bounds.
+    Since $x + y \le z$ is bounded by the line $y = z - x$ in $XY$-space, we integrate over the \textbf{entire range of $X$} ($-\infty$ to $\infty$) with a \textbf{limited range of $Y$} ($-\infty$ to $z - x$).
     \morphstep
-    For each fixed $x \in (-\infty, \infty)$, $y$ runs from $-\infty$ up to $z - x$.
+    For each $x \in (-\infty, \infty)$, $y$ is capped at the line $y = z - x$, giving $\int_{-\infty}^{\infty}\!\int_{-\infty}^{z-x}$.
     \morphstep
     Now apply the independence assumption to the joint density $f_{X,Y}(x, y)$.
     \morphstep
@@ -833,8 +716,13 @@
     \morphstep
     \textbf{Result:} $f_{X+Y}(z) = (f_X * f_Y)(z)$.
   }
+  \img[id=s3c2m-fig, float=true, x=23, y=24, w=54, h=60]{assets/continuous-cdf-region.svg}
 
   \begin{animations}
+    \anim[id=a0, target=s3c2m-fig, effect=fade-out, trigger=on-click, duration=400]
+    \anim[id=a0a, target=s3c2m-eq, effect=fade-in, trigger=with-previous, duration=450, delay=150]
+    \anim[id=a0b, target=s3c2m-eq2, effect=fade-in, trigger=with-previous, duration=450, delay=150]
+    \anim[id=a0c, target=s3c2m-hint, effect=fade-in, trigger=with-previous, duration=450, delay=150]
     \anim[id=a1, target=s3c2m-eq, effect=morph, trigger=on-click, duration=1100]
     \anim[id=a2, target=s3c2m-eq2, effect=morph, trigger=with-previous, duration=800]
     \anim[id=a3, target=s3c2m-hint, effect=morph, trigger=with-previous, duration=500]
@@ -842,8 +730,8 @@
 \end{slide}
 
 \subsection{Linearity of Expectation}
-\begin{slide}[id=s3ba0, title={Equation: Expected Value of a Sum (E[X + Y])}, bg=#ffffff]
-  \text[id=s3ba0-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Expected Value of a Sum ($\mathbf{E}[X + Y]$)}
+\begin{slide}[id=s3ba0, title={Equation: Expected Value of a Sum (Discrete Case)}, bg=#ffffff]
+  \text[id=s3ba0-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Expected Value of a Sum (Discrete Case)}
   \text[id=s3ba0-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{\textbf{Linearity of Expectation:} $\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ holds universally — \textbf{independence is NOT required} (derived here using the sum PMF).}
   \eq[id=s3ba0-eq, x=2, y=24, w=96, h=38, size=21, color=#1d4ed8]{
     \begin{aligned}
@@ -982,19 +870,19 @@
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\sum_x}\m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \m{plf}{+} \m{eyf}{\mathbf{E}[Y]}$} \\[28pt]
+      \vphantom{\sum_x}\fcolorbox{transparent}{transparent}{$\displaystyle \m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \mathbin{\m{plf}{+}} \m{eyf}{\mathbf{E}[Y]}$} \\[28pt]
       \vphantom{\sum_y}
     \end{aligned}
     \morphauto
     \begin{aligned}
-      \boxed{\vphantom{\sum_x}\m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \m{plf}{+} \m{eyf}{\mathbf{E}[Y]}} \\[28pt]
+      \vphantom{\sum_x}\boxed{\m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \mathbin{\m{plf}{+}} \m{eyf}{\mathbf{E}[Y]}} \\[28pt]
       \vphantom{\sum_y}
     \end{aligned}
   }
   \text[id=s3ba0-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
     Start from the definition of expected value for $Z = X + Y$: $\mathbf{E}[X + Y] = \sum_z z\,p_{X+Y}(z)$.
     \morphstep
-    Substitute the discrete convolution formula from 2.2.7: $p_{X+Y}(z) = \sum_x p_X(x)\,p_Y(z - x)$.
+    Substitute the discrete convolution formula: $p_{X+Y}(z) = \sum_x p_X(x)\,p_Y(z - x)$.
     \morphstep
     We now have a double sum over $z$ and $x$.
     \morphstep
@@ -1057,374 +945,311 @@
   \end{animations}
 \end{slide}
 
-\subsection{Variance of a Sum & Covariance}
-\begin{slide}[id=s3ba_pre, title={Equation: Variance Formula for Z = X + Y}, bg=#ffffff, disabled=true]
-  \text[id=s3ba_pre-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Variance Formula for $Z = X + Y$}
-  \text[id=s3ba_pre-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Starting from the definition $\operatorname{Var}(Z) = \mathbf{E}\big[(Z - \mathbf{E}[Z])^2\big]$ with $Z = X + Y$.}
-  \eq[id=s3ba_pre-eq, x=2, y=24, w=96, h=38, size=18.5, color=#1d4ed8]{
+\begin{slide}[id=s3ba0c, title={Equation: Expected Value of a Sum (Continuous Case)}, bg=#ffffff]
+  \text[id=s3ba0c-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Expected Value of a Sum (Continuous Case)}
+  \text[id=s3ba0c-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Proving $\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ via the joint PDF $f_{X,Y}(x, y)$ — \textbf{no independence required!}}
+  \eq[id=s3ba0c-eq, x=2, y=24, w=96, h=38, size=19, color=#1d4ed8]{
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vz}{\operatorname{Var}(Z)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\big[}\m{sq}{(Z - \mathbf{E}[Z])^2}\m{rb}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \m{lp}{(}{\m{x}{x} \m{pl}{+} \m{y}{y}}\m{rp}{)}\,\m{fxy}{f_{X,Y}(x, y)}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\hl{\m{vz}{\operatorname{Var}(Z)}} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\big[}\hl{\m{sq}{(Z - \mathbf{E}[Z])^2}}\m{rb}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \hl{\m{lp}{(}{\m{x}{x} \m{pl}{+} \m{y}{y}}\m{rp}{)}\,\m{fxy}{f_{X,Y}(x, y)}}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\big[}\m{lp0}{(}\m{a}{X + Y} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{)}{}^{\m{sq0}{2}}\m{rb}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \phantom{(x + y)\,}\hl{\m{fxy}{f_{X,Y}(x, y)}}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\,\phantom{\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} }\m{lp}{\big(}\m{x}{x}\phantom{\,f_{X,Y}(x, y)} \m{pl}{+} \m{y}{y}\phantom{\,f_{X,Y}(x, y)}\m{rp}{\big)}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\big[}\m{lp0}{(}{\hl{\m{a}{X + Y}}} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{)}{}^{\m{sq0}{2}}\m{rb}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \phantom{(x + y)\,f_{X,Y}(x, y)}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\,\phantom{\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} }\m{lp}{\big(}\m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)} \m{pl}{+} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\m{rp}{\big)}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}\m{rb}{\Big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \m{lp}{\big(}\m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)} \m{pl}{+} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\m{rp}{\big)}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\hl{\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}} \m{lp}{\big(}\m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)} \m{pl}{+} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\m{rp}{\big)}\,\m{dy1}{dy}\,\m{dx1}{dx}} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[(X + Y)^2 - 2(X + Y)\mathbf{E}[X + Y] + (\mathbf{E}[X + Y])^2}\vphantom{\mathbf{E}\Big[}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\hl{\m{ix1}{\int_{-\infty}^{\infty}}\!\m{iy1}{\int_{-\infty}^{\infty}}} \phantom{\big(x\,f_{X,Y}(x, y) + y\,f_{X,Y}(x, y)\big)}\,\m{dy1}{dy}\,\m{dx1}{dx} \\[28pt]
+      &\,\phantom{\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} }\m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)}\phantom{\,dy\,dx} \m{pl}{+} \phantom{\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} }\m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\phantom{\,dx\,dy}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\phantom{\int_{-\infty}^{\infty}\!\int_{-\infty}^{\infty} \big(x\,f_{X,Y}(x, y) + y\,f_{X,Y}(x, y)\big)}\,\hl{\m{dy1}{dy}\,\m{dx1}{dx}} \\[28pt]
+      &\,\m{ix1__1}{\int_{-\infty}^{\infty}}\!\m{iy1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)}\phantom{\,dy\,dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}}\!\m{ix1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\phantom{\,dx\,dy}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\vphantom{\int_{-\infty}^{\infty}} \\[28pt]
+      &\,\m{ix1__1}{\int_{-\infty}^{\infty}}\!\m{iy1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)}\,\m{dy1__1}{dy}\,\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}}\!\m{ix1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\,\m{dx1__2}{dx}\,\m{dy1__2}{dy}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}}\!\m{iy1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\m{fxy__1}{f_{X,Y}(x, y)}\,\m{dy1__1}{dy}\,\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}}\!\m{ix1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\m{fxy__2}{f_{X,Y}(x, y)}\,\m{dx1__2}{dx}\,\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}}\!\m{iy1__1}{\int_{-\infty}^{\infty}} \hl{\m{x}{x}}\,\m{fxy__1}{f_{X,Y}(x, y)}\,\m{dy1__1}{dy}\,\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}}\!\m{ix1__2}{\int_{-\infty}^{\infty}} \hl{\m{y}{y}}\,\m{fxy__2}{f_{X,Y}(x, y)}\,\m{dx1__2}{dx}\,\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\m{lb1}{\Big(}\m{iy1__1}{\int_{-\infty}^{\infty}} \m{fxy__1}{f_{X,Y}(x, y)}\,\m{dy1__1}{dy}\m{rb1}{\Big)}\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\m{lb2}{\Big(}\m{ix1__2}{\int_{-\infty}^{\infty}} \m{fxy__2}{f_{X,Y}(x, y)}\,\m{dx1__2}{dx}\m{rb2}{\Big)}\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\hl{\m{lb1}{\Big(}\m{iy1__1}{\int_{-\infty}^{\infty}} \m{fxy__1}{f_{X,Y}(x, y)}\,\m{dy1__1}{dy}\m{rb1}{\Big)}}\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\hl{\m{lb2}{\Big(}\m{ix1__2}{\int_{-\infty}^{\infty}} \m{fxy__2}{f_{X,Y}(x, y)}\,\m{dx1__2}{dx}\m{rb2}{\Big)}}\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\phantom{\Big(\int_{-\infty}^{\infty} f_{X,Y}}\mathclap{\m{fx}{f_X(x)}}\phantom{(x, y)\,dy\Big)}\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\phantom{\Big(\int_{-\infty}^{\infty} f_{X,Y}}\mathclap{\m{fy}{f_Y(y)}}\phantom{(x, y)\,dx\Big)}\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphauto
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}\phantom{{}^2 - 2(X + Y)\mathbf{E}[X + Y] + (\mathbf{E}[X + Y])^2}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{ix1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\m{fx}{f_X(x)}\,\m{dx1__1}{dx} \m{pl}{+} \m{iy1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\m{fy}{f_Y(y)}\,\m{dy1__2}{dy} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\phantom{{} - 2(X + Y)\mathbf{E}[X + Y] + (\mathbf{E}[X + Y])^2}
+      \vphantom{\boxed{\int_{-\infty}^{\infty}}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\hl{\m{ix1__1}{\int_{-\infty}^{\infty}} \m{x}{x}\,\m{fx}{f_X(x)}\,\m{dx1__1}{dx}} \m{pl}{+} \hl{\m{iy1__2}{\int_{-\infty}^{\infty}} \m{y}{y}\,\m{fy}{f_Y(y)}\,\m{dy1__2}{dy}} \\[28pt]
+      &\vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\phantom{(X + Y)\mathbf{E}[X + Y] + (\mathbf{E}[X + Y])^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\m{a__2}{(X + Y)}\phantom{\mathbf{E}[X + Y] + (\mathbf{E}[X + Y])^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\phantom{{} + (\mathbf{E}[X + Y])^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]} \m{p1}{+} \phantom{(}\m{b__2}{\mathbf{E}[X + Y]}\phantom{)^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\hl{\m{lp0}{\big(}\m{a}{(X + Y)} \m{m0}{-} \m{b}{\mathbf{E}[X + Y]}\m{rp0}{\big)}{}^{\m{sq0}{2}}}\m{rb}{\Big]} \\[28pt]
-      &\,\phantom{\mathbf{E}\Big[}\vphantom{\mathbf{E}\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E}{\mathbf{E}}\m{lb}{\Big[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}} \m{m0__1}{-} \m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb}{\Big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \hl{\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\m{rb2e}{\big]}} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[}\m{two}{2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\phantom{2\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e}{\big]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2}\m{a__2}{(X + Y)}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\phantom{\mathbf{E}[X + Y]\,(X + Y)}\m{rb2e}{\big]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2}\m{a__2}{(X + Y)}\phantom{\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\phantom{\,(X + Y)}\m{rb2e}{\big]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{a__2}{(X + Y)}\m{rb2e}{\big]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{E2}{\mathbf{E}\big[}\hl{\m{gl}{(}{\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}}\m{gr}{)}}\,\m{a__2}{(X + Y)}\m{rb2e}{\big]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\mathllap{\arc{\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}}\,}\m{E2}{\mathbf{E}\big[}\phantom{(2\mathbf{E}[X + Y])\,}\m{a__2}{(X + Y)}\m{rb2e}{\big]}
+      \vphantom{\int_{-\infty}^{\infty}}\fcolorbox{transparent}{transparent}{$\displaystyle \m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \mathbin{\m{pl}{+}} \m{ey}{\mathbf{E}[Y]}$} \\[28pt]
+      \vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
     \morphauto
     \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{two}{2}\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{(X + Y)}\m{rb2e}{]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{two}{2}\hl{\m{b__1}{\mathbf{E}[X + Y]}\,\m{E2}{\mathbf{E}[}\m{a__2}{(X + Y)}\m{rb2e}{]}}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \phantom{\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\,\phantom{\mathbf{E}[(X + Y)^2] - }\vphantom{\mathbf{E}\Big[}\m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \hl{\m{E3}{\mathbf{E}\big[}\m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}\m{rb3}{\big]}} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big[}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \hl{\m{m0__1}{-} \m{two}{2}\m{exysq1}{(\mathbf{E}[X + Y])^2} \m{p1}{+} \m{lb2}{(}{\m{b__2}{\mathbf{E}[X + Y]}}\m{rb2}{)}{}^{\m{sq2}{2}}} \\[28pt]
-      &\vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\Big[}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{resm}{-} \m{exysq}{(\mathbf{E}[X + Y])^2}$} \\[28pt]
-      \vphantom{\mathbf{E}\Big[}
-    \end{aligned}
-    \morphauto
-    \begin{aligned}
-      \boxed{\vphantom{\Big[}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{E1}{\mathbf{E}[}\m{a__1}{(X + Y)}{}^{\m{sq1}{2}}\m{rb1}{]} \m{resm}{-} \m{exysq}{(\mathbf{E}[X + Y])^2}} \\[28pt]
-      \vphantom{\mathbf{E}\Big[}
+      \vphantom{\int_{-\infty}^{\infty}}\boxed{\m{exy}{\mathbf{E}[X + Y]} \mathrel{\m{eq}{=}} \m{ex}{\mathbf{E}[X]} \mathbin{\m{pl}{+}} \m{ey}{\mathbf{E}[Y]}} \\[28pt]
+      \vphantom{\int_{-\infty}^{\infty}}
     \end{aligned}
   }
-  \text[id=s3ba_pre-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Start from the definition of variance for any random variable $Z$: $\operatorname{Var}(Z) = \mathbf{E}\big[(Z - \mathbf{E}[Z])^2\big]$.
+  \text[id=s3ba0c-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the definition of $\mathbf{E}[X + Y]$ over the joint density $f_{X,Y}(x, y)$ on the $XY$-plane.
     \morphstep
-    Now let $Z = X + Y$ and substitute into the definition.
+    Focus on the inner product $(x + y)\,f_{X,Y}(x, y)$ to distribute $f_{X,Y}(x, y)$ below.
     \morphstep
-    We obtain $\operatorname{Var}(X + Y) = \mathbf{E}\big[(X + Y - \mathbf{E}[X + Y])^2\big]$.
+    First, pull $x + y$ down into row 2 with open spaces for $f_{X,Y}(x, y)$.
     \morphstep
-    First, group $X + Y$ together so the expression takes the form $(a - b)^2$.
+    Now pull $f_{X,Y}(x, y)$ down from row 1 to fill both slots: $x\,f_{X,Y}(x, y) + y\,f_{X,Y}(x, y)$.
     \morphstep
-    Grouped as $\big((X + Y) - \mathbf{E}[X + Y]\big)^2$, with $a = (X + Y)$ and $b = \mathbf{E}[X + Y]$.
+    Substitute $x\,f_{X,Y}(x, y) + y\,f_{X,Y}(x, y)$ back up inside the double integral.
     \morphstep
-    Expand $(a - b)^2 = a^2 - 2ab + b^2$ below by copying $a = (X + Y)$ and $b = \mathbf{E}[X + Y]$ term by term.
+    Now focus on the double integral of the sum to split it by linearity of integration below.
     \morphstep
-    Expand $(a - b)^2 = a^2 - 2ab + b^2$ below by copying $a = (X + Y)$ and $b = \mathbf{E}[X + Y]$ term by term.
+    First, pull both terms $x\,f_{X,Y}(x, y) + y\,f_{X,Y}(x, y)$ down into row 2 with open spaces for the integrals.
     \morphstep
-    First term $a^2$: copy $(X + Y)$ down from the original expression.
+    Distribute the double integral $\iint$ down onto both terms first.
     \morphstep
-    Square it to form $(X + Y)^2$.
+    Next, distribute the differentials $dy\,dx$ down onto both integrals (reordering $dx\,dy$ in the second integral by Fubini's theorem).
     \morphstep
-    Middle term $-2ab$: start with $-2$.
+    Substitute the two split double integrals back up into row 1.
     \morphstep
-    Copy the first term $a = (X + Y)$ down next to $-2$.
+    Notice $x$ is constant with respect to $y$ in the first integral, and $y$ is constant with respect to $x$ in the second.
     \morphstep
-    Copy the second term $b = \mathbf{E}[X + Y]$ down to complete $-2(X + Y)\mathbf{E}[X + Y]$.
+    Factor $x$ outside the inner $dy$ integral and $y$ outside the inner $dx$ integral.
     \morphstep
-    Last term $+b^2$: copy $\mathbf{E}[X + Y]$ down with $+$.
+    Integrating $f_{X,Y}(x, y)$ over all $y$ gives the marginal PDF $f_X(x)$, and over all $x$ gives $f_Y(y)$ — \textbf{even if $X$ and $Y$ are dependent!}
     \morphstep
-    Square it to complete $+(\mathbf{E}[X + Y])^2$.
+    Substitute the marginal PDFs $f_X(x)$ and $f_Y(y)$ into each integral.
     \morphstep
-    Substitute the expanded square back inside the expectation.
+    Substitute the marginal PDFs $f_X(x)$ and $f_Y(y)$ into each integral.
     \morphstep
-    Apply linearity of expectation to split into three terms.
+    Recognize the two remaining 1D integrals as the definitions of $\mathbf{E}[X]$ and $\mathbf{E}[Y]$.
     \morphstep
-    Focus on the middle term $\mathbf{E}\big[2(X + Y)\mathbf{E}[X + Y]\big]$ to simplify it below.
+    \textbf{Result:} $\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ — holds universally for all continuous RVs, with or without independence!
     \morphstep
-    Pull $\mathbf{E}\big[\;\cdots\;\big]$ down to row 2 with a blank interior to reorder the factors.
-    \morphstep
-    Pull $2$ down first from the original expression.
-    \morphstep
-    Next, pull $\mathbf{E}[X + Y]$ down beside $2$ — reordering so both constants sit together.
-    \morphstep
-    Finally, pull the random variable $(X + Y)$ down to the right.
-    \morphstep
-    Group $(2\mathbf{E}[X + Y])$ together as a single constant factor.
-    \morphstep
-    Move the constant $2\mathbf{E}[X + Y]$ out to the front of the expectation: $2\mathbf{E}[X + Y]\,\mathbf{E}[X + Y]$.
-    \morphstep
-    Move the constant $2\mathbf{E}[X + Y]$ out to the front of the expectation: $2\mathbf{E}[X + Y]\,\mathbf{E}[X + Y]$.
-    \morphstep
-    Notice the product $\mathbf{E}[X + Y]\,\mathbf{E}[X + Y] = (\mathbf{E}[X + Y])^2$.
-    \morphstep
-    Combine into $2(\mathbf{E}[X + Y])^2$ on row 2.
-    \morphstep
-    Substitute $2(\mathbf{E}[X + Y])^2$ back up into the main equation.
-    \morphstep
-    The third term $(\mathbf{E}[X + Y])^2$ is also a constant, so $\mathbf{E}\big[(\mathbf{E}[X + Y])^2\big] = (\mathbf{E}[X + Y])^2$.
-    \morphstep
-    Replacing $\mathbf{E}\big[(\mathbf{E}[X + Y])^2\big]$ with $(\mathbf{E}[X + Y])^2$ leaves $\mathbf{E}[(X + Y)^2] - 2(\mathbf{E}[X + Y])^2 + (\mathbf{E}[X + Y])^2$.
-    \morphstep
-    Combine like terms: $-2(\mathbf{E}[X + Y])^2 + (\mathbf{E}[X + Y])^2 = -(\mathbf{E}[X + Y])^2$.
-    \morphstep
-    \textbf{Result:} $\operatorname{Var}(X + Y) = \mathbf{E}[(X + Y)^2] - (\mathbf{E}[X + Y])^2$ — the starting equation for the next slide!
-    \morphstep
-    \textbf{Result:} $\operatorname{Var}(X + Y) = \mathbf{E}[(X + Y)^2] - (\mathbf{E}[X + Y])^2$ — the starting equation for the next slide!
+    \textbf{Result:} $\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ — holds universally for all continuous RVs, with or without independence!
   }
 
   \begin{animations}
-    \anim[id=a1, target=s3ba_pre-eq, effect=morph, trigger=on-click, duration=750]
-    \anim[id=a2, target=s3ba_pre-hint, effect=morph, trigger=with-previous, duration=400]
+    \anim[id=a1, target=s3ba0c-eq, effect=morph, trigger=on-click, duration=750]
+    \anim[id=a2, target=s3ba0c-hint, effect=morph, trigger=with-previous, duration=400]
   \end{animations}
 \end{slide}
 
 \begin{slide}[id=s3ba, title={Equation: Variance of a Sum (Var(X + Y))}, bg=#ffffff]
   \text[id=s3ba-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Variance of a Sum ($\operatorname{Var}(X + Y)$)}
-  \text[id=s3ba-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Starting from $\operatorname{Var}(X + Y) = \mathbf{E}[(X + Y)^2] - (\mathbf{E}[X + Y])^2$, expand and collect the $X$, $Y$, and cross terms:}
+  \text[id=s3ba-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Starting from $\operatorname{Var}(Z) = \mathbf{E}[Z^2] - (\mathbf{E}[Z])^2$, substitute $Z = X + Y$, then expand and collect the $X$, $Y$, and cross terms:}
   \eq[id=s3ba-eq, x=2, y=24, w=96, h=36, size=18.5, color=#1d4ed8]{
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{sq1}{(X + Y)^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{zlhs}{Z}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{z2}{Z^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{ez}{\mathbf{E}[Z]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\hl{\m{sq1}{(X + Y)^2}}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\hl{\m{zlhs}{Z}}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\hl{\m{z2}{Z^2}}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\hl{\m{ez}{\mathbf{E}[Z]}}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\phantom{X\,}\mathclap{\hl{\m{zlhs}{Z}}}\phantom{+ Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\phantom{(X\,}\mathclap{\hl{\m{z2}{Z^2}}}\phantom{+ Y)^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\phantom{\mathbf{E}[X\,}\mathclap{\hl{\m{ez}{\mathbf{E}[Z]}}}\phantom{+ Y]}}\m{rps}{)^2} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{sq1}{(X + Y)^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\hl{\m{exysum}{\mathbf{E}[X + Y]}}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\hl{\m{sq1}{(X + Y)^2}}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{exysum}{\mathbf{E}[X + Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\hl{\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]}} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\hl{\m{exysum}{\mathbf{E}[X + Y]}}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\hl{\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]}} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{ex2}{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{ex2}{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \hl{\m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2}} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\hl{\m{E1}{\mathbf{E}[}\m{x2}{X^2} \m{p1}{+} \m{two1}{2}\m{xy}{XY} \m{p2}{+} \m{y2}{Y^2}\m{rb1}{]}} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{ex2}{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\hl{\m{E1}{\mathbf{E}[}\phantom{X^2 + 2XY + Y^2}\m{rb1}{]}} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      &\,\phantom{\mathbf{E}[}\m{x2}{X^2}\phantom{]} \m{p1}{+} \phantom{\mathbf{E}[}\m{two1}{2}\m{xy}{XY}\phantom{]} \m{p2}{+} \phantom{\mathbf{E}[}\m{y2}{Y^2}\phantom{]}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2 + 2XY + Y^2]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{p1}{+} \m{E1__2}{\mathbf{E}[}\m{two1}{2}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2 + 2XY + Y^2]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\hl{\m{ex2}{\mathbf{E}[X^2]}} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \hl{\m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \hl{\m{m1}{-} \m{lps}{(}{\m{esumin}{\mathbf{E}[X] + \mathbf{E}[Y]}}\m{rps}{)^2}} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \phantom{{}-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \hl{\m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]}} \phantom{{}-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \hl{\m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \phantom{{}+\mathbf{E}[Y^2]-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \phantom{{}-\mathbf{E}[Y]^2} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \hl{\m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]}} \phantom{{}+\mathbf{E}[Y^2]-\mathbf{E}[X]^2} \hl{\m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}} \phantom{{}-\mathbf{E}[Y]^2} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\vphantom{\mathbf{E}[X^2]} \\[28pt]
-      &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{ep2}{+} \m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{l1}{\big(}\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}\m{r1}{\big)} \m{ep2}{+} \m{l2}{\big(}\m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}\m{r2}{\big)} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\hl{\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]}} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \hl{\m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\hl{\m{l1}{\big(}\m{ex2}{\mathbf{E}[X^2]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}\m{r1}{\big)}} \m{ep2}{+} \hl{\m{l2}{\big(}\m{ey2}{\mathbf{E}[Y^2]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}\m{r2}{\big)}} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \phantom{{}-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \hl{\m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]}} \phantom{{}-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \hl{\m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \phantom{{}+\mathbf{E}[Y^2]-\mathbf{E}[X]^2} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \phantom{{}-\mathbf{E}[Y]^2} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\phantom{\mathbf{E}[X^2]} \hl{\m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]}} \phantom{{}+\mathbf{E}[Y^2]-\mathbf{E}[X]^2} \hl{\m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}} \phantom{{}-\mathbf{E}[Y]^2} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\vphantom{\mathbf{E}[X^2]} \\[28pt]
+      &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2} \m{p2}{+} \m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{l1}{\big(}\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}\m{r1}{\big)} \m{p2}{+} \m{l2}{\big(}\m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}\m{r2}{\big)} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \hl{\m{ep1}{+} \m{etwo1}{2}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\hl{\m{l1}{\big(}\m{E1__1}{\mathbf{E}[}\m{x2}{X^2}\m{rb1__1}{]} \m{mx}{-} \m{exsq}{\mathbf{E}[X]^2}\m{r1}{\big)}} \m{p2}{+} \hl{\m{l2}{\big(}\m{E1__3}{\mathbf{E}[}\m{y2}{Y^2}\m{rb1__3}{]} \m{my}{-} \m{eysq}{\mathbf{E}[Y]^2}\m{r2}{\big)}} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p2}{+} \m{vy}{\operatorname{Var}(Y)} \m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\Big(}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\,\hl{\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p2}{+} \m{vy}{\operatorname{Var}(Y)} \hl{\m{p1}{+} \m{two1}{2}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{two2}{2}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}} \\[28pt]
       &\vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{cov}{\operatorname{Cov}(X, Y)}$} \\[28pt]
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p2}{+} \m{vy}{\operatorname{Var}(Y)} \m{p1}{+} \m{lc}{\big(}\hl{\m{two1}{2}}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \hl{\m{two2}{2}}\m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p2}{+} \m{vy}{\operatorname{Var}(Y)} \m{p1}{+} \mathrlap{\arc{\m{two2}{2}}}\arc{\m{two1}{2}}\m{lc}{\big(}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\Big(}}\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p2}{+} \m{vy}{\operatorname{Var}(Y)} \m{p1}{+} \mathrlap{\m{two2}{2}}\m{two1}{2}\,\hl{\m{lc}{\big(}\m{E1__2}{\mathbf{E}[}\m{xy}{XY}\m{rb1__2}{]} \m{m2}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}} \\[28pt]
+      &\vphantom{\mathbf{E}\big[}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\Big(}\fcolorbox{transparent}{transparent}{$\displaystyle \m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \mathbin{\m{p2}{+}} \m{vy}{\operatorname{Var}(Y)} \mathbin{\m{p1}{+}} \mathrlap{\m{two2}{2}}\m{two1}{2}\m{cov}{\operatorname{Cov}(X, Y)}$} \\[28pt]
       \vphantom{\mathbf{E}\big[}
     \end{aligned}
     \morphauto
     \begin{aligned}
-      \boxed{\vphantom{\Big(}\m{vxy}{\operatorname{Var}(X + Y)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \m{ep2}{+} \m{vy}{\operatorname{Var}(Y)} \m{ep1}{+} \m{etwo1}{2}\m{cov}{\operatorname{Cov}(X, Y)}} \\[28pt]
+      \vphantom{\Big(}\boxed{\m{var}{\operatorname{Var}(}\m{xylhs}{X + Y}\m{varr}{)} \mathrel{\m{eq}{=}} \m{vx}{\operatorname{Var}(X)} \mathbin{\m{p2}{+}} \m{vy}{\operatorname{Var}(Y)} \mathbin{\m{p1}{+}} \mathrlap{\m{two2}{2}}\m{two1}{2}\m{cov}{\operatorname{Cov}(X, Y)}} \\[28pt]
       \vphantom{\mathbf{E}\big[}
     \end{aligned}
   }
   \text[id=s3ba-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Apply $\operatorname{Var}(W) = \mathbf{E}[W^2] - \mathbf{E}[W]^2$ to the sum $W = X + Y$.
+    Start from the universal variance identity for any random variable $Z$: $\operatorname{Var}(Z) = \mathbf{E}[Z^2] - (\mathbf{E}[Z])^2$.
+    \morphstep
+    Now let $Z = X + Y$ and substitute $X + Y$ for every $Z$.
+    \morphstep
+    Substituting $Z = X + Y$ gives $\operatorname{Var}(X + Y) = \mathbf{E}[(X + Y)^2] - (\mathbf{E}[X + Y])^2$.
+    \morphstep
+    Substituting $Z = X + Y$ gives $\operatorname{Var}(X + Y) = \mathbf{E}[(X + Y)^2] - (\mathbf{E}[X + Y])^2$.
     \morphstep
     First, expand the square $(X + Y)^2$ inside the first expectation.
     \morphstep
@@ -1436,9 +1261,13 @@
     \morphstep
     Next, focus on $\mathbf{E}[X^2 + 2XY + Y^2]$ to expand it by \textbf{linearity of expectation}.
     \morphstep
-    Expand $\mathbf{E}[X^2 + 2XY + Y^2] = \mathbf{E}[X^2] + 2\mathbf{E}[XY] + \mathbf{E}[Y^2]$ below.
+    Pull all three terms $X^2 + 2XY + Y^2$ down into row 2.
     \morphstep
-    Substitute $\mathbf{E}[X^2] + 2\mathbf{E}[XY] + \mathbf{E}[Y^2]$ back into the main equation.
+    Apply expectation $\mathbf{E}[\cdot]$ to each term: $\mathbf{E}[X^2] + \mathbf{E}[2XY] + \mathbf{E}[Y^2]$.
+    \morphstep
+    Factor the constant $2$ outside the middle expectation: $\mathbf{E}[X^2] + 2\mathbf{E}[XY] + \mathbf{E}[Y^2]$.
+    \morphstep
+    Substitute $\mathbf{E}[X^2] + 2\mathbf{E}[XY] + \mathbf{E}[Y^2]$ back up into the main equation.
     \morphstep
     Now expand the negative square $-(\mathbf{E}[X] + \mathbf{E}[Y])^2$.
     \morphstep
@@ -1466,7 +1295,9 @@
     \morphstep
     Factor $2$ out of the remaining cross term $+2\mathbf{E}[XY] - 2\mathbf{E}[X]\mathbf{E}[Y]$.
     \morphstep
-    Factoring $2$ out gives $\operatorname{Var}(X) + \operatorname{Var}(Y) + 2\big(\mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]\big)$.
+    First, group the cross terms inside parentheses: $\big(2\mathbf{E}[XY] - 2\mathbf{E}[X]\mathbf{E}[Y]\big)$.
+    \morphstep
+    Factor the common $2$ from both terms out in front of the parentheses: $2\big(\mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]\big)$.
     \morphstep
     This cross term captures how $X$ and $Y$ vary together — we name it \textbf{Covariance}: $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$.
     \morphstep
@@ -1515,95 +1346,23 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b2ind, title={Continuous Independence & Joint Density}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s3b2ind-title, size=28, color=#0f172a, bold=true]{Continuous Independence \& Joint Density}
-  \text[id=s3b2ind-def, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Continuous Independence:} Continuous RVs $X$ and $Y$ are independent iff their joint PDF factors for all $(x, y) \in \mathbb{R}^2$: $$\boxed{f_{X,Y}(x, y) = f_X(x)\,f_Y(y)} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
-  \begin{columns}[id=s3b2ind-row, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b2ind-c1, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Independent:} \\ • 2D scatter cloud has no directional tilt \\ • $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ • Convolution $f_{X+Y} = f_X * f_Y$ holds directly.}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b2ind-c2, size=15, color=#b45309, bg=#fffbeb]{\textbf{When Dependent (Subtle Pitfall!):} \\ • Linear correlation ($\rho \ne 0$) inflates or cancels $\operatorname{Var}(X+Y)$ via $2\operatorname{Cov}(X,Y)$ \\ • Even with $\operatorname{Cov}(X,Y) = 0$ (e.g. $Y = X^2 - 1$), \textbf{nonlinear dependence} still violates $f_{X,Y} = f_X f_Y$!}
-    \end{column}
-  \end{columns}
-  \text[id=s3b2ind-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Key Distinction:} Independence $\implies$ Uncorrelated ($\operatorname{Cov}=0$), but \textbf{Uncorrelated $\not\implies$ Independent}! Let's see both linear and nonlinear dependence in 2D.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2ind-c1, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b2ind-c2, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b2ind-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b1b1, title={Equation: Independence & Expectation (E[XY] = E[X]E[Y])}, bg=#ffffff]
-  \text[id=s3b1b1-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Independence \& Expectation ($\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$)}
-  \text[id=s3b1b1-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{For independent discrete random variables $X$ and $Y$, the expectation of their product factors into the product of their expectations.}
-  \eq[id=s3b1b1-eq, x=4, y=28, w=92, h=28, size=27, color=#1d4ed8]{
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\m{pxy}{p_{X,Y}(x, y)}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\hl{\m{pxy}{p_{X,Y}(x, y)}}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\m{px}{p_X(x)}\,\m{py}{p_Y(y)}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{sumy}{\sum_y} \hl{\m{x}{x}}\,\m{y}{y}\,\hl{\m{px}{p_X(x)}}\,\m{py}{p_Y(y)}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}\,\m{sumy}{\sum_y} \m{y}{y}\,\m{py}{p_Y(y)}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}\,\hl{\m{sumy}{\sum_y} \m{y}{y}\,\m{py}{p_Y(y)}}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)} \m{dot}{\cdot} \m{ey}{\mathbf{E}[Y]}
-    \morphstep
-    \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \hl{\m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}} \m{dot}{\cdot} \m{ey}{\mathbf{E}[Y]}
-    \morphstep
-    \fcolorbox{transparent}{transparent}{$\displaystyle \m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{ex}{\mathbf{E}[X]} \m{dot}{\cdot} \m{ey}{\mathbf{E}[Y]}$}
-    \morphauto
-    \boxed{\m{exy}{\mathbf{E}[XY]} \m{eq}{=} \m{ex}{\mathbf{E}[X]} \m{dot}{\cdot} \m{ey}{\mathbf{E}[Y]}}
-  }
-  \text[id=s3b1b1-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Start from the definition of expected value for the product $XY$ over the joint PMF $p_{X,Y}(x,y)$.
-    \morphstep
-    Because $X$ and $Y$ are \textbf{independent}, their joint PMF factors: $p_{X,Y}(x,y) = p_X(x)\,p_Y(y)$.
-    \morphstep
-    Substitute $p_{X,Y}(x,y) = p_X(x)\,p_Y(y)$ into the double sum.
-    \morphstep
-    With respect to the inner sum over $y$, both $x$ and $p_X(x)$ are constants.
-    \morphstep
-    Factor $x\,p_X(x)$ outside the inner sum over $y$.
-    \morphstep
-    Recognize the inner sum $\sum_y y\,p_Y(y)$ as the definition of $\mathbf{E}[Y]$ (a constant independent of $x$).
-    \morphstep
-    Replace the inner sum with $\mathbf{E}[Y]$ and pull it outside the outer sum over $x$.
-    \morphstep
-    Recognize the remaining sum $\sum_x x\,p_X(x)$ as $\mathbf{E}[X]$.
-    \morphstep
-    \textbf{Result:} $\mathbf{E}[XY] = \mathbf{E}[X]\,\mathbf{E}[Y]$ — which immediately implies $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y] = 0$!
-    \morphstep
-    \textbf{Result:} $\mathbf{E}[XY] = \mathbf{E}[X]\,\mathbf{E}[Y]$ — which immediately implies $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y] = 0$!
-  }
-
-  \begin{animations}
-    \anim[id=a1, target=s3b1b1-eq, effect=morph, trigger=on-click, duration=750]
-    \anim[id=a2, target=s3b1b1-hint, effect=morph, trigger=with-previous, duration=400]
-  \end{animations}
-\end{slide}
-
 \begin{slide}[id=s3ba_cov_warn, title={Caution: Zero Covariance Does Not Imply Independence}, bg=#ffffff, layout=flow]
   \text[id=s3ba_cov_warn-title, size=26, color=#0f172a, bold=true]{Caution: Zero Covariance Does Not Imply Independence}
-  \text[id=s3ba_cov_warn-rule, size=16, color=#1e293b, bg=#eff6ff, align=center]{$$\boxed{X \perp Y \;\Longrightarrow\; \operatorname{Cov}(X, Y) = 0} \qquad \text{but} \qquad \boxed{\operatorname{Cov}(X, Y) = 0 \;\not\Longrightarrow\; X \perp Y}$$}
+  \text[id=s3ba_cov_warn-rule, size=15.5, color=#1e293b, bg=#eff6ff, align=center]{$$\boxed{X \perp Y \;\Longrightarrow\; \operatorname{Cov}(X, Y) = 0} \qquad \text{but} \qquad \boxed{\operatorname{Cov}(X, Y) = 0 \;\not\Longrightarrow\; X \perp Y}$$}
   \begin{columns}[id=s3ba_cov_warn-cols, gap=2]
-    \begin{column}[w=52]
-      \text[id=s3ba_cov_warn-ex, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Nonlinear Counterexample ($Y = X^2$):} \\ Let $X \in \{-1, 0, 1\}$ with $\mathbf{P}(X=x) = \frac{1}{3}$ each, and $Y = X^2$: \\ • $\mathbf{E}[X] = 0$ and $XY = X^3 = X \implies \mathbf{E}[XY] = 0$ \\ • $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y] = \mathbf{0}$}
-    \end{column}
     \begin{column}[w=46]
-      \text[id=s3ba_cov_warn-why, size=15, color=#b45309, bg=#fffbeb]{\textbf{Yet $X$ and $Y$ Are 100\% Dependent:} \\ • Knowing $X$ completely determines $Y = X^2$. \\ • $\mathbf{P}(X = 0, Y = 1) = 0 \neq \mathbf{P}(X = 0)\mathbf{P}(Y = 1) = \frac{2}{9}$. \\ • Covariance only detects \textbf{linear} association.}
+      \text[id=s3ba_cov_warn-ex, size=14.5, color=#1e293b, bg=#f8fafc]{\textbf{Counterexample ($Y = X^2$):} Let $X \in \{-1, 0, 1\}$ ($\mathbf{P} = \frac{1}{3}$ each): \\ • $\mathbf{E}[X] = 0$, $XY = X^3 = X \implies \mathbf{E}[XY] = 0 \implies \operatorname{Cov}(X, Y) = \mathbf{0}$ \\ • \textbf{Yet 100\% dependent:} knowing $X$ fixes $Y = X^2$, and $\mathbf{P}(X=0, Y=1) = 0 \neq \frac{1}{3}\cdot\frac{2}{3} = \frac{2}{9}$.}
+    \end{column}
+    \begin{column}[w=52]
+      \img[id=s3ba_cov_warn-fig, w=40, h=42]{assets/zero-cov-dependent.svg}
     \end{column}
   \end{columns}
-  \text[id=s3ba_cov_warn-clt, size=15, color=#065f46, bg=#ecfdf5]{\textbf{For the CLT:} Zero covariance suffices for $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$, but the CLT needs full \textbf{independence} so characteristic functions factor: $\varphi_{X+Y}(t) = \varphi_X(t)\,\varphi_Y(t)$.}
+  \text[id=s3ba_cov_warn-clt, size=14.5, color=#065f46, bg=#ecfdf5]{\textbf{For the CLT:} Zero covariance suffices for $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$, but the CLT needs full \textbf{independence} so characteristic functions factor: $\varphi_{X+Y}(t) = \varphi_X(t)\,\varphi_Y(t)$.}
 
   \begin{animations}
     \anim[id=a1, target=s3ba_cov_warn-rule, effect=fade-in-up, trigger=on-click, duration=450]
     \anim[id=a2, target=s3ba_cov_warn-ex, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3ba_cov_warn-why, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3ba_cov_warn-fig, effect=fade-in-up, trigger=with-previous, duration=500]
     \anim[id=a4, target=s3ba_cov_warn-clt, effect=fade-in-up, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
@@ -1634,96 +1393,224 @@
 
 \begin{slide}[id=s3ba_ind_pf, title={Equation: Proof — Independent Sum & n IID RVs}, bg=#ffffff]
   \text[id=s3ba_ind_pf-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Proof — Independent Sum \& $n$ IID RVs}
-  \text[id=s3ba_ind_pf-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Proving $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ for $X \perp Y$, then extending to $S_n = X_1 + \cdots + X_n$.}
-  \eq[id=s3ba_ind_pf-eq, x=2, y=28, w=96, h=28, size=21, color=#1d4ed8]{
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{cov}{\operatorname{Cov}(X, Y)}
+  \text[id=s3ba_ind_pf-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Proving $\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$ and $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ for $X \perp Y$, then extending to $S_n = \sum_{i=1}^n X_i$.}
+  \eq[id=s3ba_ind_pf-eq, x=2, y=24, w=96, h=36, size=20, color=#1d4ed8]{
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{cov}{\operatorname{Cov}(X, Y)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\hl{\m{cov}{\operatorname{Cov}(X, Y)}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\hl{\m{cov}{\operatorname{Cov}(X, Y)}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\m{exy}{\mathbf{E}[XY]} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exey1}{\mathbf{E}[X]\mathbf{E}[Y]} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}}\m{rc}{\big)}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{z}{\cdot 0}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x}\m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\m{pxy}{p_{X,Y}(x, y)}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} \m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x}\m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\hl{\m{pxy}{p_{X,Y}(x, y)}}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{si}{\sum_{i=1}^n} \m{vxi}{\operatorname{Var}(X_i)} \m{p2}{+} \m{two}{2}\m{sij}{\sum_{i < j}} \m{covij}{\operatorname{Cov}(X_i, X_j)}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x}\m{sumy}{\sum_y} \m{x}{x}\m{y}{y}\,\m{px}{p_X(x)}\,\m{py}{p_Y(y)}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{si}{\sum_{i=1}^n} \m{vxi}{\operatorname{Var}(X_i)} \m{p2}{+} \m{two}{2}\m{sij}{\sum_{i < j}} \hl{\m{covij}{\operatorname{Cov}(X_i, X_j)}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}\,\m{sumy}{\sum_y} \m{y}{y}\,\m{py}{p_Y(y)}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{si}{\sum_{i=1}^n} \m{vxi}{\operatorname{Var}(X_i)} \m{p2}{+} \m{z2}{0}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}\,\hl{\m{sumy}{\sum_y} \m{y}{y}\,\m{py}{p_Y(y)}}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{si}{\sum_{i=1}^n} \hl{\m{vxi}{\operatorname{Var}(X_i)}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}\,\m{ey1}{\mathbf{E}[Y]}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{si}{\sum_{i=1}^n} \m{sig2}{\sigma^2}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \hl{\m{sumx}{\sum_x} \m{x}{x}\,\m{px}{p_X(x)}}\,\m{ey1}{\mathbf{E}[Y]}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} \m{n}{n}\m{sig2}{\sigma^2}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{exy}{\mathbf{E}[XY]}} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\,\vphantom{\sum_x}\m{exy2}{\mathbf{E}[XY]} \m{eq2}{=} \m{ex1}{\mathbf{E}[X]}\m{ey1}{\mathbf{E}[Y]}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}} \m{eq}{=} \m{rt}{\sqrt{\m{vsn}{\operatorname{Var}(S_n)}}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\m{ex1}{\mathbf{E}[X]}\m{ey1}{\mathbf{E}[Y]} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}} \m{eq}{=} \m{rt}{\sqrt{\m{n}{n}\m{sig2}{\sigma^2}}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{lc}{\big(}\hl{\m{ex1}{\mathbf{E}[X]}\m{ey1}{\mathbf{E}[Y]} \m{m1}{-} \m{exey}{\mathbf{E}[X]\mathbf{E}[Y]}}\m{rc}{\big)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphstep
-    \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\sum_{i=1}^n}\m{esn}{\mathbf{E}[S_n] = n\mu, \qquad} \m{vsn}{\operatorname{Var}(S_n) = n\sigma^2, \qquad} \m{sd}{\sigma_{S_n}} \m{eq}{=} \m{rtn}{\sqrt{n}}\,\m{sig}{\sigma}$}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \m{p2}{+} \m{two}{2}\m{z}{\cdot 0} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vxy}{\operatorname{Var}(X + Y)} \m{eq}{=} &\,\m{vx}{\operatorname{Var}(X)} \m{p1}{+} \m{vy}{\operatorname{Var}(Y)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{sn}{S_n} \m{eq}{=} &\,\m{x1}{X_1} \m{pl1}{+} \m{x2}{X_2} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \m{xn}{X_n} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\m{vsum}{\operatorname{Var}(}\m{x1}{X_1} \m{pl1}{+} \m{x2}{X_2} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \m{xn}{X_n}\m{vsumr}{)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\phantom{\operatorname{Var}(}\m{x1}{X_1}\phantom{)} \m{pl1}{+} \phantom{\operatorname{Var}(}\m{x2}{X_2}\phantom{)} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \phantom{\operatorname{Var}(}\m{xn}{X_n}\phantom{)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
     \morphauto
-    \boxed{\vphantom{\sum_{i=1}^n}\m{esn}{\mathbf{E}[S_n] = n\mu, \qquad} \m{vsn}{\operatorname{Var}(S_n) = n\sigma^2, \qquad} \m{sd}{\sigma_{S_n}} \m{eq}{=} \m{rtn}{\sqrt{n}}\,\m{sig}{\sigma}}
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\m{v1}{\operatorname{Var}(}\m{x1}{X_1}\m{v1r}{)} \m{pl1}{+} \m{v2}{\operatorname{Var}(}\m{x2}{X_2}\m{v2r}{)} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \m{vn}{\operatorname{Var}(}\m{xn}{X_n}\m{vnr}{)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\hl{\m{v1}{\operatorname{Var}(}\m{x1}{X_1}\m{v1r}{)}} \m{pl1}{+} \hl{\m{v2}{\operatorname{Var}(}\m{x2}{X_2}\m{v2r}{)}} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \hl{\m{vn}{\operatorname{Var}(}\m{xn}{X_n}\m{vnr}{)}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\phantom{\operatorname{Var}}\mathclap{\m{s1}{\sigma_X^2}}\phantom{(X_1)} \m{pl1}{+} \phantom{\operatorname{Var}}\mathclap{\m{s2}{\sigma_X^2}}\phantom{(X_2)} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \phantom{\operatorname{Var}}\mathclap{\m{sn2}{\sigma_X^2}}\phantom{(X_n)} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\m{s1}{\sigma_X^2} \m{pl1}{+} \m{s2}{\sigma_X^2} \m{pl2}{+} \m{dots}{\cdots} \m{pl3}{+} \m{sn2}{\sigma_X^2} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{vsn}{\operatorname{Var}(S_n)} \m{eq}{=} &\,\m{n}{n}\,\m{sigx}{\sigma_X}^{\m{sqR}{2}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}}^{\m{sqL}{2}} \m{eq}{=} &\,\m{n}{n}\,\m{sigx}{\sigma_X}^{\m{sqR}{2}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\phantom{\sqrt{}}\m{sd}{\sigma_{S_n}}^{\m{sqL}{2}} \m{eq}{=} &\,\phantom{\sqrt{}}\m{n}{n}\,\m{sigx}{\sigma_X}^{\m{sqR}{2}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\sqrt{\m{sd}{\sigma_{S_n}}^{\m{sqL}{2}}} \m{eq}{=} &\,\sqrt{\m{n}{n}\,\m{sigx}{\sigma_X}^{\m{sqR}{2}}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}} \m{eq}{=} &\,\sqrt{\m{n}{n}\,\m{sigx}{\sigma_X}^{\m{sqR}{2}}} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}} \m{eq}{=} &\,\sqrt{\m{n}{n}}\,\m{sigx}{\sigma_X} \\[28pt]
+      &\vphantom{\sum_x}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\sum_{i=1}^n}\boxed{\m{sd}{\sigma_{S_n}} \mathrel{\m{eq}{=}} \sqrt{\m{n}{n}}\,\m{sigx}{\sigma_X}} \\[28pt]
+      \vphantom{\sum_x}
+    \end{aligned}
   }
   \text[id=s3ba_ind_pf-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
     Start from the general variance-of-a-sum identity: $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + 2\operatorname{Cov}(X, Y)$.
     \morphstep
     Recall the computational form $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$.
     \morphstep
-    When $X \perp Y$, independence gives $\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$ (just proved on the previous slide).
+    Substitute $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y]$.
     \morphstep
-    Substitute $\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$: the two terms cancel identically to $0$.
+    Focus on $\mathbf{E}[XY]$ — let's prove below that $X \perp Y \implies \mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$.
+    \morphstep
+    Write $\mathbf{E}[XY] = \sum_x \sum_y xy\,p_{X,Y}(x, y)$ (or $\iint xy\,f_{X,Y}(x,y)\,dx\,dy$ in the continuous case).
+    \morphstep
+    Because $X$ and $Y$ are \textbf{independent}, the joint distribution factors: $p_{X,Y}(x, y) = p_X(x)\,p_Y(y)$.
+    \morphstep
+    Substitute $p_{X,Y}(x, y) = p_X(x)\,p_Y(y)$ into the double sum.
+    \morphstep
+    Factor $x\,p_X(x)$ outside the inner sum over $y$ to separate the two sums.
+    \morphstep
+    First, recognize the inner sum $\sum_y y\,p_Y(y)$ as $\mathbf{E}[Y]$.
+    \morphstep
+    Substitute $\sum_y y\,p_Y(y) = \mathbf{E}[Y]$.
+    \morphstep
+    Next, recognize the remaining sum $\sum_x x\,p_X(x)$ as $\mathbf{E}[X]$.
+    \morphstep
+    Substitute $\sum_x x\,p_X(x) = \mathbf{E}[X]$ to obtain $\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$.
+    \morphstep
+    Substitute $\mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$ back up into row 1.
+    \morphstep
+    The two terms $\mathbf{E}[X]\mathbf{E}[Y] - \mathbf{E}[X]\mathbf{E}[Y]$ cancel identically to $0$.
     \morphstep
     Thus $\operatorname{Cov}(X, Y) = 0$, leaving $+ 2 \cdot 0$.
     \morphstep
     For any two independent RVs: $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$.
     \morphstep
-    Now extend to $S_n = X_1 + \cdots + X_n$: $\operatorname{Var}(S_n) = \sum_{i=1}^n \operatorname{Var}(X_i) + 2\sum_{i < j} \operatorname{Cov}(X_i, X_j)$.
+    Now consider the sum of $n$ i.i.d. random variables: $S_n = X_1 + X_2 + \cdots + X_n$.
     \morphstep
-    Since $X_1, \dots, X_n$ are independent, $\operatorname{Cov}(X_i, X_j) = 0$ for every pair $i < j$.
+    Take the variance of both sides: $\operatorname{Var}(S_n) = \operatorname{Var}(X_1 + X_2 + \cdots + X_n)$.
     \morphstep
-    Every cross term vanishes, leaving only the sum of individual variances.
+    Because $X_1, \dots, X_n$ are \textbf{independent} (all cross-covariances are $0$), $\operatorname{Var}$ distributes directly to every $X_i$.
     \morphstep
-    Because $X_1, \dots, X_n$ are \textbf{identically distributed}, every $\operatorname{Var}(X_i) = \sigma^2$.
+    Because $X_1, \dots, X_n$ are \textbf{independent} (all cross-covariances are $0$), $\operatorname{Var}$ distributes directly to every $X_i$.
     \morphstep
-    Substitute $\operatorname{Var}(X_i) = \sigma^2$ inside the sum.
+    Because $X_1, \dots, X_n$ are \textbf{identically distributed (i.i.d.)}, every $\operatorname{Var}(X_i)$ has the exact same value $\sigma_X^2$.
     \morphstep
-    Summing $n$ identical copies of $\sigma^2$ gives $\operatorname{Var}(S_n) = n\sigma^2$ (and similarly $\mathbf{E}[S_n] = \sum_{i=1}^n \mu = n\mu$).
+    Substitute $\operatorname{Var}(X_i) = \sigma_X^2$ for each of the $n$ terms: $\sigma_X^2 + \sigma_X^2 + \cdots + \sigma_X^2$.
     \morphstep
-    Finally, compute the standard deviation $\sigma_{S_n} = \sqrt{\operatorname{Var}(S_n)}$.
+    Substitute $\operatorname{Var}(X_i) = \sigma_X^2$ for each of the $n$ terms: $\sigma_X^2 + \sigma_X^2 + \cdots + \sigma_X^2$.
     \morphstep
-    Substitute $\operatorname{Var}(S_n) = n\sigma^2$ under the square root.
+    Summing $n$ identical copies of $\sigma_X^2$ gives $\operatorname{Var}(S_n) = n\sigma_X^2$ (and similarly $\mathbf{E}[S_n] = n\mu_X$).
     \morphstep
-    \textbf{Result:} $\mathbf{E}[S_n] = n\mu$, $\operatorname{Var}(S_n) = n\sigma^2$, and $\sigma_{S_n} = \sqrt{n}\,\sigma$ — the exact scaling used to standardize $S_n$ in the CLT!
+    Substitute $\operatorname{Var}(S_n) = \sigma_{S_n}^2$ on the left-hand side: $\sigma_{S_n}^2 = n\sigma_X^2$.
     \morphstep
-    \textbf{Result:} $\mathbf{E}[S_n] = n\mu$, $\operatorname{Var}(S_n) = n\sigma^2$, and $\sigma_{S_n} = \sqrt{n}\,\sigma$ — the exact scaling used to standardize $S_n$ in the CLT!
+    Take the square root of both sides: $\sqrt{\sigma_{S_n}^2} = \sqrt{n\sigma_X^2}$.
+    \morphstep
+    Take the square root of both sides: $\sqrt{\sigma_{S_n}^2} = \sqrt{n\sigma_X^2}$.
+    \morphstep
+    Cancel the square with the square root on the LHS ($\sigma_{S_n} \ge 0$), leaving $\sigma_{S_n} = \sqrt{n\sigma_X^2}$.
+    \morphstep
+    \textbf{Result:} $\sigma_{S_n} = \sqrt{n}\,\sigma_X$ (with $\mathbf{E}[S_n] = n\mu_X$ and $\operatorname{Var}(S_n) = n\sigma_X^2$) — the exact scaling used to standardize $S_n$ in the CLT!
+    \morphstep
+    \textbf{Result:} $\sigma_{S_n} = \sqrt{n}\,\sigma_X$ (with $\mathbf{E}[S_n] = n\mu_X$ and $\operatorname{Var}(S_n) = n\sigma_X^2$) — the exact scaling used to standardize $S_n$ in the CLT!
   }
 
   \begin{animations}
     \anim[id=a1, target=s3ba_ind_pf-eq, effect=morph, trigger=on-click, duration=750]
     \anim[id=a2, target=s3ba_ind_pf-hint, effect=morph, trigger=with-previous, duration=400]
   \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3ba2, title={Exact Check: Sum Mean & Variance of Fair Dice (X_1–X_4)}, bg=#ffffff, layout=flow]
-  \text[id=s3ba2-title, size=27, color=#0f172a, bold=true]{Exact Check: Sum Mean \& Variance of Fair Dice ($X_1\text{–}X_4$)}
-  \text[id=s3ba2-form, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{Closed-Form Formulas for $n$ i.i.d. Fair Dice ($X_n = D_1 + \cdots + D_n$):} Using $\mu = 3.5$ and $\sigma^2 = \frac{35}{12} \approx 2.92$: $$\boxed{\mathbf{E}[X_n] = n\,\mu = 3.5n, \qquad \operatorname{Var}(X_n) = n\,\sigma^2 = \frac{35}{12}n, \qquad \operatorname{SD}(X_n) = \sqrt{n}\,\sigma}$$}
-  \text[id=s3ba2-nums, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Plugging in $n = 1, 2, 3, 4$:} \\ • $X_1$: $\;\mu = \mathbf{3.5}$, \quad $\operatorname{Var} = \mathbf{2.92}$ \quad ($\sigma = 1.71$) \\ • $X_2$: $\;\mu = \mathbf{7.0}$, \quad $\operatorname{Var} = \mathbf{5.83}$ \quad ($\sigma = 2.42$) \\ • $X_3$: $\;\mu = \mathbf{10.5}$, \quad $\operatorname{Var} = \mathbf{8.75}$ \quad ($\sigma = 2.96$) \\ • $X_4$: $\;\mu = \mathbf{14.0}$, \quad $\operatorname{Var} = \mathbf{11.67}$ \quad ($\sigma = 3.42$)}
-  \text[id=s3ba2-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Key CLT Scaling:} Mean and variance grow \textbf{linearly} with $n$, while the standard deviation grows only as $\sqrt{n}$ — which is why dividing the centered sum by $\sqrt{n}$ stabilizes the spread!}
-
-  \begin{animations}
-    \anim[id=a1, target=s3ba2-form, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3ba2-nums, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3ba2-note, effect=fade-in-up, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b1w, title={Interactive: Sum of 1–4 Dice (Custom PMF & Outcomes)}, bg=#ffffff]
-  \text[id=s3b1w-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: Sum of $1\text{–}4$ Dice (Custom PMF \& Outcomes)}
-  \widget[id=s3b1w-widget, x=4, y=14, w=92, h=82]{widget/dice-sum-product-explorer.html?mode=sum}
 \end{slide}
 
 \begin{slide}[id=s6d, title={Interactive: Adding i.i.d. RVs — Mean & Variance vs n}, bg=#ffffff]
@@ -1735,7 +1622,7 @@
   \text[id=s3d-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Convolution Formula \& Bridge to CLT}
   \text[id=s3d-intro, x=6, y=16, w=88, h=8, size=19, color=#065f46]{\textbf{Easy — Mean \& Variance:} For independent $X$ and $Y$, mean and variance simply add:}
   \eq[id=s3d-mom, x=6, y=24.5, w=88, h=13, size=24, color=#1d4ed8, bg=#eff6ff]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
-  \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Hard — Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}: \\ • \textbf{Discrete (PMF):} $\; p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$ \\ • \textbf{Continuous (PDF):} $\; f_{X+Y}(z) = (f_X * f_Y)(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$}
+  \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Hard — Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}}
   \text[id=s3d-bridge, x=6, y=71.5, w=88, h=19, size=18.5, color=#b45309, bg=#fffbeb]{\textbf{Bridge to CLT:} Computing the actual PDF of $S_n = X_1 + \dots + X_n$ directly requires an \textbf{$n$-fold convolution} $f_X * f_X * \dots * f_X$. Instead, characteristic functions turn convolution into simple \textbf{multiplication}!}
 
   \begin{animations}

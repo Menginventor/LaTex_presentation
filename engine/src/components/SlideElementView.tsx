@@ -925,9 +925,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                     fill: 'both',
                   }
                 );
-              } else if (node.closest('.m-arc') && Math.abs(dx) > 12) {
+              } else if (node.closest('.m-arc') && Math.abs(dx) > 3) {
                 const steps = 16;
-                const arcH = Math.min(54, Math.max(32, Math.abs(dx) * 0.32));
+                const arcH = Math.min(54, Math.max(26, Math.abs(dx) * 0.32));
                 const arcFrames: Keyframe[] = [];
                 for (let s = 0; s <= steps; s++) {
                   const t = s / steps;
@@ -1066,6 +1066,61 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                     }
                   });
                 }
+              }
+            }
+          }
+        });
+
+        // Animate KaTeX .sqrt radical signs (.hide-tail) cleanly:
+        // - Newly appearing \sqrt{...} around tokens that were NOT inside \sqrt previously: fade in smoothly.
+        // - Surviving \sqrt{...}: glide .hide-tail in lockstep with its surviving inner token so it never teleports.
+        const prevSqrtKeys = new Set<string>();
+        if (prevInnerHtml && prevInnerHtml.includes('sqrt')) {
+          const tmpDiv = document.createElement('div');
+          tmpDiv.innerHTML = prevInnerHtml;
+          tmpDiv.querySelectorAll<HTMLElement>('.sqrt .m-tok').forEach((t) => {
+            const kc = Array.from(t.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
+            if (kc) prevSqrtKeys.add(kc);
+          });
+        }
+        inner.querySelectorAll<HTMLElement>('.sqrt').forEach((sqrtEl) => {
+          const innerToks = Array.from(sqrtEl.querySelectorAll<HTMLElement>('.m-tok'));
+          if (innerToks.length === 0) return;
+          const tail = sqrtEl.querySelector<HTMLElement>('.hide-tail');
+          if (!tail || typeof tail.animate !== 'function') return;
+
+          const innerKeys = innerToks
+            .map((t) => Array.from(t.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok'))
+            .filter((k): k is string => Boolean(k));
+          const wasInSqrt = innerKeys.some((k) => prevSqrtKeys.has(k));
+
+          if (!wasInSqrt) {
+            tail.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: Math.max(360, enterDur),
+              delay: enterDelay,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'both',
+            });
+          } else {
+            const survivingKey = innerKeys.find((k) => firstRects.has(k) && nextStageRects.has(k));
+            if (survivingKey) {
+              const f = firstRects.get(survivingKey)!;
+              const l = nextStageRects.get(survivingKey)!;
+              const sqrtDx = f.left + f.width / 2 - (l.left + l.width / 2);
+              if (Math.abs(sqrtDx) > 0.5) {
+                tail.style.display = 'inline-block';
+                tail.animate(
+                  [
+                    { transform: `translate(${sqrtDx.toFixed(1)}px, 0px)` },
+                    { transform: 'translate(0px, 0px)' },
+                  ],
+                  {
+                    duration: neighborDur,
+                    delay: neighborDelay,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'both',
+                  }
+                );
               }
             }
           }
