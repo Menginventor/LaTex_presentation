@@ -13,7 +13,7 @@
 
 \tableofcontents
 
-\section{Random Experiments & Probability Space}
+\section{Probability Foundations}
 
 \begin{slide}[id=s2, title={Random Experiment & Probability Space}, bg=#ffffff]
   \text[id=s2-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Random Experiment \& Probability Space}
@@ -208,8 +208,6 @@
   \widget[id=s11w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.3}
 \end{slide}
 
-\section{Random Variables & Distributions}
-
 \subsection{Random Variables}
 \begin{slide}[id=s3, title={Random Variable}, bg=#ffffff]
   \text[id=s3-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{Random Variable}
@@ -235,7 +233,31 @@
   \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=2.1}
 \end{slide}
 
-\subsection{Discrete Random Variables}
+\section{Describing Random Variables}
+
+\subsection{Discrete vs. Continuous (PMF & PDF)}
+\begin{slide}[id=s2_dvc, title={Discrete vs. Continuous Random Variables}, bg=#ffffff, layout=flow]
+  \text[id=s2_dvc-title, size=28, color=#0f172a, bold=true]{Discrete vs. Continuous Random Variables}
+  \text[id=s2_dvc-intro, size=16.5, color=#1e293b]{Discrete and continuous random variables are two representations of the \textbf{same probability framework} — only how probability mass is distributed differs:}
+  \eq[id=s2_dvc-tbl, size=17, color=#0f172a, bg=#f8fafc]{
+    \begin{array}{l|c|c}
+      \textbf{Property} & \textbf{Discrete RV} & \textbf{Continuous RV} \\
+      \hline
+      \text{Distribution} & \text{PMF (Mass)} & \text{PDF (Density)} \\
+      \text{Notation} & p_X(x) & f_X(x) \\
+      \text{Probability} & \mathbf{P}(X = x) = p_X(x) & \mathbf{P}(a \le X \le b) = \displaystyle\int_a^b f_X(x)\,dx \\
+      \text{CDF } F_X(x) = \mathbf{P}(X \le x) & \displaystyle\sum_{t \le x} p_X(t) & \displaystyle\int_{-\infty}^{x} f_X(t)\,dt \\
+      \text{Normalization} & \displaystyle\sum_{x} p_X(x) = 1 & \displaystyle\int_{-\infty}^{\infty} f_X(x)\,dx = 1
+    \end{array}
+  }
+  \text[id=s2_dvc-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Core Principle:} Learn each mathematical property \textbf{once} — then translate between discrete and continuous via $\;\boxed{\text{Summation } \sum \;\longleftrightarrow\; \text{Integration } \int}$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s2_dvc-tbl, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s2_dvc-note, effect=fade-in-up, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
 \begin{slide}[id=s3b0, title={Discrete RVs & PMF (Fair vs. Weighted Die)}, bg=#ffffff]
   \text[id=s3b0-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete RVs \& PMF (Fair vs. Weighted Die)}
   \text[id=s3b0-def, x=5, y=11, w=90, h=9, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Probability Mass Function (PMF):} $\; p_X(x) = \mathbf{P}(X = x)$ assigns probability directly to each discrete value ($\sum_x p_X(x) = 1$). Notice how weighting a die shifts the probabilities and center:}
@@ -247,6 +269,66 @@
     \anim[id=a1, target=s3b0-fig, effect=fade-in-up, trigger=on-click, duration=500]
     \anim[id=a2, target=s3b0-mom, effect=fade-in-up, trigger=on-click, duration=500]
     \anim[id=a3, target=s3b0-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b0w, title={Interactive: Weighted Die — Face, Weight, Mean & Variance}, bg=#ffffff]
+  \text[id=s3b0w-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Weighted Die — Face, Weight, Mean \& Variance}
+  \widget[id=s3b0w-widget, x=4, y=14, w=92, h=82]{widget/weighted-die-explorer.html}
+\end{slide}
+
+\begin{slide}[id=s3b2, title={Continuous RVs & Famous PDFs}, bg=#ffffff]
+  \text[id=s3b2-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Continuous RVs \& Famous PDFs}
+  \text[id=s3b2-intuit, x=5, y=10.5, w=90, h=14, size=14.5, color=#1e293b, bg=#f8fafc]{\textbf{Real-Life Continuous Measurements:} Physical quantities like \textit{sensor voltage, temperature, waiting time, or length} vary continuously over intervals. We describe them with a \textbf{Probability Density Function (PDF)} $f_X(x) \ge 0$, where $\mathbf{P}(a \le X \le b) = \int_a^b f_X(x)\,dx$ and $\int_{-\infty}^{\infty} f_X(x)\,dx = 1$ (point probability $\mathbf{P}(X=x)=0$).}
+  \img[id=s3b2-fig, x=5, y=26, w=90, h=33]{assets/famous-pdfs.svg}
+  \text[id=s3b2-mom, x=5, y=60.5, w=90, h=17, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Mean (Center) \& Variance (Spread) — Summation $\longrightarrow$ Integration:} $$\mu = \mathbf{E}[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad \sigma^2 = \operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2\,f_X(x)\,dx$$}
+  \text[id=s3b2-dist, x=5, y=79.5, w=90, h=12.5, size=14.5, color=#b45309, bg=#fffbeb]{\textbf{PMF vs. PDF:} A PMF assigns probability directly to individual values ($\mathbf{P}(X=x)=p_X(x)$), whereas a PDF represents \textit{probability density} — probabilities are areas obtained by integrating $f_X(x)$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b2-fig, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b2-mom, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s3b2-dist, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\subsection{Expected Value & Variance}
+\begin{slide}[id=s2_ev, title={Expected Value (Discrete & Continuous)}, bg=#ffffff, layout=flow]
+  \text[id=s2_ev-title, size=28, color=#0f172a, bold=true]{Expected Value ($\mathbf{E}[X]$)}
+  \text[id=s2_ev-intro, size=16.5, color=#1e293b]{The \textbf{expected value} (or \textbf{mean} $\mu$) is the probability-weighted average of all values $X$ can take:}
+  \begin{columns}[id=s2_ev-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s2_ev-disc, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Discrete Random Variable:} $$\boxed{\mathbf{E}[X] = \sum_{x} x\,p_X(x)}$$ Sum each possible value $x$ weighted by its point probability $p_X(x)$.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s2_ev-cont, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Continuous Random Variable:} $$\boxed{\mathbf{E}[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx}$$ Integrate $x$ weighted by the probability density $f_X(x)\,dx$.}
+    \end{column}
+  \end{columns}
+  \text[id=s2_ev-note, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Unified Meaning:} In both cases, $\mu = \mathbf{E}[X]$ is the \textbf{balance point (center of mass)} of the distribution and is a \textbf{linear operator} ($\mathbf{E}[aX + b] = a\mathbf{E}[X] + b$).}
+
+  \begin{animations}
+    \anim[id=a1, target=s2_ev-disc, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s2_ev-cont, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s2_ev-note, effect=fade-in-up, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s2_var, title={Variance (Discrete & Continuous)}, bg=#ffffff, layout=flow]
+  \text[id=s2_var-title, size=28, color=#0f172a, bold=true]{Variance ($\operatorname{Var}(X)$)}
+  \text[id=s2_var-intro, size=16.5, color=#1e293b]{The \textbf{variance} $\sigma^2 = \operatorname{Var}(X) = \mathbf{E}\big[(X - \mu)^2\big]$ measures the expected squared spread around the mean $\mu = \mathbf{E}[X]$:}
+  \begin{columns}[id=s2_var-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s2_var-disc, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Discrete Random Variable:} $$\boxed{\operatorname{Var}(X) = \sum_{x} (x - \mu)^2\,p_X(x)}$$}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s2_var-cont, size=16, color=#1e293b, bg=#f8fafc]{\textbf{Continuous Random Variable:} $$\boxed{\operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2\,f_X(x)\,dx}$$}
+    \end{column}
+  \end{columns}
+  \text[id=s2_var-id, size=16, color=#065f46, bg=#ecfdf5]{\textbf{One Universal Identity (Derived Next):} Because both definitions are $\mathbf{E}[(X-\mu)^2]$, we derive the computational shortcut \textbf{once} for both discrete and continuous RVs: $$\boxed{\operatorname{Var}(X) = \mathbf{E}[X^2] - \mathbf{E}[X]^2}$$}
+
+  \begin{animations}
+    \anim[id=a1, target=s2_var-disc, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s2_var-cont, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s2_var-id, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
@@ -371,12 +453,51 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b0w, title={Interactive: Weighted Die — Face, Weight, Mean & Variance}, bg=#ffffff]
-  \text[id=s3b0w-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Weighted Die — Face, Weight, Mean \& Variance}
-  \widget[id=s3b0w-widget, x=4, y=14, w=92, h=82]{widget/weighted-die-explorer.html}
+\subsection{Moments}
+\begin{slide}[id=s2_mom, title={Moments of a Random Variable (E[X^k])}, bg=#ffffff, layout=flow]
+  \text[id=s2_mom-title, size=28, color=#0f172a, bold=true]{Moments of a Random Variable ($\mathbf{E}[X^k]$)}
+  \begin{columns}[id=s2_mom-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s2_mom-raw, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{$k$-th Raw Moment (about $0$):} $$\boxed{m_k = \mathbf{E}[X^k]}$$ • Discrete: $\sum_x x^k\,p_X(x)$ \\ • Continuous: $\int_{-\infty}^{\infty} x^k\,f_X(x)\,dx$ \\ • $k=1$: mean $\mu = \mathbf{E}[X]$ \\ • $k=2$: second moment $\mathbf{E}[X^2]$}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s2_mom-cent, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{$k$-th Central Moment (about $\mu$):} $$\boxed{\mu_k = \mathbf{E}\big[(X - \mu)^k\big]}$$ • $k=1$: $\mathbf{E}[X - \mu] = 0$ \\ • $k=2$: variance $\sigma^2 = \operatorname{Var}(X)$ \\ • $k=3$: controls \textbf{skewness} (asymmetry) \\ • $k=4$: controls \textbf{kurtosis} (tail weight)}
+    \end{column}
+  \end{columns}
+  \text[id=s2_mom-clt, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Why Moments Matter for the CLT:} In our CLT proof, the Taylor expansion of the characteristic function $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ around $u = 0$ has derivatives given directly by the \textbf{moments} $\varphi_Y^{(k)}(0) = i^k \mathbf{E}[Y^k]$!}
+
+  \begin{animations}
+    \anim[id=a1, target=s2_mom-raw, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s2_mom-cent, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s2_mom-clt, effect=fade-in-up, trigger=on-click, duration=500]
+  \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1c, title={Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow]
+\section{Operations on Random Variables}
+
+\subsection{Affine Transformation}
+\begin{slide}[id=s3_aff, title={Affine Transformation of a Random Variable (Y = aX + b)}, bg=#ffffff, layout=flow]
+  \text[id=s3_aff-title, size=27, color=#0f172a, bold=true]{Affine Transformation of a Random Variable ($Y = aX + b$)}
+  \text[id=s3_aff-mom, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Universal Moment Properties (Discrete \& Continuous):} For any constants $a, b \in \mathbb{R}$, $$\boxed{\mathbf{E}[aX + b] = a\,\mathbf{E}[X] + b} \qquad \text{and} \qquad \boxed{\operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)}$$}
+  \begin{columns}[id=s3_aff-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3_aff-disc, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Discrete Distribution (PMF, $a \ne 0$):} $$p_{aX+b}(y) = p_X\!\left(\frac{y - b}{a}\right)$$ Point masses simply relocate from $x$ to $ax + b$; bar heights stay unchanged.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3_aff-cont, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Continuous Distribution (PDF, $a \ne 0$):} $$f_{aX+b}(y) = \frac{1}{|a|}\,f_X\!\left(\frac{y - b}{a}\right)$$ Change-of-variables \textbf{Jacobian} $\frac{1}{|a|}$ rescales height so total area remains $1$.}
+    \end{column}
+  \end{columns}
+  \text[id=s3_aff-std, size=15, color=#b45309, bg=#fffbeb]{\textbf{Bridge to Standardization:} Choosing $a = \frac{1}{\sigma}$ and $b = -\frac{\mu}{\sigma}$ produces $Y = \frac{X - \mu}{\sigma}$ with $\mathbf{E}[Y] = 0$ and $\operatorname{Var}(Y) = 1$ — the exact scaling used in the CLT!}
+
+  \begin{animations}
+    \anim[id=a1, target=s3_aff-mom, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3_aff-disc, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3_aff-cont, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s3_aff-std, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b1c, title={Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow, disabled=true]
   \text[id=s3b1c-title, size=29, color=#0f172a, bold=true]{Shifting \& Scaling a Discrete RV ($aX + b$)}
   \begin{columns}[id=s3b1c-row, gap=2]
     \begin{column}[w=49]
@@ -397,12 +518,101 @@
   \end{animations}
 \end{slide}
 
+\begin{slide}[id=s3b2s, title={Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
+  \begin{columns}[id=s3b2s-row, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3b2s-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Shifting ($Y = X + b$):} \\ • PDF slides horizontally by $b$: $\;f_{X+b}(y) = f_X(y - b)$ \\ • Shape and height are unchanged \\ • $\mathbf{E}[X + b] = \mathbf{E}[X] + b, \quad \operatorname{Var}(X + b) = \operatorname{Var}(X)$}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3b2s-mul, size=15, color=#1e293b, bg=#f8fafc]{\textbf{2. Scaling ($Y = aX$, $a \ne 0$):} \\ • Width stretches by $|a|$, so height scales by $\frac{1}{|a|}$ \\ • Preserves total area $\int_{-\infty}^{\infty} f_Y(y)\,dy = 1$ \\ • $\mathbf{E}[aX] = a\,\mathbf{E}[X], \quad \operatorname{Var}(aX) = a^2\operatorname{Var}(X)$}
+    \end{column}
+  \end{columns}
+  \text[id=s3b2s-comb, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Combined Affine PDF \& Moments ($Y = aX + b$, $a \ne 0$):} $$\boxed{f_{aX+b}(y) = \frac{1}{|a|}\,f_X\!\left(\frac{y - b}{a}\right)} \qquad \text{with} \qquad \boxed{\mathbf{E}[aX + b] = a\mu + b,\;\; \operatorname{Var}(aX + b) = a^2\sigma^2}$$}
+  \text[id=s3b2s-note, size=15, color=#b45309, bg=#fffbeb]{\textbf{Key Difference from PMF:} Stretching a continuous PDF wider by $|a|$ \textit{must} divide its peak height by $|a|$ so the area remains $1$. Setting $a = \frac{1}{\sigma}, b = -\frac{\mu}{\sigma}$ standardizes any continuous RV to $\mu=0, \sigma^2=1$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b2s-add, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3b2s-mul, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3b2s-comb, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a4, target=s3b2s-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
 \begin{slide}[id=s3b1cw, title={Interactive: Shifting & Scaling a Single Die (Y = aX + b)}, bg=#ffffff]
   \text[id=s3b1cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Single Die ($Y = aX + b$)}
   \widget[id=s3b1cw-widget, x=4, y=14, w=92, h=82]{widget/dice-affine-explorer.html}
 \end{slide}
 
-\begin{slide}[id=s3b_two, title={Equation: Sum of Two Discrete RVs (Z = X + Y)}, bg=#ffffff]
+\begin{slide}[id=s3b2sw, title={Interactive: Shifting & Scaling a Continuous PDF (Y = aX + b)}, bg=#ffffff]
+  \text[id=s3b2sw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Continuous PDF ($Y = aX + b$)}
+  \widget[id=s3b2sw-widget, x=4, y=14, w=92, h=82]{widget/continuous-affine-explorer.html}
+\end{slide}
+
+\subsection{Addition & Convolution}
+\begin{slide}[id=s3_sum, title={Addition of Random Variables (Z = X + Y) & Convolution}, bg=#ffffff, layout=flow]
+  \text[id=s3_sum-title, size=27, color=#0f172a, bold=true]{Addition of Random Variables ($Z = X + Y$) \& Convolution}
+  \text[id=s3_sum-q, size=16.5, color=#1e293b]{\textbf{Central Question:} Given two \textbf{independent} random variables $X$ and $Y$, how do we obtain the distribution of their sum $Z = X + Y$?}
+  \begin{columns}[id=s3_sum-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3_sum-disc, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{Discrete Convolution (PMF):} $$\boxed{p_Z(z) = \sum_{x} p_X(x)\,p_Y(z - x)}$$ Written $(p_X * p_Y)(z)$.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3_sum-cont, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Continuous Convolution (PDF):} $$\boxed{f_Z(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}$$ Written $(f_X * f_Y)(z)$.}
+    \end{column}
+  \end{columns}
+  \text[id=s3_sum-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Key Observation:} Both formulas assume \textbf{independence} ($X \perp Y$) and express the exact same operation — \textbf{convolution} ($*$), where summation becomes integration.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3_sum-disc, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3_sum-cont, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3_sum-note, effect=fade-in-up, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b_two_conv, title={Convolution Intuition: Discrete Dice & Continuous Uniform}, bg=#ffffff, layout=flow]
+  \text[id=s3b_two_conv-title, size=26, color=#0f172a, bold=true]{Convolution Intuition: Discrete Dice \& Continuous Uniform}
+  \begin{columns}[id=s3b_two_conv-cols, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3b_two_conv-ex, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Discrete — 2 Fair Dice ($Z = X + Y$):} \\ • Fix target sum $z = 7$. \\ • Pair every $x$ with partner $y = 7 - x$: \\ \quad $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$ \\ • $(p_X * p_Y)(7) = \sum_{x=1}^{6} \frac{1}{6} \cdot \frac{1}{6} = \frac{6}{36} = \frac{1}{6}$}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3b_two_conv-cont, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Continuous — Uniforms ($\mathcal{U}(0,1) + \mathcal{U}(0,1)$):} \\ • Sum $z$ accumulates density along $x + y = z$. \\ • Overlap length of two unit boxes grows linearly on $[0,1]$ and shrinks on $[1,2]$ — forming a \textbf{triangle}. \\ • Adding more i.i.d. terms rapidly approaches a \textbf{Gaussian}.}
+    \end{column}
+  \end{columns}
+  \text[id=s3b_two_conv-same, size=16, color=#b45309, bg=#fffbeb, align=center]{\textbf{Same Mathematical Idea:} $$\boxed{\text{Summation} \;\longrightarrow\; \text{Integration}}$$ Both pair every $x$ with $y = z - x$, multiply independent weights, and accumulate.}
+  \text[id=s3b_two_conv-bridge, size=15, color=#065f46, bg=#ecfdf5]{\textbf{Extending to $n$ Independent RVs:} Repeatedly adding independent RVs applies $n$-fold convolution ($p_{S_n} = p_{X_1} * \cdots * p_{X_n}$ or $f_{S_n} = f_{X_1} * \cdots * f_{X_n}$). Let's explore both interactively, then prove each formula once.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b_two_conv-ex, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3b_two_conv-cont, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3b_two_conv-same, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s3b_two_conv-bridge, effect=fade-in-up, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b2op, title={Sum of Continuous Random Variables (Convolution)}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s3b2op-title, size=28, color=#0f172a, bold=true]{Sum of Continuous Random Variables (Convolution)}
+  \text[id=s3b2op-sum, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Sum ($Z = X + Y$, independent) — Continuous Convolution:} $\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}$ • $\mathbf{E}[X+Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ \\ • $\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ \textit{Example:} $\mathcal{U}(0,1) + \mathcal{U}(0,1)$ is triangular; adding more independent terms rapidly approaches a \textbf{Gaussian bell curve}.}
+  \text[id=s3b2op-bridge, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Next Step:} Both discrete and continuous \textbf{sums} obey the same convolution structure — next we prove the $X + Y$ convolution formula directly and see why characteristic functions make $n$-fold sums effortless.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3b2op-sum, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b2op-bridge, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b_twow, title={Interactive: Building the Sum PMF of 2 Fair Dice (Z = X + Y)}, bg=#ffffff]
+  \text[id=s3b_twow-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Building the Sum PMF of 2 Fair Dice ($Z = X + Y$)}
+  \widget[id=s3b_twow-widget, x=4, y=14, w=92, h=82]{widget/discrete-sum-builder.html}
+\end{slide}
+
+\begin{slide}[id=s3b2opw, title={Interactive: Sum of Continuous Random Variables}, bg=#ffffff]
+  \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Sum of Continuous Random Variables}
+  \widget[id=s3b2opw-widget, x=4, y=14, w=92, h=82]{widget/continuous-sum-product-explorer.html}
+\end{slide}
+
+\begin{slide}[id=s3b_two, title={Equation: Sum of Two Discrete RVs (Z = X + Y)}, bg=#ffffff, disabled=true]
   \text[id=s3b_two-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Sum of Two Discrete RVs ($Z = X + Y$)}
   \text[id=s3b_two-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Deriving the PMF of $Z = X + Y$ for two \textbf{independent} discrete random variables (discrete convolution).}
   \eq[id=s3b_two-eq, x=4, y=28, w=92, h=28, size=26, color=#1d4ed8]{
@@ -422,9 +632,13 @@
     \morphstep
     \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \hl{\m{Px}{\mathbf{P}(X = x)}}\,\hl{\m{Py}{\mathbf{P}(Y = z - x)}}
     \morphstep
-    \fcolorbox{transparent}{transparent}{$\displaystyle \m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}$}
+    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \hl{\m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}}
+    \morphstep
+    \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}$}
     \morphauto
-    \boxed{\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sum}{\sum_{x}} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}}
+    \boxed{\vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}}
   }
   \text[id=s3b_two-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
     Start from the definition of the PMF of the sum: $p_{X+Y}(z) = \mathbf{P}(X + Y = z)$.
@@ -443,9 +657,13 @@
     \morphstep
     Rewrite each marginal probability in PMF notation: $\mathbf{P}(X = x) = p_X(x)$ and $\mathbf{P}(Y = z - x) = p_Y(z - x)$.
     \morphstep
-    \textbf{Discrete Convolution:} $p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$ — e.g., for two fair dice, $p_{X+Y}(7) = 6 \cdot \frac{1}{6} \cdot \frac{1}{6} = \frac{6}{36}$.
+    We obtain $p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
     \morphstep
-    \textbf{Discrete Convolution:} $p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)$ — e.g., for two fair dice, $p_{X+Y}(7) = 6 \cdot \frac{1}{6} \cdot \frac{1}{6} = \frac{6}{36}$.
+    This sum has a special name and symbol: the \textbf{discrete convolution} $(p_X * p_Y)(z)$.
+    \morphstep
+    \textbf{Discrete Convolution:} $p_{X+Y}(z) = (p_X * p_Y)(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
+    \morphstep
+    \textbf{Discrete Convolution:} $p_{X+Y}(z) = (p_X * p_Y)(z) = \sum_{x} p_X(x)\,p_Y(z - x)$.
   }
 
   \begin{animations}
@@ -454,14 +672,179 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b_twow, title={Interactive: Building the Sum PMF of 2 Fair Dice (Z = X + Y)}, bg=#ffffff]
-  \text[id=s3b_twow-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Building the Sum PMF of 2 Fair Dice ($Z = X + Y$)}
-  \widget[id=s3b_twow-widget, x=4, y=14, w=92, h=82]{widget/discrete-sum-builder.html}
+\begin{slide}[id=s3c, title={Equation: Distribution of X + Y (Discrete Case)}, bg=#ffffff]
+  \text[id=s3c-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Distribution of $X + Y$ (Discrete Case)}
+  \text[id=s3c-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Deriving the discrete convolution formula for independent $X$ and $Y$.}
+  \eq[id=s3c-eq, x=2, y=28, w=96, h=28, size=24, color=#1d4ed8]{
+    \vphantom{\boxed{\sum_x}}\m{ev}{\{X + Y = z\}} \m{eq}{=} \m{cup}{\bigcup_x} \m{pair}{\{X = x,\; Y = z - x\}}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{plhs}{\mathbf{P}(X + Y = z)} \m{eq}{=} \m{prhs}{\mathbf{P}\!\Big(\bigcup_x \{X = x,\; Y = z - x\}\Big)}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{plhs}{\mathbf{P}(X + Y = z)} \m{eq}{=} \m{sx}{\sum_x} \m{pxy}{\mathbf{P}(X = x,\; Y = z - x)}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{plhs}{\mathbf{P}(X + Y = z)} \m{eq}{=} \m{sx}{\sum_x} \hl{\m{pxy}{\mathbf{P}(X = x,\; Y = z - x)}}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{plhs}{\mathbf{P}(X + Y = z)} \m{eq}{=} \m{sx}{\sum_x} \m{px}{\mathbf{P}(X = x)}\,\m{py}{\mathbf{P}(Y = z - x)}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \m{sx}{\sum_x} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}
+    \morphstep
+    \vphantom{\boxed{\sum_x}}\m{pz}{p_{X+Y}(z)} \m{eq}{=} \hl{\m{sx}{\sum_x} \m{px}{p_X(x)}\,\m{py}{p_Y(z - x)}}
+    \morphstep
+    \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}$}
+    \morphauto
+    \boxed{\vphantom{\sum_x}\m{pz}{p_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(p_X * p_Y)(z)}}
+  }
+  \text[id=s3c-hint, x=6, y=64, w=88, h=24, size=18.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Partition the event $\{X + Y = z\}$ into mutually exclusive (disjoint) pairs $(x, z - x)$ over all values $x$.
+    \morphstep
+    Apply the probability measure $\mathbf{P}(\cdot)$ to both sides.
+    \morphstep
+    By Kolmogorov's additivity axiom for disjoint events, the probability of the union becomes a sum.
+    \morphstep
+    Now apply \textbf{independence} of $X$ and $Y$ to the joint probability $\mathbf{P}(X = x, Y = z - x)$.
+    \morphstep
+    Independence factors the joint probability: $\mathbf{P}(X = x, Y = z - x) = \mathbf{P}(X = x)\,\mathbf{P}(Y = z - x)$.
+    \morphstep
+    Rewrite in PMF notation: $p_{X+Y}(z) = \sum_x p_X(x)\,p_Y(z - x)$.
+    \morphstep
+    This sum $\sum_x p_X(x)\,p_Y(z - x)$ is the \textbf{discrete convolution} of $p_X$ and $p_Y$, written $(p_X * p_Y)(z)$.
+    \morphstep
+    \textbf{Result:} $p_{X+Y}(z) = (p_X * p_Y)(z)$ — check for 2 fair dice ($z = 7$): $\sum_{x=1}^6 \frac{1}{6}\cdot\frac{1}{6} = \frac{6}{36}$.
+    \morphstep
+    \textbf{Result:} $p_{X+Y}(z) = (p_X * p_Y)(z)$ — check for 2 fair dice ($z = 7$): $\sum_{x=1}^6 \frac{1}{6}\cdot\frac{1}{6} = \frac{6}{36}$.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s3c-eq, effect=morph, trigger=on-click, duration=750]
+    \anim[id=a2, target=s3c-hint, effect=morph, trigger=with-previous, duration=400]
+  \end{animations}
 \end{slide}
 
+\begin{slide}[id=s3c2, title={Proof: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s3c2-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Continuous Case)}
+  \text[id=s3c2-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Start from the CDF $\mathbf{P}(X + Y \le z)$:} Integrate the joint density $f_{X,Y}(x, y)$ over the half-plane $\{(x, y) : x + y \le z\}$: $$\mathbf{P}(X + Y \le z) = \iint_{x + y \le z} f_{X,Y}(x, y)\,dy\,dx = \int_{-\infty}^{\infty}\!\int_{-\infty}^{z - x} f_{X,Y}(x, y)\,dy\,dx$$}
+  \text[id=s3c2-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Apply independence} ($f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$) and differentiate in $z$: $$f_{X+Y}(z) = \frac{d}{dz}\int_{-\infty}^{\infty} f_X(x)\!\left(\int_{-\infty}^{z - x} f_Y(y)\,dy\right)dx$$}
+  \text[id=s3c2-s3, size=17, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Continuous Convolution Formula:} $$\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx = (f_X * f_Y)(z)}$$}
+  \text[id=s3c2-note, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Intuition:} Just like the discrete sum over disjoint pairs $(x, z-x)$, this integral accumulates density along the diagonal line $x + y = z$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3c2-s2, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3c2-s3, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a3, target=s3c2-note, effect=fade-in, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3c2m, title={Equation: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow]
+  \text[id=s3c2m-title, size=27, color=#0f172a, bold=true]{Equation: Distribution of $X + Y$ (Continuous Case)}
+  \text[id=s3c2m-sub, size=16.5, color=#475569]{Deriving the continuous convolution formula for independent $X$ and $Y$ from the CDF $\mathbf{P}(X + Y \le z)$.}
+  \vspace[id=s3c2m-v1, h=1]
+  \eq[id=s3c2m-eq, size=25, color=#1d4ed8]{
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{iint}{\iint_{x+y \le z}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \hl{\m{iint}{\iint_{x+y \le z}}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fxy}{f_{X,Y}(x,y)}}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fx}{f_X(x)}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fx}{f_X(x)}}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
+    \morphstep
+    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \hl{\m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)}} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\hl{\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fyzx}{f_Y(z - x)}\,\m{dx}{dx}
+    \morphstep
+    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \hl{\m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fyzx}{f_Y(z - x)}\,\m{dx}{dx}}
+    \morphstep
+    \fcolorbox{transparent}{transparent}{$\displaystyle \vphantom{\int_{-\infty}^{\infty}}\m{pdf}{f_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(f_X * f_Y)(z)}$}
+    \morphauto
+    \boxed{\vphantom{\int_{-\infty}^{\infty}}\m{pdf}{f_{X+Y}(z)} \mathrel{\m{eq}{=}} \m{conv}{(f_X * f_Y)(z)}}
+  }
+  \vspace[id=s3c2m-v2, h=1]
+  \eq[id=s3c2m-eq2, size=19, color=#475569]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \frac{d}{dz}\,F_Y(z - x) = F_Y'(z - x)\cdot\frac{d}{dz}(z - x) = f_Y(z - x)\cdot 1 = f_Y(z - x) \quad \text{(FTC \& Chain Rule)}
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+  }
+  \vspace[id=s3c2m-v3, h=1]
+  \text[id=s3c2m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the CDF $\mathbf{P}(X + Y \le z)$ as a 2D integral over the half-plane $x + y \le z$.
+    \morphstep
+    Rewrite the 2D region $x + y \le z$ as iterated integral bounds.
+    \morphstep
+    For each fixed $x \in (-\infty, \infty)$, $y$ runs from $-\infty$ up to $z - x$.
+    \morphstep
+    Now apply the independence assumption to the joint density $f_{X,Y}(x, y)$.
+    \morphstep
+    Independence factors the joint PDF: $f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$.
+    \morphstep
+    Notice $f_X(x)$ does not depend on the inner integration variable $y$.
+    \morphstep
+    Pull $f_X(x)$ outside the inner $dy$ integral.
+    \morphstep
+    Differentiate both sides with respect to $z$ (moving $\frac{d}{dz}$ inside the $x$-integral).
+    \morphstep
+    On the LHS, the derivative of the CDF is the PDF $f_{X+Y}(z)$.
+    \morphstep
+    Replaced LHS with $f_{X+Y}(z)$.
+    \morphstep
+    Apply FTC \& Chain Rule with $u(z) = z - x$ ($\frac{du}{dz} = 1$): $\frac{d}{dz}\int_{-\infty}^{z-x} f_Y(y)\,dy = f_Y(z-x)$.
+    \morphstep
+    Substitute $f_Y(z - x)$ to obtain the continuous convolution integral $\int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$.
+    \morphstep
+    This integral is the \textbf{continuous convolution} of $f_X$ and $f_Y$, denoted $(f_X * f_Y)(z)$.
+    \morphstep
+    \textbf{Result:} $f_{X+Y}(z) = (f_X * f_Y)(z)$.
+    \morphstep
+    \textbf{Result:} $f_{X+Y}(z) = (f_X * f_Y)(z)$.
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s3c2m-eq, effect=morph, trigger=on-click, duration=1100]
+    \anim[id=a2, target=s3c2m-eq2, effect=morph, trigger=with-previous, duration=800]
+    \anim[id=a3, target=s3c2m-hint, effect=morph, trigger=with-previous, duration=500]
+  \end{animations}
+\end{slide}
+
+\subsection{Linearity of Expectation}
 \begin{slide}[id=s3ba0, title={Equation: Expected Value of a Sum (E[X + Y])}, bg=#ffffff]
   \text[id=s3ba0-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Expected Value of a Sum ($\mathbf{E}[X + Y]$)}
-  \text[id=s3ba0-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Using the discrete convolution formula $p_{X+Y}(z) = \sum_x p_X(x)\,p_Y(z - x)$ from 2.2.7 to compute $\mathbf{E}[X + Y]$.}
+  \text[id=s3ba0-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{\textbf{Linearity of Expectation:} $\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ holds universally — \textbf{independence is NOT required} (derived here using the sum PMF).}
   \eq[id=s3ba0-eq, x=2, y=24, w=96, h=38, size=21, color=#1d4ed8]{
     \begin{aligned}
       \vphantom{\boxed{\sum_x}}\m{exy}{\mathbf{E}[X + Y]} \m{eq}{=} &\,\m{sz}{\sum_z} \m{z}{z}\,\m{pz}{p_{X+Y}(z)} \\[28pt]
@@ -674,7 +1057,8 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3ba_pre, title={Equation: Variance Formula for Z = X + Y}, bg=#ffffff]
+\subsection{Variance of a Sum & Covariance}
+\begin{slide}[id=s3ba_pre, title={Equation: Variance Formula for Z = X + Y}, bg=#ffffff, disabled=true]
   \text[id=s3ba_pre-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Variance Formula for $Z = X + Y$}
   \text[id=s3ba_pre-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Starting from the definition $\operatorname{Var}(Z) = \mathbf{E}\big[(Z - \mathbf{E}[Z])^2\big]$ with $Z = X + Y$.}
   \eq[id=s3ba_pre-eq, x=2, y=24, w=96, h=38, size=18.5, color=#1d4ed8]{
@@ -1116,37 +1500,38 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3ba_cov_warn, title={Caution: Independent ⇒ Cov = 0, but Cov = 0 ⇏ Independent}, bg=#ffffff, layout=flow]
-  \text[id=s3ba_cov_warn-title, size=26, color=#0f172a, bold=true]{Caution: Independent $\Rightarrow \operatorname{Cov} = 0$, but $\operatorname{Cov} = 0 \not\Rightarrow$ Independent}
-  \text[id=s3ba_cov_warn-rule, size=15.5, color=#1e293b, bg=#eff6ff]{$$\boxed{X \perp Y \;\;\Longrightarrow\;\; \operatorname{Cov}(X, Y) = 0} \qquad \text{but} \qquad \boxed{\operatorname{Cov}(X, Y) = 0 \;\;\not\Longrightarrow\;\; X \perp Y}$$ Covariance only detects \textbf{linear} association — two variables can be completely dependent in a nonlinear way and still have zero covariance.}
-  \begin{columns}[id=s3ba_cov_warn-cols, gap=2]
-    \begin{column}[w=52]
-      \text[id=s3ba_cov_warn-ex, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Simple Counterexample ($Y = X^2$):} \\ Let $X \in \{-1, 0, 1\}$ with $\mathbf{P}(X = x) = \frac{1}{3}$ each, and set $Y = X^2$: \\ • $\mathbf{E}[X] = \frac{-1 + 0 + 1}{3} = 0$ \\ • $XY = X^3 = X \implies \mathbf{E}[XY] = \mathbf{E}[X] = 0$ \\ • $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y] = 0 - 0 = \mathbf{0}$}
-    \end{column}
-    \begin{column}[w=46]
-      \text[id=s3ba_cov_warn-why, size=15, color=#b45309, bg=#fffbeb]{\textbf{Yet $X$ and $Y$ Are 100\% Dependent:} \\ • Knowing $X$ fixes $Y = X^2$ with certainty! \\ • $\mathbf{P}(X = 0,\, Y = 1) = 0$, while \\ \quad $\mathbf{P}(X = 0)\,\mathbf{P}(Y = 1) = \frac{1}{3} \cdot \frac{2}{3} = \frac{2}{9} \neq 0$. \\ • Symmetric $+1$ and $-1$ pairs cancel linearly.}
-    \end{column}
-  \end{columns}
-  \text[id=s3ba_cov_warn-clt, size=15, color=#065f46, bg=#ecfdf5]{\textbf{Why This Matters for the CLT:} Independence is strictly \textbf{stronger} than zero covariance. Zero covariance is enough for $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$, but the CLT requires full \textbf{independence} so characteristic functions factor: $\varphi_{X+Y}(t) = \varphi_X(t)\,\varphi_Y(t)$.}
+\subsection{Independence}
+\begin{slide}[id=s3b1ind, title={Independence (Discrete & Continuous) — Why It Matters}, bg=#ffffff]
+  \text[id=s3b1ind-title, x=5, y=3, w=90, h=7, size=27, color=#0f172a, bold=true]{Independence (Discrete \& Continuous) — Why It Matters}
+  \text[id=s3b1ind-def, x=5, y=10.5, w=90, h=14.5, size=14.5, color=#1e293b, bg=#eff6ff]{\textbf{Unified Definition ($X \perp Y$):} Knowing $X$ gives zero information about $Y$ — their joint distribution factors: \\ • \textbf{Discrete:} $\;p_{X,Y}(x, y) = p_X(x)\,p_Y(y) \;\;\forall\,x, y$ \qquad • \textbf{Continuous:} $\;f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$ \textit{almost everywhere} \\ Consequently: $\;\boxed{X \perp Y \implies \mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y] \implies \operatorname{Cov}(X, Y) = 0 \implies \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}$}
+  \img[id=s3b1ind-fig, x=5, y=26.5, w=90, h=35]{assets/independent-vs-dependent.svg}
+  \text[id=s3b1ind-cov, x=5, y=63, w=90, h=13.5, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Dependent, Covariance Appears:} $\;\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + \mathbf{2\operatorname{Cov}(X, Y)}$. \\ For $Y = X_1$ (copied die), $\operatorname{Var}(X_1 + Y) = 2.92 + 2.92 + 5.83 = 11.67$ — double the independent variance!}
+  \text[id=s3b1ind-warn, x=5, y=78.5, w=90, h=13.5, size=15, color=#b45309, bg=#fffbeb]{\textbf{Why Independence Is Essential for the CLT:} If measurements are strongly dependent (e.g. $X_1 = X_2 = \cdots = X_n$), the sample mean $\bar{X}_n = X_1$ \textbf{never shrinks in variance} and \textbf{never becomes Gaussian} — no matter how large $n$ is!}
 
   \begin{animations}
-    \anim[id=a1, target=s3ba_cov_warn-rule, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3ba_cov_warn-ex, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3ba_cov_warn-why, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a4, target=s3ba_cov_warn-clt, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a1, target=s3b1ind-fig, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a2, target=s3b1ind-cov, effect=fade-in-up, trigger=on-click, duration=500]
+    \anim[id=a3, target=s3b1ind-warn, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3ba_ind, title={Special Case: Independent RVs & Sum of n IID RVs}, bg=#ffffff, layout=flow]
-  \text[id=s3ba_ind-title, size=27, color=#0f172a, bold=true]{Special Case: Independent RVs \& Sum of $n$ IID RVs}
-  \text[id=s3ba_ind-two, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{When $X \perp Y$ (Independent):} $\;\mathbf{P}(X = x, Y = y) = \mathbf{P}(X = x)\,\mathbf{P}(Y = y) \implies \mathbf{E}[XY] = \mathbf{E}[X]\mathbf{E}[Y]$ (proved next!). \\ Consequently, $\;\operatorname{Cov}(X, Y) = 0$, and the variance identity simplifies to: $$\boxed{\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}$$}
-  \text[id=s3ba_ind-iid, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Extending to $n$ IID Random Variables ($S_n = X_1 + X_2 + \cdots + X_n$):} \\ With common mean $\mu = \mathbf{E}[X_i]$ and variance $\sigma^2 = \operatorname{Var}(X_i)$: $$\boxed{\mathbf{E}[S_n] = n\mu} \qquad \boxed{\operatorname{Var}(S_n) = n\sigma^2} \qquad \boxed{\sigma_{S_n} = \sqrt{n}\,\sigma}$$}
-  \text[id=s3ba_ind-prog, size=15, color=#065f46, bg=#ecfdf5]{\textbf{Road to the CLT:} $\;\text{Variance} \to \text{Cross Term} \to \text{Covariance} \to \text{Independence} \to \sigma_{S_n} = \sqrt{n}\,\sigma \to \text{Standardization in CLT}$}
+\begin{slide}[id=s3b2ind, title={Continuous Independence & Joint Density}, bg=#ffffff, layout=flow, disabled=true]
+  \text[id=s3b2ind-title, size=28, color=#0f172a, bold=true]{Continuous Independence \& Joint Density}
+  \text[id=s3b2ind-def, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Continuous Independence:} Continuous RVs $X$ and $Y$ are independent iff their joint PDF factors for all $(x, y) \in \mathbb{R}^2$: $$\boxed{f_{X,Y}(x, y) = f_X(x)\,f_Y(y)} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
+  \begin{columns}[id=s3b2ind-row, gap=2]
+    \begin{column}[w=49]
+      \text[id=s3b2ind-c1, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Independent:} \\ • 2D scatter cloud has no directional tilt \\ • $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ • Convolution $f_{X+Y} = f_X * f_Y$ holds directly.}
+    \end{column}
+    \begin{column}[w=49]
+      \text[id=s3b2ind-c2, size=15, color=#b45309, bg=#fffbeb]{\textbf{When Dependent (Subtle Pitfall!):} \\ • Linear correlation ($\rho \ne 0$) inflates or cancels $\operatorname{Var}(X+Y)$ via $2\operatorname{Cov}(X,Y)$ \\ • Even with $\operatorname{Cov}(X,Y) = 0$ (e.g. $Y = X^2 - 1$), \textbf{nonlinear dependence} still violates $f_{X,Y} = f_X f_Y$!}
+    \end{column}
+  \end{columns}
+  \text[id=s3b2ind-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Key Distinction:} Independence $\implies$ Uncorrelated ($\operatorname{Cov}=0$), but \textbf{Uncorrelated $\not\implies$ Independent}! Let's see both linear and nonlinear dependence in 2D.}
 
   \begin{animations}
-    \anim[id=a1, target=s3ba_ind-two, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3ba_ind-iid, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3ba_ind-prog, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a1, target=s3b2ind-c1, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3b2ind-c2, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3b2ind-note, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
@@ -1199,6 +1584,51 @@
   \begin{animations}
     \anim[id=a1, target=s3b1b1-eq, effect=morph, trigger=on-click, duration=750]
     \anim[id=a2, target=s3b1b1-hint, effect=morph, trigger=with-previous, duration=400]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3ba_cov_warn, title={Caution: Zero Covariance Does Not Imply Independence}, bg=#ffffff, layout=flow]
+  \text[id=s3ba_cov_warn-title, size=26, color=#0f172a, bold=true]{Caution: Zero Covariance Does Not Imply Independence}
+  \text[id=s3ba_cov_warn-rule, size=16, color=#1e293b, bg=#eff6ff, align=center]{$$\boxed{X \perp Y \;\Longrightarrow\; \operatorname{Cov}(X, Y) = 0} \qquad \text{but} \qquad \boxed{\operatorname{Cov}(X, Y) = 0 \;\not\Longrightarrow\; X \perp Y}$$}
+  \begin{columns}[id=s3ba_cov_warn-cols, gap=2]
+    \begin{column}[w=52]
+      \text[id=s3ba_cov_warn-ex, size=15, color=#1e293b, bg=#f8fafc]{\textbf{Nonlinear Counterexample ($Y = X^2$):} \\ Let $X \in \{-1, 0, 1\}$ with $\mathbf{P}(X=x) = \frac{1}{3}$ each, and $Y = X^2$: \\ • $\mathbf{E}[X] = 0$ and $XY = X^3 = X \implies \mathbf{E}[XY] = 0$ \\ • $\operatorname{Cov}(X, Y) = \mathbf{E}[XY] - \mathbf{E}[X]\mathbf{E}[Y] = \mathbf{0}$}
+    \end{column}
+    \begin{column}[w=46]
+      \text[id=s3ba_cov_warn-why, size=15, color=#b45309, bg=#fffbeb]{\textbf{Yet $X$ and $Y$ Are 100\% Dependent:} \\ • Knowing $X$ completely determines $Y = X^2$. \\ • $\mathbf{P}(X = 0, Y = 1) = 0 \neq \mathbf{P}(X = 0)\mathbf{P}(Y = 1) = \frac{2}{9}$. \\ • Covariance only detects \textbf{linear} association.}
+    \end{column}
+  \end{columns}
+  \text[id=s3ba_cov_warn-clt, size=15, color=#065f46, bg=#ecfdf5]{\textbf{For the CLT:} Zero covariance suffices for $\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)$, but the CLT needs full \textbf{independence} so characteristic functions factor: $\varphi_{X+Y}(t) = \varphi_X(t)\,\varphi_Y(t)$.}
+
+  \begin{animations}
+    \anim[id=a1, target=s3ba_cov_warn-rule, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3ba_cov_warn-ex, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3ba_cov_warn-why, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a4, target=s3ba_cov_warn-clt, effect=fade-in-up, trigger=on-click, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s3b1indw, title={Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
+  \text[id=s3b1indw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}
+  \widget[id=s3b1indw-widget, x=4, y=14, w=92, h=82]{widget/independence-2d-explorer.html}
+\end{slide}
+
+\begin{slide}[id=s3b2indw, title={Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
+  \text[id=s3b2indw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}
+  \widget[id=s3b2indw-widget, x=4, y=14, w=92, h=82]{widget/continuous-independence-2d.html}
+\end{slide}
+
+\subsection{IID Random Variables & Bridge to CLT}
+\begin{slide}[id=s3ba_ind, title={Preparing the CLT: IID Random Variables & Standardized Sum}, bg=#ffffff, layout=flow]
+  \text[id=s3ba_ind-title, size=26, color=#0f172a, bold=true]{Preparing the CLT: IID Random Variables \& Standardized Sum}
+  \text[id=s3ba_ind-two, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{IID Setup:} Let $X_1, X_2, \dots, X_n$ be \textbf{independent and identically distributed (i.i.d.)} with $\mathbf{E}[X_i] = \mu$ and $\operatorname{Var}(X_i) = \sigma^2 < \infty$, and define their sum $S_n = \sum_{i=1}^{n} X_i$.}
+  \text[id=s3ba_ind-iid, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{Moments of $S_n$ (from Linearity \& Independence):} $$\boxed{\mathbf{E}[S_n] = n\mu} \qquad \boxed{\operatorname{Var}(S_n) = n\sigma^2} \qquad \boxed{\sigma_{S_n} = \sigma\sqrt{n}}$$}
+  \text[id=s3ba_ind-std, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Standardized Sum (Zero Mean, Unit Variance):} Applying the affine transformation $a = \frac{1}{\sigma\sqrt{n}},\; b = -\frac{n\mu}{\sigma\sqrt{n}}$ yields: $$\boxed{Z_n = \frac{S_n - n\mu}{\sigma\sqrt{n}}} \qquad \text{with} \qquad \mathbf{E}[Z_n] = 0, \quad \operatorname{Var}(Z_n) = 1$$}
+
+  \begin{animations}
+    \anim[id=a1, target=s3ba_ind-two, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a2, target=s3ba_ind-iid, effect=fade-in-up, trigger=on-click, duration=450]
+    \anim[id=a3, target=s3ba_ind-std, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
@@ -1296,222 +1726,9 @@
   \widget[id=s3b1w-widget, x=4, y=14, w=92, h=82]{widget/dice-sum-product-explorer.html?mode=sum}
 \end{slide}
 
-\begin{slide}[id=s3b1ind, title={Discrete Independence — Why It Is a Crucial Assumption}, bg=#ffffff]
-  \text[id=s3b1ind-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Discrete Independence — Why It Is a Crucial Assumption}
-  \text[id=s3b1ind-def, x=5, y=10.5, w=90, h=13.5, size=15, color=#1e293b, bg=#eff6ff]{\textbf{Definition of Independence:} $X$ and $Y$ are independent iff knowing $X$ gives zero information about $Y$: $$\boxed{\mathbf{P}(X = x,\; Y = y) = \mathbf{P}(X = x)\,\mathbf{P}(Y = y) \quad \forall\, x, y} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
-  \img[id=s3b1ind-fig, x=5, y=25.5, w=90, h=36]{assets/independent-vs-dependent.svg}
-  \text[id=s3b1ind-cov, x=5, y=63, w=90, h=14, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Dependent, Covariance Appears:} $$\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) + \mathbf{2\operatorname{Cov}(X, Y)}$$ For $Y = X_1$ (copied die), $\operatorname{Var}(X_1 + Y) = 2.92 + 2.92 + 5.83 = 11.67$ — double the independent variance!}
-  \text[id=s3b1ind-warn, x=5, y=79, w=90, h=13.5, size=15, color=#b45309, bg=#fffbeb]{\textbf{Why Independence Is Essential for the CLT:} If measurements are strongly dependent (e.g. $X_1 = X_2 = \cdots = X_n$), the sample mean $\bar{X}_n = X_1$ \textbf{never shrinks in variance} and \textbf{never becomes Gaussian} — no matter how large $n$ is!}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b1ind-fig, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3b1ind-cov, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a3, target=s3b1ind-warn, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b1indw, title={Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
-  \text[id=s3b1indw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: 2D Discrete Joint Sampling (Indep. vs. Dep.)}
-  \widget[id=s3b1indw-widget, x=4, y=14, w=92, h=82]{widget/independence-2d-explorer.html}
-\end{slide}
-
-\subsection{Continuous Random Variables}
-\begin{slide}[id=s3b2, title={Continuous RVs & Famous PDFs}, bg=#ffffff]
-  \text[id=s3b2-title, x=5, y=3, w=90, h=7, size=28, color=#0f172a, bold=true]{Continuous RVs \& Famous PDFs}
-  \text[id=s3b2-intuit, x=5, y=10.5, w=90, h=14, size=14.5, color=#1e293b, bg=#f8fafc]{\textbf{Real-Life Continuous Measurements:} Physical quantities like \textit{sensor voltage, temperature, waiting time, or length} vary continuously over intervals. We describe them with a \textbf{Probability Density Function (PDF)} $f_X(x) \ge 0$, where $\mathbf{P}(a \le X \le b) = \int_a^b f_X(x)\,dx$ and $\int_{-\infty}^{\infty} f_X(x)\,dx = 1$ (point probability $\mathbf{P}(X=x)=0$).}
-  \img[id=s3b2-fig, x=5, y=26, w=90, h=33]{assets/famous-pdfs.svg}
-  \text[id=s3b2-mom, x=5, y=60.5, w=90, h=17, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Mean (Center) \& Variance (Spread) — Summation $\longrightarrow$ Integration:} $$\mu = \mathbf{E}[X] = \int_{-\infty}^{\infty} x\,f_X(x)\,dx, \qquad \sigma^2 = \operatorname{Var}(X) = \int_{-\infty}^{\infty} (x - \mu)^2\,f_X(x)\,dx$$}
-  \text[id=s3b2-dist, x=5, y=79.5, w=90, h=12.5, size=14.5, color=#b45309, bg=#fffbeb]{\textbf{PMF vs. PDF:} A PMF assigns probability directly to individual values ($\mathbf{P}(X=x)=p_X(x)$), whereas a PDF represents \textit{probability density} — probabilities are areas obtained by integrating $f_X(x)$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2-fig, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3b2-mom, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a3, target=s3b2-dist, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2s, title={Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow]
-  \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
-  \begin{columns}[id=s3b2s-row, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b2s-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Shifting ($Y = X + b$):} \\ • PDF slides horizontally by $b$: $\;f_{X+b}(y) = f_X(y - b)$ \\ • Shape and height are unchanged \\ • $\mathbf{E}[X + b] = \mathbf{E}[X] + b, \quad \operatorname{Var}(X + b) = \operatorname{Var}(X)$}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b2s-mul, size=15, color=#1e293b, bg=#f8fafc]{\textbf{2. Scaling ($Y = aX$, $a \ne 0$):} \\ • Width stretches by $|a|$, so height scales by $\frac{1}{|a|}$ \\ • Preserves total area $\int_{-\infty}^{\infty} f_Y(y)\,dy = 1$ \\ • $\mathbf{E}[aX] = a\,\mathbf{E}[X], \quad \operatorname{Var}(aX) = a^2\operatorname{Var}(X)$}
-    \end{column}
-  \end{columns}
-  \text[id=s3b2s-comb, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Combined Affine PDF \& Moments ($Y = aX + b$, $a \ne 0$):} $$\boxed{f_{aX+b}(y) = \frac{1}{|a|}\,f_X\!\left(\frac{y - b}{a}\right)} \qquad \text{with} \qquad \boxed{\mathbf{E}[aX + b] = a\mu + b,\;\; \operatorname{Var}(aX + b) = a^2\sigma^2}$$}
-  \text[id=s3b2s-note, size=15, color=#b45309, bg=#fffbeb]{\textbf{Key Difference from PMF:} Stretching a continuous PDF wider by $|a|$ \textit{must} divide its peak height by $|a|$ so the area remains $1$. Setting $a = \frac{1}{\sigma}, b = -\frac{\mu}{\sigma}$ standardizes any continuous RV to $\mu=0, \sigma^2=1$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2s-add, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b2s-mul, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b2s-comb, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a4, target=s3b2s-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2sw, title={Interactive: Shifting & Scaling a Continuous PDF (Y = aX + b)}, bg=#ffffff]
-  \text[id=s3b2sw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Continuous PDF ($Y = aX + b$)}
-  \widget[id=s3b2sw-widget, x=4, y=14, w=92, h=82]{widget/continuous-affine-explorer.html}
-\end{slide}
-
-\begin{slide}[id=s3b2op, title={Sum of Continuous Random Variables (Convolution)}, bg=#ffffff, layout=flow]
-  \text[id=s3b2op-title, size=28, color=#0f172a, bold=true]{Sum of Continuous Random Variables (Convolution)}
-  \text[id=s3b2op-sum, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Sum ($Z = X + Y$, independent) — Continuous Convolution:} $\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx}$ • $\mathbf{E}[X+Y] = \mathbf{E}[X] + \mathbf{E}[Y]$ \\ • $\operatorname{Var}(X+Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ \textit{Example:} $\mathcal{U}(0,1) + \mathcal{U}(0,1)$ is triangular; adding more independent terms rapidly approaches a \textbf{Gaussian bell curve}.}
-  \text[id=s3b2op-bridge, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Next Step:} Both discrete and continuous \textbf{sums} obey the same convolution structure — next we prove the $X + Y$ convolution formula directly and see why characteristic functions make $n$-fold sums effortless.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2op-sum, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3b2op-bridge, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2opw, title={Interactive: Sum of Continuous Random Variables}, bg=#ffffff]
-  \text[id=s3b2opw-title, x=5, y=4, w=90, h=9, size=24, color=#0f172a, bold=true]{Interactive: Sum of Continuous Random Variables}
-  \widget[id=s3b2opw-widget, x=4, y=14, w=92, h=82]{widget/continuous-sum-product-explorer.html}
-\end{slide}
-
-\begin{slide}[id=s3b2ind, title={Continuous Independence & Joint Density}, bg=#ffffff, layout=flow]
-  \text[id=s3b2ind-title, size=28, color=#0f172a, bold=true]{Continuous Independence \& Joint Density}
-  \text[id=s3b2ind-def, size=16, color=#1e293b, bg=#eff6ff]{\textbf{Continuous Independence:} Continuous RVs $X$ and $Y$ are independent iff their joint PDF factors for all $(x, y) \in \mathbb{R}^2$: $$\boxed{f_{X,Y}(x, y) = f_X(x)\,f_Y(y)} \qquad \Longrightarrow \qquad \operatorname{Cov}(X, Y) = 0$$}
-  \begin{columns}[id=s3b2ind-row, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b2ind-c1, size=15, color=#1e293b, bg=#f8fafc]{\textbf{When Independent:} \\ • 2D scatter cloud has no directional tilt \\ • $\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)$ \\ • Convolution $f_{X+Y} = f_X * f_Y$ holds directly.}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b2ind-c2, size=15, color=#b45309, bg=#fffbeb]{\textbf{When Dependent (Subtle Pitfall!):} \\ • Linear correlation ($\rho \ne 0$) inflates or cancels $\operatorname{Var}(X+Y)$ via $2\operatorname{Cov}(X,Y)$ \\ • Even with $\operatorname{Cov}(X,Y) = 0$ (e.g. $Y = X^2 - 1$), \textbf{nonlinear dependence} still violates $f_{X,Y} = f_X f_Y$!}
-    \end{column}
-  \end{columns}
-  \text[id=s3b2ind-note, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Key Distinction:} Independence $\implies$ Uncorrelated ($\operatorname{Cov}=0$), but \textbf{Uncorrelated $\not\implies$ Independent}! Let's see both linear and nonlinear dependence in 2D.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2ind-c1, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b2ind-c2, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b2ind-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2indw, title={Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}, bg=#ffffff]
-  \text[id=s3b2indw-title, x=5, y=4, w=90, h=9, size=23, color=#0f172a, bold=true]{Interactive: 2D Continuous Joint Sampling (Indep. vs. Dep.)}
-  \widget[id=s3b2indw-widget, x=4, y=14, w=92, h=82]{widget/continuous-independence-2d.html}
-\end{slide}
-
-\subsection{Distribution of Sums (Convolution)}
-\begin{slide}[id=s3c, title={Proof: Distribution of X + Y (Discrete Case)}, bg=#ffffff, layout=flow]
-  \text[id=s3c-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Discrete Case)}
-  \text[id=s3c-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Select all events where $X + Y = z$:} Partition the target event $\{X + Y = z\}$ into mutually exclusive (disjoint) pairs $(x, z - x)$ over every possible value $x$: $$\{X + Y = z\} = \bigcup_{x} \{X = x,\; Y = z - x\}$$}
-  \text[id=s3c-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Sum the probabilities of all disjoint events} (Kolmogorov additivity): $$\mathbf{P}(X + Y = z) = \sum_{x} \mathbf{P}(X = x,\; Y = z - x)$$}
-  \text[id=s3c-s3, size=16.5, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Apply independence} ($\mathbf{P}(X=x, Y=y) = \mathbf{P}(X=x)\,\mathbf{P}(Y=y)$): $$\boxed{p_{X+Y}(z) = \sum_{x} p_X(x)\,p_Y(z - x)}$$}
-  \text[id=s3c-ex, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Check (2 fair dice, $z = 7$):} The disjoint events $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ give $\sum_{x=1}^{6}\frac{1}{6}\cdot\frac{1}{6} = \frac{6}{36}$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3c-s2, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3c-s3, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a3, target=s3c-ex, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3c2, title={Proof: Distribution of X + Y (Continuous Case)}, bg=#ffffff, layout=flow]
-  \text[id=s3c2-title, size=29, color=#0f172a, bold=true]{Proof: Distribution of $X + Y$ (Continuous Case)}
-  \text[id=s3c2-s1, size=16.5, color=#1e293b, bg=#f8fafc]{\textbf{Step 1 — Start from the CDF $\mathbf{P}(X + Y \le z)$:} Integrate the joint density $f_{X,Y}(x, y)$ over the half-plane $\{(x, y) : x + y \le z\}$: $$\mathbf{P}(X + Y \le z) = \iint_{x + y \le z} f_{X,Y}(x, y)\,dy\,dx = \int_{-\infty}^{\infty}\!\int_{-\infty}^{z - x} f_{X,Y}(x, y)\,dy\,dx$$}
-  \text[id=s3c2-s2, size=16.5, color=#1e293b, bg=#eff6ff]{\textbf{Step 2 — Apply independence} ($f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$) and differentiate in $z$: $$f_{X+Y}(z) = \frac{d}{dz}\int_{-\infty}^{\infty} f_X(x)\!\left(\int_{-\infty}^{z - x} f_Y(y)\,dy\right)dx$$}
-  \text[id=s3c2-s3, size=17, color=#065f46, bg=#ecfdf5]{\textbf{Step 3 — Continuous Convolution Formula:} $$\boxed{f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx = (f_X * f_Y)(z)}$$}
-  \text[id=s3c2-note, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Intuition:} Just like the discrete sum over disjoint pairs $(x, z-x)$, this integral accumulates density along the diagonal line $x + y = z$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3c2-s2, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s3c2-s3, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a3, target=s3c2-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3c2m, title={Equation: Continuous Convolution Proof}, bg=#ffffff, layout=flow]
-  \text[id=s3c2m-title, size=28, color=#0f172a, bold=true]{Equation: Continuous Convolution Proof}
-  \vspace[id=s3c2m-v1, h=2]
-  \eq[id=s3c2m-eq, size=25, color=#1d4ed8]{
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{iint}{\iint_{x+y \le z}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \hl{\m{iint}{\iint_{x+y \le z}}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fxy}{f_{X,Y}(x,y)}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fxy}{f_{X,Y}(x,y)}}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \m{fx}{f_X(x)}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{inty}{\int_{-\infty}^{z-x}} \hl{\m{fx}{f_X(x)}}\,\m{fy}{f_Y(y)}\,\m{dy}{dy}\,\m{dx}{dx}
-    \morphstep
-    \m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
-    \m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
-    \hl{\m{ddzL}{\frac{d}{dz}}\m{lhs}{\mathbf{P}(X + Y \le z)}} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
-    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}\,\m{dx}{dx}
-    \morphstep
-    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\hl{\m{ddzR}{\frac{d}{dz}}\m{lp}{\Big(}\m{inty}{\int_{-\infty}^{z-x}} \m{fy}{f_Y(y)}\,\m{dy}{dy}\m{rp}{\Big)}}\,\m{dx}{dx}
-    \morphstep
-    \m{pdf}{f_{X+Y}(z)} \m{eq}{=} \m{intx}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fyzx}{f_Y(z - x)}\,\m{dx}{dx}
-  }
-  \vspace[id=s3c2m-v2, h=1]
-  \eq[id=s3c2m-eq2, size=19, color=#475569]{
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \hide
-    \morphstep
-    \frac{d}{dz}\,F_Y(z - x) = F_Y'(z - x)\cdot\frac{d}{dz}(z - x) = f_Y(z - x)\cdot 1 = f_Y(z - x) \quad \text{(FTC \& Chain Rule)}
-    \morphstep
-    \hide
-  }
-  \vspace[id=s3c2m-v3, h=1]
-  \text[id=s3c2m-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
-    Start from the CDF $\mathbf{P}(X + Y \le z)$ as a 2D integral over the half-plane $x + y \le z$.
-    \morphstep
-    Rewrite the 2D region $x + y \le z$ as iterated integral bounds.
-    \morphstep
-    For each fixed $x \in (-\infty, \infty)$, $y$ runs from $-\infty$ up to $z - x$.
-    \morphstep
-    Now apply the independence assumption to the joint density $f_{X,Y}(x, y)$.
-    \morphstep
-    Independence factors the joint PDF: $f_{X,Y}(x, y) = f_X(x)\,f_Y(y)$.
-    \morphstep
-    Notice $f_X(x)$ does not depend on the inner integration variable $y$.
-    \morphstep
-    Pull $f_X(x)$ outside the inner $dy$ integral.
-    \morphstep
-    Differentiate both sides with respect to $z$ (moving $\frac{d}{dz}$ inside the $x$-integral).
-    \morphstep
-    On the LHS, the derivative of the CDF is the PDF $f_{X+Y}(z)$.
-    \morphstep
-    Replaced LHS with $f_{X+Y}(z)$.
-    \morphstep
-    Apply FTC \& Chain Rule with $u(z) = z - x$ ($\frac{du}{dz} = 1$): $\frac{d}{dz}\int_{-\infty}^{z-x} f_Y(y)\,dy = f_Y(z-x)$.
-    \morphstep
-    Substitute $f_Y(z - x)$ to obtain the continuous convolution formula: $f_{X+Y}(z) = (f_X * f_Y)(z)$.
-  }
-
-  \begin{animations}
-    \anim[id=a1, target=s3c2m-eq, effect=morph, trigger=on-click, duration=1100]
-    \anim[id=a2, target=s3c2m-eq2, effect=morph, trigger=with-previous, duration=800]
-    \anim[id=a3, target=s3c2m-hint, effect=morph, trigger=with-previous, duration=500]
-  \end{animations}
+\begin{slide}[id=s6d, title={Interactive: Adding i.i.d. RVs — Mean & Variance vs n}, bg=#ffffff]
+  \text[id=s6d-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{Interactive: Adding i.i.d. RVs — Mean \& Variance vs $n$}
+  \widget[id=s6d-widget, x=4, y=14, w=92, h=82]{widget/iid-sum-explorer.html}
 \end{slide}
 
 \begin{slide}[id=s3d, title={Convolution Formula & Bridge to CLT}, bg=#ffffff]
@@ -1529,11 +1746,6 @@
 \end{slide}
 
 \section{Characteristic Functions & Fourier Domain}
-
-\begin{slide}[id=s6d, title={Interactive: Adding i.i.d. RVs — Mean & Variance vs n}, bg=#ffffff]
-  \text[id=s6d-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{Interactive: Adding i.i.d. RVs — Mean \& Variance vs $n$}
-  \widget[id=s6d-widget, x=4, y=14, w=92, h=82]{widget/iid-sum-explorer.html}
-\end{slide}
 
 \begin{slide}[id=s6, title={Characteristic Function as Fourier Transform}, bg=#ffffff]
   \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Characteristic Function as Fourier Transform}

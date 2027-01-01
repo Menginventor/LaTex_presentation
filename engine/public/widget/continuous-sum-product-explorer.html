@@ -99,12 +99,6 @@
 <body>
   <div class="toolbar">
     <div class="grp">
-      <span class="lbl">Operation:</span>
-      <button class="btn active" data-op="sum">Sum (X₁ + … + Xₙ)</button>
-      <button class="btn prod" data-op="product">Product (X₁ · … · Xₙ)</button>
-    </div>
-    <div class="divider"></div>
-    <div class="grp">
       <span class="lbl">Count (n):</span>
       <div class="slider-wrap">
         <input type="range" id="nSlider" min="1" max="30" step="1" value="2" />
@@ -285,12 +279,29 @@ function computeExactPDF() {
       return { pts, xMin, xMax, mean, variance, sd, skew };
     }
 
-    // Exact numerical convolution via binary exponentiation for Uniform & Triangular
+    if (nVars === 1) {
+      xMin = 0.2;
+      xMax = 2.8;
+      const M = 360;
+      for (let i = 0; i <= M; i++) {
+        const x = xMin + (xMax - xMin) * (i / M);
+        pts.push([x, b.pdf(x)]);
+      }
+      return { pts, xMin, xMax, mean, variance, sd, skew };
+    }
+
+    // Exact numerical convolution via binary exponentiation (trapezoidal endpoint weights + exact unit-area normalization)
     const M1 = nVars <= 6 ? 180 : nVars <= 15 ? 96 : 60;
     const h = (b.maxX - b.minX) / M1;
     const baseArr = new Float64Array(M1 + 1);
+    let area = 0;
     for (let i = 0; i <= M1; i++) {
-      baseArr[i] = b.pdf(b.minX + i * h);
+      const w = (i === 0 || i === M1) ? 0.5 : 1.0;
+      baseArr[i] = w * b.pdf(b.minX + i * h);
+      area += baseArr[i] * h;
+    }
+    if (area > 0) {
+      for (let i = 0; i <= M1; i++) baseArr[i] /= area;
     }
     const cur = convolvePower(baseArr, nVars, h);
     const startX = nVars * b.minX;

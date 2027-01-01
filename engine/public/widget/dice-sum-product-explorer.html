@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Dice Sum & Product PMF Explorer</title>
+<title>Dice Sum PMF Explorer</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -231,12 +231,6 @@
 <body>
   <div class="toolbar">
     <div class="ctrl-group">
-      <span class="ctrl-label">Operation:</span>
-      <button class="pill active" data-op="sum">Sum (Xₙ)</button>
-      <button class="pill mode-prod" data-op="product">Product (Pₙ)</button>
-    </div>
-    <div class="divider"></div>
-    <div class="ctrl-group">
       <span class="ctrl-label">Dice (n):</span>
       <button class="pill" data-n="1">1</button>
       <button class="pill active" data-n="2">2</button>
@@ -308,7 +302,7 @@ const SHAPES = {
 };
 
 const params = new URLSearchParams(window.location.search);
-let op = params.get('mode') === 'product' ? 'product' : 'sum';
+let op = 'sum';
 let nDice = 2;
 let shape = 'uniform';
 let selectedVal = null;

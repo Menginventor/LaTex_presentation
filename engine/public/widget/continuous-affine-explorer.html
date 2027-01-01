@@ -117,7 +117,7 @@
     <div class="divider"></div>
     <div class="slider-group">
       <div class="slider-label"><span>Scale <i>a</i></span><span class="slider-val" id="valA">a = 1.00</span></div>
-      <input type="range" id="sliderA" min="-2.5" max="3.0" step="0.02" value="1.00" />
+      <input type="range" id="sliderA" min="0.25" max="3.0" step="0.02" value="1.00" />
     </div>
     <div class="slider-group">
       <div class="slider-label"><span>Shift <i>b</i></span><span class="slider-val" id="valB">b = +0.00</span></div>
@@ -185,8 +185,7 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 
 function safeA(v) {
-  if (Math.abs(v) < 0.25) return v < 0 ? -0.25 : 0.25;
-  return v;
+  return Math.max(0.25, v);
 }
 
 function setParams(na, nb) {

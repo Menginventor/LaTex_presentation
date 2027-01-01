@@ -183,7 +183,7 @@
     <div class="panel">
       <div class="panel-hdr">
         <span>Resulting Sum Distribution (X + Y)</span>
-        <span class="panel-sub">Empirical PMF</span>
+        <span class="panel-sub">Exact Analytical PMF</span>
       </div>
       <div class="canvas-box"><canvas id="histCanvas"></canvas></div>
     </div>
@@ -416,13 +416,19 @@ function drawHist() {
   const cw = W - padL - padR, ch = H - padT - padB;
   const baseY = padT + ch;
 
-  const sumCounts = Array(11).fill(0);
-  samples.forEach(s => sumCounts[s.x + s.y - 2]++);
-  const N = samples.length;
-  const empP = sumCounts.map(c => (N > 0 ? c / N : 0));
-  const indepP = Array.from({ length: 11 }, (_, i) => (6 - Math.abs(i + 2 - 7)) / 36);
+  // Exact analytical joint PMF p_{X,Y}(x, y) for current rho -> sum PMF p_{X+Y}(z)
+  const exactP = Array(11).fill(0);
+  const absR = Math.abs(rho);
+  for (let x = 1; x <= 6; x++) {
+    for (let y = 1; y <= 6; y++) {
+      let pxy = (1 - absR) / 36;
+      if (rho >= 0 && y === x) pxy += absR / 6;
+      else if (rho < 0 && y === 7 - x) pxy += absR / 6;
+      exactP[x + y - 2] += pxy;
+    }
+  }
 
-  const maxP = Math.max(0.22, ...empP) * 1.12;
+  const maxP = Math.max(0.22, ...exactP) * 1.12;
   const toY = (p) => baseY - (p / maxP) * ch;
   const slot = cw / 11;
   const barW = slot * 0.68;
@@ -453,8 +459,8 @@ function drawHist() {
   const fillCol = Math.abs(rho) < 0.05 ? 'rgba(37, 99, 235, 0.78)' : 'rgba(225, 29, 72, 0.78)';
   for (let i = 0; i < 11; i++) {
     const cx = padL + (i + 0.5) * slot;
-    if (empP[i] > 0) {
-      const yy = toY(empP[i]);
+    if (exactP[i] > 1e-9) {
+      const yy = toY(exactP[i]);
       hCtx.fillStyle = fillCol;
       hCtx.beginPath();
       hCtx.roundRect(cx - barW / 2, yy, barW, baseY - yy, [3, 3, 0, 0]);
