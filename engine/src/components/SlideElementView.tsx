@@ -597,7 +597,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           if (hasDistributedClones) {
             distributedParents.forEach((pKey) => {
               const pSnap = firstRects.get(pKey);
-              if (!pSnap) return;
+              if (!pSnap || nextKeys.has(pKey)) return;
               const pGhost = document.createElement('span');
               pGhost.className = 'm-tok-ghost';
               pGhost.style.left = `${pSnap.relLeft.toFixed(1)}px`;

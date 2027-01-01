@@ -31,12 +31,40 @@
 \begin{slide}[id=s5, title={Sample Space (Ω) — 2 Coin Tosses}, bg=#ffffff]
   \text[id=s5-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Sample Space ($\Omega$) — 2 Coin Tosses}
   \text[id=s5-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{\textbf{Example:} Toss a fair coin twice. Each elementary outcome $\omega$ is an ordered pair $(\text{1st toss}, \text{2nd toss})$:}
-  \eq[id=s5-omega, x=10, y=35, w=80, h=18, size=32, color=#1d4ed8]{\Omega = \{HH, \; HT, \; TH, \; TT\}, \qquad |\Omega| = 4}
-  \text[id=s5-notes, x=6, y=58, w=88, h=30, size=20, color=#334155, bg=#f8fafc]{\textbf{Mutually Exclusive:} Only one outcome $\omega \in \Omega$ occurs in a single trial.\\ \textbf{Collectively Exhaustive:} Every possible result of the 2 tosses is listed in $\Omega$.\\ \textbf{Order Matters:} $HT$ (Head then Tail) and $TH$ (Tail then Head) are distinct outcomes.}
+  \eq[id=s5-omega, x=8, y=36, w=84, h=18, size=32, color=#1d4ed8]{
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\;\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\hl{\m{ht}{HT}}\m{c2}{,\;}\hl{\m{th}{TH}}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}
+    \morphstep
+    \m{om}{\Omega} \m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\m{c4}{,\qquad}\m{card}{|\Omega| = 4}
+  }
+  \text[id=s5-notes, x=6, y=60, w=88, h=22, size=20, color=#065f46, bg=#ecfdf5, align=center]{
+    Build the sample space $\Omega$ by listing every possible ordered pair $(\text{1st toss}, \text{2nd toss})$.
+    \morphstep
+    Outcome 1: Head then Head ($HH$).
+    \morphstep
+    Outcome 2: Head then Tail ($HT$).
+    \morphstep
+    Outcome 3: Tail then Head ($TH$).
+    \morphstep
+    Outcome 4: Tail then Tail ($TT$) — \textbf{Collectively Exhaustive}: every possible result is listed.
+    \morphstep
+    \textbf{Order Matters:} $HT$ (Head then Tail) and $TH$ (Tail then Head) are distinct outcomes.
+    \morphstep
+    \textbf{Mutually Exclusive:} Only one of the $|\Omega| = 4$ outcomes occurs in a single trial.
+  }
 
   \begin{animations}
-    \anim[id=a1, target=s5-omega, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s5-notes, effect=fade-in, trigger=on-click, duration=500]
+    \anim[id=a1, target=s5-omega, effect=morph, trigger=on-click, duration=750]
+    \anim[id=a2, target=s5-notes, effect=morph, trigger=with-previous, duration=450]
   \end{animations}
 \end{slide}
 
@@ -47,17 +75,94 @@
 
 \subsection{Event Space}
 \begin{slide}[id=s10, title={Event Space (F) — 2 Coin Tosses}, bg=#ffffff]
-  \text[id=s10-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{Event Space ($\mathcal{F}$) — 2 Coin Tosses}
-  \text[id=s10-def, x=6, y=20, w=88, h=12, size=21, color=#1e293b]{An \textbf{event} is any subset $A \subseteq \Omega$. For a finite sample space, we use the power set $\mathcal{F} = 2^\Omega$ ($2^4 = 16$ events):}
-  \text[id=s10-ex, x=6, y=35, w=88, h=30, size=20, color=#1e293b, bg=#f8fafc]{\textbf{Event $A$ ("at least one Head"):} $\; A = \{HH, HT, TH\} \in \mathcal{F}$\\ \textbf{Event $B$ ("exactly one Head"):} $\; B = \{HT, TH\} \in \mathcal{F}$\\ \textbf{Trivial Events:} $\; \emptyset$ (impossible event) and $\Omega$ (certain event) are always in $\mathcal{F}$.}
-  \text[id=s10-sigma, x=6, y=70, w=88, h=19, size=19, color=#065f46, bg=#ecfdf5]{
-    \textbf{$\sigma$-Algebra Properties:} $\mathcal{F}$ is closed under complements ($A^c = \{TT\} \in \mathcal{F}$) and unions 
-    ($A \cup B \in \mathcal{F}$), ensuring every logical combination of events has a well-defined probability.
+  \text[id=s10-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Event Space ($\mathcal{F}$) — 2 Coin Tosses}
+  \text[id=s10-def, x=6, y=16, w=88, h=11, size=20, color=#1e293b]{An \textbf{event} is a subset $A \subseteq \Omega$ selected by a condition. For $|\Omega| = 4$, the power set $\mathcal{F} = 2^\Omega$ has $2^4 = 16$ events:}
+  \eq[id=s10-eq, x=6, y=27, w=88, h=36, size=25, color=#1d4ed8]{
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      &\vphantom{\{HH\}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\hl{\m{hh}{HH}}\m{c1}{,\;}\hl{\m{ht}{HT}}\m{c2}{,\;}\hl{\m{th}{TH}}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\;\m{rbA}{\}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\hl{\m{hh}{HH}}\m{c1}{,\;}\hl{\m{ht}{HT}}\m{c2}{,\;}\hl{\m{th}{TH}}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\phantom{HH,\;HT,\;TH}\m{rbA}{\}} \m{inA}{\in \mathcal{F}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\m{hh__1}{HH}\m{ac1}{,\;}\m{ht__1}{HT}\m{ac2}{,\;}\m{th__1}{TH}\m{rbA}{\}} \m{inA}{\in \mathcal{F}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\hl{\m{tt}{TT}}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\m{hh__1}{HH}\m{ac1}{,\;}\m{ht__1}{HT}\m{ac2}{,\;}\m{th__1}{TH}\m{rbA}{\}} \m{inA}{\in \mathcal{F}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \m{evC}{A^c} &\m{eqC}{=} \m{lbC}{\{}\;\m{rbC}{\}} \quad \m{condC}{\color{#475569}{\text{(not in } A\text{)}}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\hl{\m{tt}{TT}}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\m{hh__1}{HH}\m{ac1}{,\;}\m{ht__1}{HT}\m{ac2}{,\;}\m{th__1}{TH}\m{rbA}{\}} \m{inA}{\in \mathcal{F}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \m{evC}{A^c} &\m{eqC}{=} \m{lbC}{\{}\phantom{TT}\m{rbC}{\}} \m{inC}{\in \mathcal{F}} \quad \m{condC}{\color{#475569}{\text{(not in } A\text{)}}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evA}{A} &\m{eqA}{=} \m{lbA}{\{}\m{hh__1}{HH}\m{ac1}{,\;}\m{ht__1}{HT}\m{ac2}{,\;}\m{th__1}{TH}\m{rbA}{\}} \m{inA}{\in \mathcal{F}} \quad \m{condA}{\color{#475569}{\text{(at least one } H\text{)}}} \\
+      \m{evC}{A^c} &\m{eqC}{=} \m{lbC}{\{}\m{tt__1}{TT}\m{rbC}{\}} \m{inC}{\in \mathcal{F}} \quad \m{condC}{\color{#475569}{\text{(not in } A\text{)}}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\hl{\m{ht}{HT}}\m{c2}{,\;}\hl{\m{th}{TH}}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evB}{B} &\m{eqB}{=} \m{lbB}{\{}\;\m{rbB}{\}} \quad \m{condB}{\color{#475569}{\text{(exactly one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\hl{\m{ht}{HT}}\m{c2}{,\;}\hl{\m{th}{TH}}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evB}{B} &\m{eqB}{=} \m{lbB}{\{}\phantom{HT,\;TH}\m{rbB}{\}} \m{inB}{\in \mathcal{F}} \quad \m{condB}{\color{#475569}{\text{(exactly one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \m{om}{\Omega} &\m{eq}{=} \m{lb}{\{}\m{hh}{HH}\m{c1}{,\;}\m{ht}{HT}\m{c2}{,\;}\m{th}{TH}\m{c3}{,\;}\m{tt}{TT}\m{rb}{\}}\hphantom{\in \mathcal{F} \quad \text{(at least one } H\text{)}} \\
+      \m{evB}{B} &\m{eqB}{=} \m{lbB}{\{}\m{ht__2}{HT}\m{bc1}{,\;}\m{th__2}{TH}\m{rbB}{\}} \m{inB}{\in \mathcal{F}} \quad \m{condB}{\color{#475569}{\text{(exactly one } H\text{)}}} \\
+      \hphantom{A^c} &\vphantom{\{HH\}}
+    \end{aligned}
+  }
+  \text[id=s10-hint, x=6, y=66, w=88, h=22, size=19, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the full sample space $\Omega = \{HH, HT, TH, TT\}$. Events are subsets pulled from $\Omega$.
+    \morphstep
+    \textbf{Filter for Event $A$ ("at least one Head"):} Highlight all outcomes in $\Omega$ with at least one $H$.
+    \morphstep
+    Copy and pull the filtered outcomes into $A = \{HH, HT, TH\} \in \mathcal{F}$.
+    \morphstep
+    Copy and pull the filtered outcomes into $A = \{HH, HT, TH\} \in \mathcal{F}$.
+    \morphstep
+    \textbf{Complement $A^c$ ("not in $A$"):} Highlight the remaining outcome in $\Omega$ \textit{not} in $A$.
+    \morphstep
+    Copy and pull $TT$ into $A^c = \{TT\} \in \mathcal{F}$ — $\mathcal{F}$ is closed under complements ($A \cup A^c = \Omega$).
+    \morphstep
+    Copy and pull $TT$ into $A^c = \{TT\} \in \mathcal{F}$ — $\mathcal{F}$ is closed under complements ($A \cup A^c = \Omega$).
+    \morphstep
+    \textbf{Filter for Event $B$ ("exactly one Head"):} Highlight only outcomes in $\Omega$ with one $H$.
+    \morphstep
+    Copy and pull the filtered outcomes into $B = \{HT, TH\} \in \mathcal{F}$. (Trivial events $\emptyset, \Omega \in \mathcal{F}$ and unions $A \cup B \in \mathcal{F}$ too.)
+    \morphstep
+    Copy and pull the filtered outcomes into $B = \{HT, TH\} \in \mathcal{F}$. (Trivial events $\emptyset, \Omega \in \mathcal{F}$ and unions $A \cup B \in \mathcal{F}$ too.)
   }
 
   \begin{animations}
-    \anim[id=a1, target=s10-ex, effect=fade-in, trigger=on-click, duration=500]
-    \anim[id=a2, target=s10-sigma, effect=fade-in-up, trigger=on-click, duration=550]
+    \anim[id=a1, target=s10-eq, effect=morph, trigger=on-click, duration=750]
+    \anim[id=a2, target=s10-hint, effect=morph, trigger=with-previous, duration=400]
   \end{animations}
 \end{slide}
 
