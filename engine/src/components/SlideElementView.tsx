@@ -940,8 +940,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                   });
                 }
                 node.animate(arcFrames, {
-                  duration: Math.max(neighborDur, 780),
-                  delay: neighborDelay,
+                  duration: Math.max(520, Math.min(680, neighborDur)),
+                  delay: 0,
                   easing: 'linear',
                   fill: 'both',
                 });
