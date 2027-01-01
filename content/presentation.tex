@@ -461,48 +461,6 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s3b1c, title={Shifting & Scaling a Discrete RV (aX + b)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s3b1c-title, size=29, color=#0f172a, bold=true]{Shifting \& Scaling a Discrete RV ($aX + b$)}
-  \begin{columns}[id=s3b1c-row, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b1c-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Adding a Constant ($Y = X + b$):} \\ • PMF shifts by $b$: $\;p_{X+b}(y) = p_X(y - b)$ \\ • Mean shifts: $\;\mathbf{E}[X + b] = \mathbf{E}[X] + b$ \\ • Variance unchanged: $\;\operatorname{Var}(X + b) = \operatorname{Var}(X)$ \\ \textit{1 die $+ 10$:} values $11\text{–}16$, $\mu = 13.5$, $\operatorname{Var} = 2.92$.}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b1c-mul, size=15, color=#1e293b, bg=#f8fafc]{\textbf{2. Multiplying by a Constant ($Y = aX$, $a \ne 0$):} \\ • PMF stretches by $|a|$: $\;p_{aX}(y) = p_X(y / a)$ \\ • Mean scales by $a$: $\;\mathbf{E}[aX] = a\,\mathbf{E}[X]$ \\ • Variance scales by $a^2$: $\;\operatorname{Var}(aX) = a^2\operatorname{Var}(X)$ \\ \textit{$2 \times$ 1 die:} values $2,4,\dots,12$, $\mu = 7.0$, $\operatorname{Var} = 11.67$.}
-    \end{column}
-  \end{columns}
-  \text[id=s3b1c-comb, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Combined Affine Transformation ($Y = aX + b$):} $$\boxed{\mathbf{E}[aX + b] = a\,\mathbf{E}[X] + b, \qquad \operatorname{Var}(aX + b) = a^2\operatorname{Var}(X)}$$}
-  \text[id=s3b1c-std, size=15.5, color=#b45309, bg=#fffbeb]{\textbf{Bridge to Standardization:} Choosing $a = \frac{1}{\sigma}$ and $b = -\frac{\mu}{\sigma}$ produces $Y = \frac{X - \mu}{\sigma}$ with $\mathbf{E}[Y] = 0$ and $\operatorname{Var}(Y) = 1$ , the exact transformation we will use in the CLT proof!}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b1c-add, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b1c-mul, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b1c-comb, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a4, target=s3b1c-std, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s3b2s, title={Shifting & Scaling a Continuous RV (Y = aX + b)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s3b2s-title, size=28, color=#0f172a, bold=true]{Shifting \& Scaling a Continuous RV ($Y = aX + b$)}
-  \begin{columns}[id=s3b2s-row, gap=2]
-    \begin{column}[w=49]
-      \text[id=s3b2s-add, size=15, color=#1e293b, bg=#eff6ff]{\textbf{1. Shifting ($Y = X + b$):} \\ • PDF slides horizontally by $b$: $\;f_{X+b}(y) = f_X(y - b)$ \\ • Shape and height are unchanged \\ • $\mathbf{E}[X + b] = \mathbf{E}[X] + b, \quad \operatorname{Var}(X + b) = \operatorname{Var}(X)$}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s3b2s-mul, size=15, color=#1e293b, bg=#f8fafc]{\textbf{2. Scaling ($Y = aX$, $a \ne 0$):} \\ • Width stretches by $|a|$, so height scales by $\frac{1}{|a|}$ \\ • Preserves total area $\int_{-\infty}^{\infty} f_Y(y)\,dy = 1$ \\ • $\mathbf{E}[aX] = a\,\mathbf{E}[X], \quad \operatorname{Var}(aX) = a^2\operatorname{Var}(X)$}
-    \end{column}
-  \end{columns}
-  \text[id=s3b2s-comb, size=16, color=#065f46, bg=#ecfdf5]{\textbf{Combined Affine PDF \& Moments ($Y = aX + b$, $a \ne 0$):} $$\boxed{f_{aX+b}(y) = \frac{1}{|a|}\,f_X\!\left(\frac{y - b}{a}\right)} \qquad \text{with} \qquad \boxed{\mathbf{E}[aX + b] = a\mu + b,\;\; \operatorname{Var}(aX + b) = a^2\sigma^2}$$}
-  \text[id=s3b2s-note, size=15, color=#b45309, bg=#fffbeb]{\textbf{Key Difference from PMF:} Stretching a continuous PDF wider by $|a|$ \textit{must} divide its peak height by $|a|$ so the area remains $1$. Setting $a = \frac{1}{\sigma}, b = -\frac{\mu}{\sigma}$ standardizes any continuous RV to $\mu=0, \sigma^2=1$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s3b2s-add, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s3b2s-mul, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s3b2s-comb, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a4, target=s3b2s-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
 \begin{slide}[id=s3b1cw, title={Interactive: Shifting & Scaling a Single Die (Y = aX + b)}, bg=#ffffff]
   \text[id=s3b1cw-title, x=5, y=4, w=90, h=9, size=25, color=#0f172a, bold=true]{Interactive: Shifting \& Scaling a Single Die ($Y = aX + b$)}
   \widget[id=s3b1cw-widget, x=4, y=14, w=92, h=82]{widget/dice-affine-explorer.html}
