@@ -1795,38 +1795,6 @@
 
 \section{Proof via Characteristic Functions & Taylor Expansion}
 
-\begin{slide}[id=s6b, title={Step 1: Characteristic Function of Z_n}, bg=#ffffff, disabled=true]
-  \text[id=s6b-title, x=6, y=6, w=88, h=10, size=34, color=#0f172a, bold=true]{Step 1: Characteristic Function of $Z_n$}
-  \text[id=s6b-ind-t, x=6, y=18, w=88, h=10, size=20, color=#1e293b]{Apply the product property to $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^{n} Y_k$, where $Y_1, \dots, Y_n$ are \textbf{i.i.d.}:}
-  \eq[id=s6b-ind-eq, x=4, y=29, w=92, h=21, size=26, color=#1d4ed8]{\varphi_{Z_n}(t) = \mathbf{E}\!\left[\prod_{k=1}^{n} e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \prod_{k=1}^{n} \mathbf{E}\!\left[e^{i\frac{t}{\sqrt{n}}Y_k}\right] = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n}
-  \text[id=s6b-norm-t, x=6, y=53, w=88, h=9, size=20, color=#1e293b]{Compare with the Gaussian characteristic function ($\ln \varphi_Z(t) = -t^2/2$, a parabola):}
-  \eq[id=s6b-norm-eq, x=8, y=62, w=84, h=15, size=26, color=#0f172a]{\varphi_Z(t) = \int_{-\infty}^{\infty} e^{itz}\,\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\,dz = e^{-t^2/2}}
-  \text[id=s6b-goal, x=10, y=79, w=80, h=11, size=19, color=#b45309, bg=#fffbeb, align=center]{\textbf{Next Step:} Prove that $\left[\varphi_Y\!\left(t/\sqrt{n}\right)\right]^n \longrightarrow e^{-t^2/2}$ as $n \to \infty$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s6b-ind-eq, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s6b-norm-t, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a3, target=s6b-norm-eq, effect=fade-in-up, trigger=after-previous, duration=500]
-    \anim[id=a4, target=s6b-goal, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s9, title={Step 2: Taking the Logarithm of φ_Z_n(t)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s9-title, size=32, color=#0f172a, bold=true]{Step 2: Taking the Logarithm of $\varphi_{Z_n}(t)$}
-  \vspace[id=s9-v1, h=2]
-  \text[id=s9-t1, size=20, color=#1e293b]{Starting from $\varphi_{Z_n}(t) = \left[\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right]^n$, take the natural logarithm of both sides to turn the $n$-th power into multiplication by $n$:}
-  \eq[id=s9-eq1, size=26, color=#1d4ed8, bg=#eff6ff]{\ln\!\big(\varphi_{Z_n}(t)\big) = n \ln\!\left(\varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)\right)}
-  \vspace[id=s9-v2, h=2]
-  \text[id=s9-t2, size=20, color=#1e293b]{Recall the definition of the characteristic function of a single standardized variable $Y$ ($\mathbf{E}[Y]=0$, $\operatorname{Var}(Y)=1$):}
-  \eq[id=s9-eq2, size=26, color=#0f172a]{\varphi_Y(u) = \mathbf{E}\!\left[e^{iuY}\right]}
-
-  \begin{animations}
-    \anim[id=a1, target=s9-eq1, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s9-t2, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a3, target=s9-eq2, effect=fade-in-up, trigger=after-previous, duration=500]
-  \end{animations}
-\end{slide}
-
 \begin{slide}[id=s9m, title={Equation: Characteristic Function & Logarithm}, bg=#ffffff, layout=flow]
   \text[id=s9m-title, size=30, color=#0f172a, bold=true]{Equation: Characteristic Function \& Logarithm}
   \vspace[id=s9m-v1, h=2]
@@ -1879,112 +1847,6 @@
   \begin{animations}
     \anim[id=a1, target=s9m-eq, effect=morph, trigger=on-click, duration=850]
     \anim[id=a2, target=s9m-hint, effect=morph, trigger=with-previous, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s13, title={Taylor Expansion of φ_Y(u) Around u = 0}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s13-title, size=32, color=#0f172a, bold=true]{Taylor Expansion of $\varphi_Y(u)$ Around $u = 0$}
-  \vspace[id=s13-v1, h=2]
-  \text[id=s13-t1, size=20, color=#1e293b]{Since $u = \frac{t}{\sqrt{n}} \to 0$ as $n \to \infty$, expand $\varphi_Y(u)$ around $u = 0$ (assuming finite moments up to 4th order for illustration):}
-  \vspace[id=s13-v2, h=2]
-  \eq[id=s13-eq1, size=24, color=#1d4ed8, bg=#f8fafc]{
-    \begin{aligned}
-    \varphi_Y(u)
-    ={}&\varphi_Y(0)
-    +\varphi_Y'(0)\,u
-    +\frac{\varphi_Y''(0)}{2!}\,u^2\\
-    &+\frac{\varphi_Y'''(0)}{3!}\,u^3
-    +\frac{\varphi_Y^{(4)}(0)}{4!}\,u^4
-    +o(u^4)
-    \end{aligned}
-  }
-  \vspace[id=s13-v3, h=2]
-  \text[id=s13-note, size=18, color=#475569, align=center]{Next, we compute each derivative $\varphi_Y^{(k)}(0)$ directly from $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s13-eq1, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s13-note, effect=fade-in, trigger=on-click, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s14, title={Derivatives of φ_Y(u) at u = 0}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s14-title, size=32, color=#0f172a, bold=true]{Derivatives of $\varphi_Y(u)$ at $u = 0$}
-  \text[id=s14-t1, size=19, color=#1e293b]{Differentiating $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ gives $\varphi_Y^{(k)}(0) = i^k\,\mathbf{E}[Y^k]$:}
-  \vspace[id=s14-v1, h=1]
-  \eq[id=s14-eq1, size=22, color=#1d4ed8, bg=#f8fafc]{
-    \begin{aligned}
-    \varphi_Y(0) &= 1,\\
-    \varphi_Y'(0) &= i\,\mathbf{E}[Y] = 0,\\
-    \varphi_Y''(0) &= i^2\,\mathbf{E}[Y^2] = -\mathbf{E}[Y^2] = -1,\\
-    \varphi_Y'''(0) &= i^3\,\mathbf{E}[Y^3] = -i\,\mathbf{E}[Y^3],\\
-    \varphi_Y^{(4)}(0) &= i^4\,\mathbf{E}[Y^4] = \mathbf{E}[Y^4]
-    \end{aligned}
-    \morphstep
-    \begin{aligned}
-    \varphi_Y(0) &= 1,\\
-    \hl{\varphi_Y'(0)} &= \hl{i\,\mathbf{E}[Y] = 0},\\
-    \hl{\varphi_Y''(0)} &= \hl{i^2\,\mathbf{E}[Y^2] = -\mathbf{E}[Y^2] = -1},\\
-    \varphi_Y'''(0) &= i^3\,\mathbf{E}[Y^3] = -i\,\mathbf{E}[Y^3],\\
-    \varphi_Y^{(4)}(0) &= i^4\,\mathbf{E}[Y^4] = \mathbf{E}[Y^4]
-    \end{aligned}
-  }
-  \text[id=s14-note, size=18, color=#065f46, bg=#ecfdf5, align=center]{Standardization ($\mathbf{E}[Y] = 0$, $\mathbf{E}[Y^2] = 1$) pins down the first two derivatives!}
-
-  \begin{animations}
-    \anim[id=a1, target=s14-eq1, effect=fade-in, trigger=on-click, duration=450, byLine=true]
-    \anim[id=a2, target=s14-note, effect=fade-in, trigger=on-click, duration=450]
-    \anim[id=a3, target=s14-eq1, effect=morph, trigger=after-previous, duration=420]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s15, title={Substitute Derivatives into φ_Y(u)}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s15-title, size=32, color=#0f172a, bold=true]{Substitute Derivatives into $\varphi_Y(u)$}
-  \vspace[id=s15-v1, h=2]
-  \text[id=s15-t1, size=20, color=#1e293b]{Substituting $\varphi_Y^{(k)}(0) = i^k\mathbf{E}[Y^k]$ into the Taylor expansion yields:}
-  \vspace[id=s15-v2, h=2]
-  \eq[id=s15-eq1, size=24, color=#1d4ed8]{
-    \boxed{
-    \begin{aligned}
-    \varphi_Y(u)
-    ={}&1
-    +i\,\mathbf{E}[Y]\,u
-    -\frac{\mathbf{E}[Y^2]}{2!}\,u^2\\
-    &-\frac{i\,\mathbf{E}[Y^3]}{3!}\,u^3
-    +\frac{\mathbf{E}[Y^4]}{4!}\,u^4
-    +o(u^4)
-    \end{aligned}
-    }
-  }
-  \vspace[id=s15-v3, h=2]
-  \text[id=s15-note, size=19, color=#334155, bg=#f8fafc, align=center]{With $\mathbf{E}[Y] = 0$ and $\mathbf{E}[Y^2] = 1$: $\quad \varphi_Y(u) = 1 - \frac{u^2}{2} - \frac{i\,\mathbf{E}[Y^3]}{6}u^3 + \frac{\mathbf{E}[Y^4]}{24}u^4 + o(u^4)$.}
-
-  \begin{animations}
-    \anim[id=a1, target=s15-eq1, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s15-note, effect=fade-in, trigger=on-click, duration=500]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s16, title={Substitute u = t/√n}, bg=#ffffff, layout=flow, disabled=true]
-  \text[id=s16-title, size=32, color=#0f172a, bold=true]{Substitute $u = t/\sqrt{n}$}
-  \text[id=s16-t1, size=19, color=#1e293b]{Replacing $u \mapsto \frac{t}{\sqrt{n}}$ (with $\mathbf{E}[Y] = 0$ and $\mathbf{E}[Y^2] = 1$) shows how each higher-order term decays with $n$:}
-  \eq[id=s16-eq1, size=22, color=#1d4ed8]{
-    \boxed{
-    \begin{aligned}
-    \varphi_Y\!\left(\frac{t}{\sqrt{n}}\right)
-    ={}&1
-    -\frac{t^2}{2n}
-    -\frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3
-    +\frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4
-    +o\!\left(\frac{1}{n^2}\right)
-    \end{aligned}
-    }
-  }
-  \vspace[id=s16-v1, h=1]
-  \text[id=s16-note, size=18, color=#b45309, bg=#fffbeb, align=center]{\textbf{Notice the powers of $n$:} The quadratic term is $O(n^{-1})$, while all higher terms are $O(n^{-3/2})$ or smaller!}
-
-  \begin{animations}
-    \anim[id=a1, target=s16-eq1, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s16-note, effect=fade-in, trigger=on-click, duration=450]
   \end{animations}
 \end{slide}
 
@@ -2573,9 +2435,6 @@
   \begin{columns}[id=s19-head, gap=2]
     \begin{column}[w=86]
       \text[id=s19-title, size=32, color=#0f172a, bold=true]{Key Takeaways \& Conclusion}
-    \end{column}
-    \begin{column}[w=12]
-      \img[id=s19-logo, w=40, h=13]{assets/m-lab-logo.jpg}
     \end{column}
   \end{columns}
   \text[id=s19-k1, size=16, color=#1e293b, bg=#eff6ff]{\textbf{1. Universality of the Gaussian:} For \textit{any} i.i.d. distribution with finite positive variance ($0 < \sigma^2 < \infty$), standardized sums and sample means converge to a standard normal: $$\frac{S_n - n\mu}{\sigma\sqrt{n}} = \frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \xrightarrow{\;d\;} \mathcal{N}(0, 1)$$}
