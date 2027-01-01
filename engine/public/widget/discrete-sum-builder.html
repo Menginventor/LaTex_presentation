@@ -529,7 +529,7 @@
       <div class="mz-slot slot-y" id="slotY"><span class="mz-slot-ph">Y</span></div>
       <span class="mz-op">⇒</span>
       <div class="mz-result" id="mzResult">
-        <span class="mz-res-empty">Z = X + Y &nbsp;|&nbsp; P = p<sub>X</sub> · p<sub>Y</sub></span>
+        <span class="mz-res-empty">Z &nbsp;|&nbsp; P</span>
       </div>
     </div>
 
@@ -723,12 +723,12 @@
   function setMergeResult(pair) {
     if (!pair) {
       mzResultEl.classList.remove('active');
-      mzResultEl.innerHTML = '<span class="mz-res-empty">Z = X + Y &nbsp;|&nbsp; P = p<sub>X</sub> · p<sub>Y</sub></span>';
+      mzResultEl.innerHTML = '<span class="mz-res-empty">Z &nbsp;|&nbsp; P</span>';
     } else {
       mzResultEl.classList.add('active');
       mzResultEl.innerHTML = `
-        <div class="mz-res-add">Z = ${pair.x} + ${pair.y} = ${pair.z}</div>
-        <div class="mz-res-prob">P = 1/6 × 1/6 = 1/36</div>`;
+        <div class="mz-res-add">Z = ${pair.z}</div>
+        <div class="mz-res-prob">P = 1/36</div>`;
     }
   }
 

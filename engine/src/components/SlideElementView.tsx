@@ -64,10 +64,10 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         renderState?.revealedLines !== undefined || renderState?.morphStage !== undefined;
       const opts = hasOpts
         ? {
-            revealedLines: renderState?.revealedLines,
-            enteringLine: renderState?.enteringLine,
-            morphStage: renderState?.morphStage,
-          }
+          revealedLines: renderState?.revealedLines,
+          enteringLine: renderState?.enteringLine,
+          morphStage: renderState?.morphStage,
+        }
         : undefined;
       return renderEquationHtml(element.content, opts);
     }
@@ -364,8 +364,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             element.align === 'left'
               ? 'flex-start'
               : element.align === 'right'
-              ? 'flex-end'
-              : 'center';
+                ? 'flex-end'
+                : 'center';
           ghost.innerHTML = prevInnerHtml;
           boxEl.appendChild(ghost);
           ghosts.push(ghost);
@@ -411,7 +411,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           const direct = firstRects.get(keyClass);
           if (direct) return direct;
           // Clone/distribute syntax: m-tok-n__1, m-tok-n__2 -> inherit start rect from m-tok-n
-          const sep = keyClass.indexOf('__');
+          const sep = keyClass.lastIndexOf('__');
           if (sep > 6) {
             return firstRects.get(keyClass.slice(0, sep));
           }
@@ -427,7 +427,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           );
           if (keyClass) {
             nextKeys.add(keyClass);
-            const sep = keyClass.indexOf('__');
+            const sep = keyClass.lastIndexOf('__');
             if (sep > 6 && !firstRects.has(keyClass) && firstRects.has(keyClass.slice(0, sep))) {
               distributedParents.add(keyClass.slice(0, sep));
             }
@@ -537,40 +537,40 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         const neighborDelay = hasDistributedClones
           ? distSettleDelay
           : isShrinkingSub
-          ? Math.round(dur * 0.56)
-          : 0;
+            ? Math.round(dur * 0.56)
+            : 0;
         const neighborDur = hasDistributedClones
           ? distSettleDur
           : hasSymbolMorph && !hasExitingGhosts
-          ? Math.round(dur * 0.55)
-          : isExpandingSub
-          ? Math.round(dur * 0.58)
-          : isShrinkingSub
-          ? Math.round(dur * 0.56)
-          : dur;
+            ? Math.round(dur * 0.55)
+            : isExpandingSub
+              ? Math.round(dur * 0.58)
+              : isShrinkingSub
+                ? Math.round(dur * 0.56)
+                : dur;
 
         const exitDelay = 0;
         const exitDur = isExpandingSub
           ? Math.round(dur * 0.38)
           : isShrinkingSub
-          ? Math.round(dur * 0.44)
-          : Math.round(dur * 0.7);
+            ? Math.round(dur * 0.44)
+            : Math.round(dur * 0.7);
 
         const enterDelay = isExpandingSub
           ? Math.round(dur * 0.58)
           : isShrinkingSub
-          ? Math.round(dur * 0.12)
-          : hasExitingGhosts
-          ? Math.round(dur * 0.12)
-          : 0;
+            ? Math.round(dur * 0.12)
+            : hasExitingGhosts
+              ? Math.round(dur * 0.12)
+              : 0;
         const enterDur =
           hasSymbolMorph && !hasExitingGhosts
             ? Math.round(dur * 0.45)
             : isExpandingSub
-            ? Math.round(dur * 0.64)
-            : isShrinkingSub
-            ? Math.round(dur * 0.46)
-            : Math.round(dur * 0.85);
+              ? Math.round(dur * 0.64)
+              : isShrinkingSub
+                ? Math.round(dur * 0.46)
+                : Math.round(dur * 0.85);
 
         maxAnimDur = Math.max(
           maxAnimDur,
@@ -770,49 +770,49 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
                 const gKeyframes = hasEnteringTokens
                   ? [
-                      {
-                        opacity: 1,
-                        transform: `${sPrefix}translate(0px, 0px) scale(1, 1)`,
-                        offset: 0,
-                      },
-                      {
-                        opacity: 1,
-                        transform: `${sPrefix}translate(${midShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
-                        offset: 0.32,
-                      },
-                      {
-                        opacity: 1,
-                        transform: `${sPrefix}translate(${midShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
-                        offset: 0.44,
-                      },
-                      {
-                        opacity: 0.72,
-                        transform: `${sPrefix}translate(${((midShiftX + toDx) * 0.5).toFixed(1)}px, ${(toDy * 0.5 - arcLift).toFixed(1)}px) scale(${midInvSx.toFixed(3)}, ${midInvSy.toFixed(3)})`,
-                        offset: 0.72,
-                      },
-                      {
-                        opacity: 0,
-                        transform: `${sPrefix}translate(${toDx.toFixed(1)}px, ${toDy.toFixed(1)}px) scale(${invSx.toFixed(3)}, ${invSy.toFixed(3)})`,
-                        offset: 1,
-                      },
-                    ]
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(0px, 0px) scale(1, 1)`,
+                      offset: 0,
+                    },
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(${midShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      offset: 0.32,
+                    },
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(${midShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      offset: 0.44,
+                    },
+                    {
+                      opacity: 0.72,
+                      transform: `${sPrefix}translate(${((midShiftX + toDx) * 0.5).toFixed(1)}px, ${(toDy * 0.5 - arcLift).toFixed(1)}px) scale(${midInvSx.toFixed(3)}, ${midInvSy.toFixed(3)})`,
+                      offset: 0.72,
+                    },
+                    {
+                      opacity: 0,
+                      transform: `${sPrefix}translate(${toDx.toFixed(1)}px, ${toDy.toFixed(1)}px) scale(${invSx.toFixed(3)}, ${invSy.toFixed(3)})`,
+                      offset: 1,
+                    },
+                  ]
                   : [
-                      {
-                        opacity: 1,
-                        transform: `${sPrefix}translate(0px, 0px) scale(1, 1)`,
-                        offset: 0,
-                      },
-                      {
-                        opacity: 0.72,
-                        transform: `${sPrefix}translate(${(toDx * 0.5).toFixed(1)}px, ${(toDy * 0.5 - arcLift).toFixed(1)}px) scale(${midInvSx.toFixed(3)}, ${midInvSy.toFixed(3)})`,
-                        offset: 0.5,
-                      },
-                      {
-                        opacity: 0,
-                        transform: `${sPrefix}translate(${toDx.toFixed(1)}px, ${toDy.toFixed(1)}px) scale(${invSx.toFixed(3)}, ${invSy.toFixed(3)})`,
-                        offset: 1,
-                      },
-                    ];
+                    {
+                      opacity: 1,
+                      transform: `${sPrefix}translate(0px, 0px) scale(1, 1)`,
+                      offset: 0,
+                    },
+                    {
+                      opacity: 0.72,
+                      transform: `${sPrefix}translate(${(toDx * 0.5).toFixed(1)}px, ${(toDy * 0.5 - arcLift).toFixed(1)}px) scale(${midInvSx.toFixed(3)}, ${midInvSy.toFixed(3)})`,
+                      offset: 0.5,
+                    },
+                    {
+                      opacity: 0,
+                      transform: `${sPrefix}translate(${toDx.toFixed(1)}px, ${toDy.toFixed(1)}px) scale(${invSx.toFixed(3)}, ${invSy.toFixed(3)})`,
+                      offset: 1,
+                    },
+                  ];
 
                 const gAnim = ghost.animate(gKeyframes, {
                   duration: totalMorphDur,
@@ -825,44 +825,44 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const startFromMidDx = dx + midShiftX;
               const nKeyframes = hasEnteringTokens
                 ? [
-                    {
-                      opacity: 0,
-                      transform: `translate(${startFromMidDx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0,
-                    },
-                    {
-                      opacity: 0,
-                      transform: `translate(${startFromMidDx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0.44,
-                    },
-                    {
-                      opacity: 0.4,
-                      transform: `translate(${(startFromMidDx * 0.5).toFixed(1)}px, ${(dy * 0.5 - arcLift).toFixed(1)}px) scale(${midSx.toFixed(3)}, ${midSy.toFixed(3)})`,
-                      offset: 0.72,
-                    },
-                    {
-                      opacity: 1,
-                      transform: 'translate(0px, 0px) scale(1, 1)',
-                      offset: 1,
-                    },
-                  ]
+                  {
+                    opacity: 0,
+                    transform: `translate(${startFromMidDx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                    offset: 0,
+                  },
+                  {
+                    opacity: 0,
+                    transform: `translate(${startFromMidDx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                    offset: 0.44,
+                  },
+                  {
+                    opacity: 0.4,
+                    transform: `translate(${(startFromMidDx * 0.5).toFixed(1)}px, ${(dy * 0.5 - arcLift).toFixed(1)}px) scale(${midSx.toFixed(3)}, ${midSy.toFixed(3)})`,
+                    offset: 0.72,
+                  },
+                  {
+                    opacity: 1,
+                    transform: 'translate(0px, 0px) scale(1, 1)',
+                    offset: 1,
+                  },
+                ]
                 : [
-                    {
-                      opacity: 0,
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
-                      offset: 0,
-                    },
-                    {
-                      opacity: 0.4,
-                      transform: `translate(${(dx * 0.5).toFixed(1)}px, ${(dy * 0.5 - arcLift).toFixed(1)}px) scale(${midSx.toFixed(3)}, ${midSy.toFixed(3)})`,
-                      offset: 0.5,
-                    },
-                    {
-                      opacity: 1,
-                      transform: 'translate(0px, 0px) scale(1, 1)',
-                      offset: 1,
-                    },
-                  ];
+                  {
+                    opacity: 0,
+                    transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                    offset: 0,
+                  },
+                  {
+                    opacity: 0.4,
+                    transform: `translate(${(dx * 0.5).toFixed(1)}px, ${(dy * 0.5 - arcLift).toFixed(1)}px) scale(${midSx.toFixed(3)}, ${midSy.toFixed(3)})`,
+                    offset: 0.5,
+                  },
+                  {
+                    opacity: 1,
+                    transform: 'translate(0px, 0px) scale(1, 1)',
+                    offset: 1,
+                  },
+                ];
 
               node.animate(nKeyframes, {
                 duration: totalMorphDur,
@@ -1145,32 +1145,31 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
   const positionStyle: React.CSSProperties = isFlowItem
     ? {
-        position: 'relative',
-        width: `${Math.min(100, element.w || 100)}%`,
-        height: flowHeightPx,
-        alignSelf:
-          element.align === 'center'
-            ? 'center'
-            : element.align === 'right'
+      position: 'relative',
+      width: `${Math.min(100, element.w || 100)}%`,
+      height: flowHeightPx,
+      alignSelf:
+        element.align === 'center'
+          ? 'center'
+          : element.align === 'right'
             ? 'flex-end'
             : 'flex-start',
-        flexShrink: 0,
-      }
+      flexShrink: 0,
+    }
     : {
-        position: 'absolute',
-        left: `${element.x}%`,
-        top: `${element.y}%`,
-        width: `${element.w}%`,
-        height: `${element.h}%`,
-      };
+      position: 'absolute',
+      left: `${element.x}%`,
+      top: `${element.y}%`,
+      width: `${element.w}%`,
+      height: `${element.h}%`,
+    };
 
   return (
     <div
       key={renderState?.animKey ?? element.id}
       data-element-id={element.id}
-      className={`slide-element ${isFlowItem ? 'flow-item' : 'float-item'} ${animClass} ${
-        isSelected ? 'selected' : ''
-      } ${isEditorMode ? 'editable' : ''}`}
+      className={`slide-element ${isFlowItem ? 'flow-item' : 'float-item'} ${animClass} ${isSelected ? 'selected' : ''
+        } ${isEditorMode ? 'editable' : ''}`}
       style={{
         ...positionStyle,
         padding:
@@ -1231,9 +1230,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       {element.type === 'equation' && (
         <div
           ref={eqBoxRef}
-          className={`element-equation-body ${
-            element.content.includes('\\morphstep') ? 'is-morph-eq' : ''
-          }`}
+          className={`element-equation-body ${element.content.includes('\\morphstep') ? 'is-morph-eq' : ''
+            }`}
           style={{
             fontSize: `${scaledFontSize}px`,
             minHeight: element.content.includes('\\morphstep')
@@ -1243,8 +1241,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               element.align === 'left'
                 ? 'flex-start'
                 : element.align === 'right'
-                ? 'flex-end'
-                : 'center',
+                  ? 'flex-end'
+                  : 'center',
           }}
         >
           <div
@@ -1256,8 +1254,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 element.align === 'left'
                   ? 'left center'
                   : element.align === 'right'
-                  ? 'right center'
-                  : 'center center',
+                    ? 'right center'
+                    : 'center center',
             }}
             dangerouslySetInnerHTML={{ __html: renderedHtml }}
           />
