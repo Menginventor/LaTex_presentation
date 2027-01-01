@@ -100,6 +100,26 @@
     /* SVG interactive styles */
     .node-clickable { cursor: pointer; transition: transform 140ms ease; }
     .node-clickable:hover .node-bg { filter: brightness(0.96); stroke-width: 2.5; }
+
+    .toss-btn-lg {
+      padding: 8px 20px;
+      border-radius: 9px;
+      border: 2px solid #1d4ed8;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+      transition: transform 120ms ease, box-shadow 120ms ease, opacity 120ms ease;
+    }
+    .toss-btn-lg:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(37, 99, 235, 0.36);
+    }
+    .toss-btn-lg:active:not(:disabled) { transform: translateY(1px); }
+    .toss-btn-lg:disabled { opacity: 0.7; cursor: wait; }
   </style>
 </head>
 <body>
@@ -109,7 +129,7 @@
         <button class="tab active" data-mode="1.1">1.1 Sample Space Ω</button>
         <button class="tab" data-mode="1.2">1.2 Event Space 𝓕</button>
         <button class="tab" data-mode="1.3">1.3 Measure P</button>
-        <button class="tab" data-mode="2.1">2.1 Random Variable X</button>
+        <button class="tab" data-mode="1.4">Random Variable X</button>
       </div>
       <div class="subbar" id="subbar"></div>
     </div>
@@ -152,19 +172,28 @@
 
     const params = new URLSearchParams(window.location.search);
     const lockedMode = params.get('mode');
-    const VALID_MODES = ['1.1', '1.2', '1.3', '2.1'];
-    let mode = VALID_MODES.includes(lockedMode) ? lockedMode : '1.1';
+    const VALID_MODES = ['1.1', '1.1d', '1.2', '1.3', '1.4', '2.1'];
+    let mode = VALID_MODES.includes(lockedMode) ? (lockedMode === '2.1' ? '1.4' : lockedMode) : '1.1';
     let selectedOutcome = 'HT'; // for 1.1
+    let isTossing = false;
+    let tossAnimFrame = null;
+    let tossState = { c1: 'H', c2: 'T', sx1: 1, sx2: 1, dy1: 0, dy2: 0 };
+    let selectedDie = 4; // for 1.1d
+    let isRollingDie = false;
+    // Top-down overhead view: winning face rests flat on top with a subtle front 3D thickness edge
+    const DIE_REST_RX = 0.24, DIE_REST_RY = 0, DIE_REST_RZ = 0;
+    let dieAnimState = { face: 4, dx: 0, dy: 0, rx: DIE_REST_RX, ry: DIE_REST_RY, rz: DIE_REST_RZ };
     let eventA = new Set(['HH', 'HT', 'TH']); // for 1.2 & 1.3
     let op12 = 'A'; // 'A' | 'Ac' | 'AuB' | 'AnB'
     let mode13 = 'single'; // 'single' | 'disjoint'
     let cond21 = 'ge1'; // 'ge1' | 'eq1' | 'eq2' | 'eq0' | 'le1'
 
     const MODE_TITLES = {
-      '1.1': '1.1 Sample Space Ω — Interactive Set',
+      '1.1': '1.1 Sample Space Ω — 2 Coin Tosses',
+      '1.1d': '1.1 Sample Space Ω — Rolling 1 Fair Die',
       '1.2': '1.2 Event Space 𝓕 = 2^Ω — Live σ-Algebra Set',
       '1.3': '1.3 Probability Measure P : 𝓕 → [0, 1]',
-      '2.1': '2.1 Random Variable X : Ω → ℝ & P(·) Shorthand',
+      '1.4': 'Random Variable X : Ω → ℝ & P(·) Shorthand',
     };
 
     if (VALID_MODES.includes(lockedMode)) {
@@ -186,11 +215,13 @@
     }
 
     const COND_MAP = {
+      ge3: { label: 'X ≥ 3', btnLabel: 'X ≥ 3 (P=0)', test: (h) => h >= 3, vals: [] },
       ge1: { label: 'X ≥ 1', test: (h) => h >= 1, vals: [1, 2] },
       eq1: { label: 'X = 1', test: (h) => h === 1, vals: [1] },
       eq2: { label: 'X = 2', test: (h) => h === 2, vals: [2] },
       eq0: { label: 'X = 0', test: (h) => h === 0, vals: [0] },
       le1: { label: 'X ≤ 1', test: (h) => h <= 1, vals: [0, 1] },
+      ge0: { label: 'X ≥ 0', btnLabel: 'X ≥ 0 (P=1)', test: (h) => h >= 0, vals: [0, 1, 2] },
     };
 
     function fmtSet(setObj) {
@@ -206,14 +237,97 @@
       return new Set(eventA);
     }
 
+    function triggerCoinToss() {
+      if (isTossing) return;
+      isTossing = true;
+      const finalOutcome = OUTCOMES[Math.floor(Math.random() * 4)].id;
+      const startTime = performance.now();
+      const duration = 680;
+      renderSubbar();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Parabolic vertical jump for both coins (slightly staggered)
+        const jump1 = -44 * 4 * t * (1 - t);
+        const t2 = Math.min(1, Math.max(0, (t - 0.08) / 0.92));
+        const jump2 = -44 * 4 * t2 * (1 - t2);
+        // 3 full flips => cos(6*pi*t) scales horizontally for realistic 3D coin spin
+        const spin1 = Math.cos(t * Math.PI * 6);
+        const spin2 = Math.cos(t2 * Math.PI * 6);
+        const sx1 = Math.max(0.14, Math.abs(spin1));
+        const sx2 = Math.max(0.14, Math.abs(spin2));
+        const c1 = t > 0.82 ? finalOutcome[0] : (spin1 >= 0 ? 'H' : 'T');
+        const c2 = t2 > 0.82 ? finalOutcome[1] : (spin2 >= 0 ? 'T' : 'H');
+
+        tossState = { c1, c2, sx1, sx2, dy1: jump1, dy2: jump2 };
+        if (t < 1) {
+          render11();
+          tossAnimFrame = requestAnimationFrame(step);
+        } else {
+          selectedOutcome = finalOutcome;
+          isTossing = false;
+          tossState = { c1: finalOutcome[0], c2: finalOutcome[1], sx1: 1, sx2: 1, dy1: 0, dy2: 0 };
+          render();
+        }
+      }
+      tossAnimFrame = requestAnimationFrame(step);
+    }
+
+    function triggerDieRoll() {
+      if (isRollingDie) return;
+      isRollingDie = true;
+      const finalFace = 1 + Math.floor(Math.random() * 6);
+      const startTime = performance.now();
+      const duration = 920;
+      // Pick whole-turn spin counts (multiples of 2π) so the 3D cube lands seamlessly on finalFace
+      const dirX = Math.random() < 0.5 ? 1 : -1;
+      const dirY = Math.random() < 0.5 ? 1 : -1;
+      const dirZ = Math.random() < 0.5 ? 1 : -1;
+      const spinX = dirX * (2 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+      const spinY = dirY * (2 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+      const spinZ = dirZ * (1 + Math.floor(Math.random() * 2)) * Math.PI * 2;
+      renderSubbar();
+
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        // Two-bounce parabolic arc (main toss + landing hop)
+        let dy = 0;
+        if (t < 0.72) {
+          const u = t / 0.72;
+          dy = -54 * 4 * u * (1 - u);
+        } else {
+          const u = (t - 0.72) / 0.28;
+          dy = -14 * 4 * u * (1 - u);
+        }
+        const dx = Math.sin(t * Math.PI * 2.5) * 12 * Math.pow(1 - t, 1.4);
+        // Cubic ease-out remaining rotation to 0
+        const rem = Math.pow(1 - t, 3);
+        const rx = DIE_REST_RX + spinX * rem;
+        const ry = DIE_REST_RY + spinY * rem;
+        const rz = DIE_REST_RZ + spinZ * rem;
+
+        dieAnimState = { face: finalFace, dx, dy, rx, ry, rz };
+        if (t < 1) {
+          render11d();
+          requestAnimationFrame(step);
+        } else {
+          selectedDie = finalFace;
+          isRollingDie = false;
+          dieAnimState = { face: finalFace, dx: 0, dy: 0, rx: DIE_REST_RX, ry: DIE_REST_RY, rz: DIE_REST_RZ };
+          render();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
     function renderSubbar() {
       const sb = document.getElementById('subbar');
       if (mode === '1.1') {
-        sb.innerHTML = `<button class="pill active" id="tossBtn">🎲 Toss 2 Coins</button>`;
-        document.getElementById('tossBtn').onclick = () => {
-          selectedOutcome = OUTCOMES[Math.floor(Math.random() * 4)].id;
-          render();
-        };
+        sb.innerHTML = `<button class="toss-btn-lg" id="tossBtn" ${isTossing ? 'disabled' : ''}>${isTossing ? '🪙 Tossing…' : '🪙 Toss 2 Coins'}</button>`;
+        document.getElementById('tossBtn').onclick = triggerCoinToss;
+      } else if (mode === '1.1d') {
+        sb.innerHTML = `<button class="toss-btn-lg" id="rollBtn" ${isRollingDie ? 'disabled' : ''}>${isRollingDie ? '🎲 Rolling…' : '🎲 Roll 1 Die'}</button>`;
+        document.getElementById('rollBtn').onclick = triggerDieRoll;
       } else if (mode === '1.2') {
         sb.innerHTML = `
           <button class="pill ${op12 === 'A' ? 'active' : ''}" data-op="A">Event A</button>
@@ -225,20 +339,34 @@
           b.onclick = () => { op12 = b.dataset.op; render(); };
         });
       } else if (mode === '1.3') {
+        const isEmpty = mode13 === 'single' && eventA.size === 0;
+        const isFull = mode13 === 'single' && eventA.size === 4;
         sb.innerHTML = `
-          <button class="pill ${mode13 === 'single' ? 'active' : ''}" data-m13="single">Custom Event A</button>
+          <button class="pill ${mode13 === 'single' && !isEmpty && !isFull ? 'active' : ''}" data-m13="single">Custom Event A</button>
+          <button class="pill ${isEmpty ? 'active' : ''}" data-m13="empty">∅ (P = 0)</button>
+          <button class="pill ${isFull ? 'active' : ''}" data-m13="full">Ω (P = 1)</button>
           <button class="pill emerald ${mode13 === 'disjoint' ? 'active' : ''}" data-m13="disjoint">Disjoint Additivity (A₁ ∪ A₂)</button>
         `;
         sb.querySelectorAll('[data-m13]').forEach((b) => {
-          b.onclick = () => { mode13 = b.dataset.m13; render(); };
+          b.onclick = () => {
+            const v = b.dataset.m13;
+            if (v === 'empty') {
+              mode13 = 'single';
+              eventA = new Set();
+            } else if (v === 'full') {
+              mode13 = 'single';
+              eventA = new Set(OUTCOMES.map((o) => o.id));
+            } else {
+              mode13 = v;
+              if (v === 'single' && (eventA.size === 0 || eventA.size === 4)) {
+                eventA = new Set(['HH', 'HT', 'TH']);
+              }
+            }
+            render();
+          };
         });
-      } else if (mode === '2.1') {
-        sb.innerHTML = Object.entries(COND_MAP).map(([k, v]) =>
-          `<button class="pill ${cond21 === k ? 'active' : ''}" data-c21="${k}">${v.label}</button>`
-        ).join('');
-        sb.querySelectorAll('[data-c21]').forEach((b) => {
-          b.onclick = () => { cond21 = b.dataset.c21; render(); };
-        });
+      } else if (mode === '1.4') {
+        sb.innerHTML = '';
       }
     }
 
@@ -256,6 +384,9 @@
         <marker id="arr-violet" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
           <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7c3aed"/>
         </marker>
+        <filter id="die-shadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="4.2"/>
+        </filter>
       </defs>`;
     }
 
@@ -264,35 +395,61 @@
       let h = svgDefs();
 
       // Big Ω container
-      h += `<rect x="45" y="28" width="230" height="262" rx="18" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>`;
-      h += `<text x="160" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">Sample Space Ω  (|Ω| = 4)</text>`;
+      h += `<rect x="35" y="24" width="230" height="266" rx="18" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>`;
+      h += `<text x="150" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">Sample Space Ω  (|Ω| = 4)</text>`;
 
-      // 4 mutually exclusive cells
+      // 4 mutually exclusive cells (non-clickable — driven by coin toss)
       OUTCOMES.forEach((o) => {
-        const active = o.id === selectedOutcome;
+        const active = !isTossing && o.id === selectedOutcome;
         const fill = active ? '#dbeafe' : '#f8fafc';
         const stroke = active ? '#2563eb' : '#cbd5e1';
         const textC = active ? '#1d4ed8' : '#334155';
-        h += `<g class="node-clickable" data-outcome="${o.id}">
-          <rect class="node-bg" x="72" y="${o.y - 20}" width="176" height="40" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.4 : 1.4}"/>
-          <text x="122" y="${o.y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${textC}" font-family="Cambria Math, Georgia, serif">${o.label}</text>
-          <text x="195" y="${o.y + 4}" text-anchor="middle" font-size="11" fill="#64748b">(${o.id[0] === 'H' ? 'Head' : 'Tail'}, ${o.id[1] === 'H' ? 'Head' : 'Tail'})</text>
+        h += `<g>
+          <rect x="62" y="${o.y - 20}" width="176" height="40" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.4 : 1.4}"/>
+          <text x="112" y="${o.y + 5}" text-anchor="middle" font-size="15" font-weight="800" fill="${textC}" font-family="Cambria Math, Georgia, serif">${o.label}</text>
+          <text x="185" y="${o.y + 4}" text-anchor="middle" font-size="11" fill="#64748b">(${o.id[0] === 'H' ? 'Head' : 'Tail'}, ${o.id[1] === 'H' ? 'Head' : 'Tail'})</text>
         </g>`;
       });
 
-      // Right callout showing selected elementary outcome ω ∈ Ω
+      // Arrow from active outcome in Ω to right trial card
       const selObj = OUTCOMES.find((o) => o.id === selectedOutcome);
-      h += `<path d="M 250 ${selObj.y} C 295 ${selObj.y}, 305 155, 342 155" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>`;
-      h += `<rect x="348" y="96" width="166" height="118" rx="14" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>`;
-      h += `<text x="431" y="122" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">SINGLE TRIAL RESULT</text>`;
-      h += `<text x="431" y="160" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a" font-family="Cambria Math, Georgia, serif">ω = ${selectedOutcome}</text>`;
-      h += `<text x="431" y="188" text-anchor="middle" font-size="11.5" fill="#475569">Exactly 1 outcome fires</text>`;
-      h += `<text x="431" y="203" text-anchor="middle" font-size="10.5" fill="#2563eb" font-weight="700">HT ≠ TH (order matters)</text>`;
+      if (!isTossing) {
+        h += `<path d="M 240 ${selObj.y} C 282 ${selObj.y}, 292 156, 326 156" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>`;
+      } else {
+        h += `<path d="M 240 156 L 326 156" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-blue)"/>`;
+      }
+
+      // Right callout card with animated 2-coin visual
+      h += `<rect x="332" y="42" width="188" height="228" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>`;
+      h += `<text x="426" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">SINGLE TRIAL RESULT</text>`;
+
+      // Coin helper
+      const c1Face = isTossing ? tossState.c1 : selectedOutcome[0];
+      const c2Face = isTossing ? tossState.c2 : selectedOutcome[1];
+      const drawCoin = (cx, cy, face, sx, dy, label) => {
+        const isH = face === 'H';
+        const rim = isH ? '#d97706' : '#2563eb';
+        const bg = isH ? '#fef3c7' : '#dbeafe';
+        const fg = isH ? '#92400e' : '#1e40af';
+        const shadowScale = Math.max(0.45, 1 + dy / 90);
+        let s = `<ellipse cx="${cx}" cy="${cy + 34}" rx="${20 * shadowScale}" ry="${5 * shadowScale}" fill="#94a3b8" opacity="${(0.28 * shadowScale).toFixed(2)}"/>`;
+        s += `<g transform="translate(${cx}, ${(cy + dy).toFixed(1)}) scale(${sx.toFixed(3)}, 1)">`;
+        s += `<circle cx="0" cy="0" r="26" fill="${bg}" stroke="${rim}" stroke-width="3"/>`;
+        s += `<circle cx="0" cy="0" r="20" fill="none" stroke="${rim}" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.65"/>`;
+        s += `<text x="0" y="7" text-anchor="middle" font-size="21" font-weight="900" fill="${fg}">${face}</text>`;
+        s += `</g>`;
+        s += `<text x="${cx}" y="${cy + 50}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${label}</text>`;
+        return s;
+      };
+
+      h += drawCoin(388, 124, c1Face, isTossing ? tossState.sx1 : 1, isTossing ? tossState.dy1 : 0, '1st Coin');
+      h += drawCoin(464, 124, c2Face, isTossing ? tossState.sx2 : 1, isTossing ? tossState.dy2 : 0, '2nd Coin');
+
+      h += `<text x="426" y="214" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a" font-family="Cambria Math, Georgia, serif">${isTossing ? 'ω = ?' : `ω = ${selectedOutcome}`}</text>`;
+      h += `<text x="426" y="238" text-anchor="middle" font-size="11" fill="#475569">Exactly 1 outcome fires</text>`;
+      h += `<text x="426" y="255" text-anchor="middle" font-size="10.5" fill="#2563eb" font-weight="700">HT ≠ TH (order matters)</text>`;
 
       svg.innerHTML = h;
-      svg.querySelectorAll('[data-outcome]').forEach((el) => {
-        el.onclick = () => { selectedOutcome = el.dataset.outcome; render(); };
-      });
 
       document.getElementById('propTitle').textContent = '1.1 Sample Space Ω';
       document.getElementById('propBadge').textContent = 'Set Properties';
@@ -301,9 +458,224 @@
         <div class="prop-card ok"><strong>✓ Collectively Exhaustive:</strong> All 4 possible ordered pairs are inside <span class="math-inline">Ω = {HH, HT, TH, TT}</span>.</div>
         <div class="prop-card info"><strong>✓ Order Matters:</strong> <span class="math-inline">HT</span> (1st Head, 2nd Tail) and <span class="math-inline">TH</span> (1st Tail, 2nd Head) are distinct elements of <span class="math-inline">Ω</span>.</div>
       `;
-      document.getElementById('footerSummary').innerHTML =
-        `<strong>Sample Space Ω:</strong> Current trial outcome <span class="math-inline">ω = ${selectedOutcome} ∈ Ω</span> — click any outcome or toss the coins!`;
-      document.getElementById('footerTip').textContent = 'Click any outcome in Ω';
+      document.getElementById('footerSummary').innerHTML = isTossing
+        ? `<strong>Tossing 2 Coins…</strong> Waiting for the random experiment to land on one outcome in <span class="math-inline">Ω</span>.`
+        : `<strong>Sample Space Ω:</strong> Current trial outcome <span class="math-inline">ω = ${selectedOutcome} ∈ Ω</span> — press <strong>Toss 2 Coins</strong> to run another trial!`;
+      document.getElementById('footerTip').textContent = 'Click "Toss 2 Coins" to sample Ω';
+    }
+
+    function drawDiePips(cx, cy, half, face, color) {
+      const d = half * 0.52;
+      const r = Math.max(2.1, half * 0.16);
+      const map = {
+        1: [[0, 0]],
+        2: [[-d, -d], [d, d]],
+        3: [[-d, -d], [0, 0], [d, d]],
+        4: [[-d, -d], [d, -d], [-d, d], [d, d]],
+        5: [[-d, -d], [d, -d], [0, 0], [-d, d], [d, d]],
+        6: [[-d, -d], [d, -d], [-d, 0], [d, 0], [-d, d], [d, d]],
+      };
+      return (map[face] || []).map(([px, py]) =>
+        `<circle cx="${(cx + px).toFixed(1)}" cy="${(cy + py).toFixed(1)}" r="${r.toFixed(1)}" fill="${color}"/>`
+      ).join('');
+    }
+
+    const DIE_PIP_UV = {
+      1: [[0, 0]],
+      2: [[-0.50, -0.50], [0.50, 0.50]],
+      3: [[-0.50, -0.50], [0, 0], [0.50, 0.50]],
+      4: [[-0.50, -0.50], [0.50, -0.50], [-0.50, 0.50], [0.50, 0.50]],
+      5: [[-0.50, -0.50], [0.50, -0.50], [0, 0], [-0.50, 0.50], [0.50, 0.50]],
+      6: [[-0.50, -0.50], [0.50, -0.50], [-0.50, 0], [0.50, 0], [-0.50, 0.50], [0.50, 0.50]],
+    };
+
+    // Standard right-handed die (opposite faces sum to 7)
+    const DIE_FACES_3D = [
+      { val: 1, n: [0, 0, 1],  u: [1, 0, 0],  v: [0, 1, 0]  },
+      { val: 6, n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0]  },
+      { val: 3, n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0]  },
+      { val: 4, n: [-1, 0, 0], u: [0, 0, 1],  v: [0, 1, 0]  },
+      { val: 2, n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, 1]  },
+      { val: 5, n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, -1] },
+    ];
+
+    // Base rotation (bx, by) that brings `faceVal` onto the +Z front face
+    const DIE_BASE_ROT = {
+      1: [0, 0],
+      6: [0, Math.PI],
+      3: [0, -Math.PI / 2],
+      4: [0, Math.PI / 2],
+      2: [-Math.PI / 2, 0],
+      5: [Math.PI / 2, 0],
+    };
+
+    function draw3dDie(cx, cy, size, targetFace, rx, ry, rz, highlightFace) {
+      const [bx, by] = DIE_BASE_ROT[targetFace] || [0, 0];
+      const cbx = Math.cos(bx), sbx = Math.sin(bx);
+      const cby = Math.cos(by), sby = Math.sin(by);
+      const crx = Math.cos(rx), srx = Math.sin(rx);
+      const cry = Math.cos(ry), sry = Math.sin(ry);
+      const crz = Math.cos(rz), srz = Math.sin(rz);
+
+      function xform(p) {
+        // 1. Base rotation (Rx then Ry) to bring targetFace to +Z
+        let x = p[0], y = p[1], z = p[2];
+        let y1 = y * cbx - z * sbx, z1 = y * sbx + z * cbx;
+        let x2 = x * cby + z1 * sby, z2 = -x * sby + z1 * cby;
+        // 2. Dynamic 3D tumble rotation (Rx -> Ry -> Rz)
+        let y3 = y1 * crx - z2 * srx, z3 = y1 * srx + z2 * crx;
+        let x4 = x2 * cry + z3 * sry, z4 = -x2 * sry + z3 * cry;
+        let x5 = x4 * crz - y3 * srz, y5 = x4 * srz + y3 * crz;
+        return [x5, y5, z4];
+      }
+
+      const camDist = 5.4;
+      function proj(p) {
+        const k = (size * camDist) / (camDist - p[2]);
+        return [cx + p[0] * k, cy + p[1] * k];
+      }
+
+      // Directional light from top-left-front
+      const lx = -0.34, ly = -0.52, lz = 0.78;
+      const visible = [];
+
+      for (const f of DIE_FACES_3D) {
+        const n = xform(f.n);
+        // Exact perspective backface culling: dot(N, camPos - faceCenter) > 0
+        const dotCam = n[0] * (-n[0]) + n[1] * (-n[1]) + n[2] * (camDist - n[2]);
+        if (dotCam <= 0.05) continue;
+        const u = xform(f.u);
+        const v = xform(f.v);
+        visible.push({ f, n, u, v, depth: n[2] });
+      }
+
+      visible.sort((a, b) => a.depth - b.depth);
+
+      // Watertight square face corners in UV coordinates (rounded joins via stroke-linejoin="round")
+      const faceUV = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+      let out = '';
+      for (const item of visible) {
+        const { f, n, u, v } = item;
+        const light = Math.max(0, Math.min(1, 0.36 + 0.64 * (n[0] * lx + n[1] * ly + n[2] * lz)));
+        const isWin = highlightFace && f.val === targetFace;
+
+        // Shaded ivory/cool-white face color
+        const rC = Math.round(isWin ? 242 + 13 * light : 202 + 48 * light);
+        const gC = Math.round(isWin ? 246 + 9 * light  : 213 + 38 * light);
+        const bC = Math.round(isWin ? 255              : 229 + 26 * light);
+        const fill = `rgb(${rC},${gC},${bC})`;
+        const stroke = isWin ? '#1d4ed8' : '#64748b';
+        const sw = isWin ? 2.2 : 1.5;
+
+        const pts = faceUV.map(([su, sv]) => {
+          const pt3 = [
+            n[0] + su * u[0] + sv * v[0],
+            n[1] + su * u[1] + sv * v[1],
+            n[2] + su * u[2] + sv * v[2],
+          ];
+          const [px, py] = proj(pt3);
+          return `${px.toFixed(1)},${py.toFixed(1)}`;
+        }).join(' ');
+
+        out += `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+
+        // Perspective-projected 3D circular pips on this face
+        const pipColor = isWin ? '#1e3a8a' : '#475569';
+        const pipR = 0.165;
+        for (const [pu, pv] of DIE_PIP_UV[f.val]) {
+          const pPts = [];
+          for (let k = 0; k < 10; k++) {
+            const ang = (k / 10) * Math.PI * 2;
+            const su = pu + Math.cos(ang) * pipR;
+            const sv = pv + Math.sin(ang) * pipR;
+            const pt3 = [
+              n[0] * 1.005 + su * u[0] + sv * v[0],
+              n[1] * 1.005 + su * u[1] + sv * v[1],
+              n[2] * 1.005 + su * u[2] + sv * v[2],
+            ];
+            const [px, py] = proj(pt3);
+            pPts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+          }
+          out += `<polygon points="${pPts.join(' ')}" fill="${pipColor}"/>`;
+        }
+      }
+      return out;
+    }
+
+    function render11d() {
+      const svg = document.getElementById('diagram');
+      let h = svgDefs();
+
+      // Big Ω container for 6 die faces
+      h += `<rect x="35" y="18" width="230" height="278" rx="18" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>`;
+      h += `<text x="150" y="40" text-anchor="middle" font-size="14" font-weight="800" fill="#1d4ed8">Sample Space Ω  (|Ω| = 6)</text>`;
+
+      const dieYs = [72, 110, 148, 186, 224, 262];
+      const dieNames = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+
+      dieYs.forEach((cy, idx) => {
+        const face = idx + 1;
+        const active = !isRollingDie && face === selectedDie;
+        const fill = active ? '#dbeafe' : '#f8fafc';
+        const stroke = active ? '#2563eb' : '#cbd5e1';
+        const textC = active ? '#1d4ed8' : '#334155';
+        h += `<g>
+          <rect x="58" y="${cy - 15}" width="184" height="30" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${active ? 2.3 : 1.3}"/>
+          <rect x="70" y="${cy - 10}" width="20" height="20" rx="4" fill="#ffffff" stroke="${active ? '#2563eb' : '#94a3b8'}" stroke-width="1.4"/>
+          ${drawDiePips(80, cy, 10, face, active ? '#1d4ed8' : '#475569')}
+          <text x="116" y="${cy + 5}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${textC}" font-family="Cambria Math, Georgia, serif">${face}</text>
+          <text x="184" y="${cy + 4}" text-anchor="middle" font-size="11" fill="#64748b">Face ${dieNames[idx]}</text>
+        </g>`;
+      });
+
+      // Arrow from active face to right trial card
+      const selY = dieYs[selectedDie - 1];
+      if (!isRollingDie) {
+        h += `<path d="M 244 ${selY} C 284 ${selY}, 294 156, 326 156" fill="none" stroke="#2563eb" stroke-width="2.4" marker-end="url(#arr-blue)"/>`;
+      } else {
+        h += `<path d="M 244 156 L 326 156" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-blue)"/>`;
+      }
+
+      // Right callout card with animated tumbling die
+      h += `<rect x="332" y="42" width="188" height="228" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.8"/>`;
+      h += `<text x="426" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">SINGLE TRIAL RESULT</text>`;
+
+      const faceNow = isRollingDie ? dieAnimState.face : selectedDie;
+      const dx = isRollingDie ? dieAnimState.dx : 0;
+      const dy = isRollingDie ? dieAnimState.dy : 0;
+      const rx = isRollingDie ? dieAnimState.rx : DIE_REST_RX;
+      const ry = isRollingDie ? dieAnimState.ry : DIE_REST_RY;
+      const rz = isRollingDie ? dieAnimState.rz : DIE_REST_RZ;
+      // Top-down table shadow: soft rounded square offset bottom-right (opposite top-left light)
+      const lift = Math.max(0, -dy);
+      const shSize = 62 * (1 - lift / 260);
+      const shX = 426 + dx + 5 + lift * 0.22;
+      const shY = 131 + lift * 0.26;
+      const shOp = Math.max(0.10, 0.23 - lift * 0.0022);
+      const shDeg = (rz * 180) / Math.PI;
+      h += `<rect x="${(shX - shSize / 2).toFixed(1)}" y="${(shY - shSize / 2).toFixed(1)}" width="${shSize.toFixed(1)}" height="${shSize.toFixed(1)}" rx="10" fill="#1e293b" opacity="${shOp.toFixed(2)}" filter="url(#die-shadow)" transform="rotate(${shDeg.toFixed(1)} ${shX.toFixed(1)} ${shY.toFixed(1)})"/>`;
+      // Slight perspective zoom when lifted toward the overhead camera
+      const dieSize = 31 * (1 + lift / 240);
+      h += draw3dDie(426 + dx, 126 + dy * 0.35, dieSize, faceNow, rx, ry, rz, !isRollingDie);
+
+      h += `<text x="426" y="214" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a" font-family="Cambria Math, Georgia, serif">${isRollingDie ? 'ω = ?' : `ω = ${selectedDie}`}</text>`;
+      h += `<text x="426" y="238" text-anchor="middle" font-size="11" fill="#475569">Exactly 1 face lands on top</text>`;
+      h += `<text x="426" y="255" text-anchor="middle" font-size="10.5" fill="#2563eb" font-weight="700">Ω = {1, 2, 3, 4, 5, 6}</text>`;
+
+      svg.innerHTML = h;
+
+      document.getElementById('propTitle').textContent = '1.1 Sample Space Ω (1 Die)';
+      document.getElementById('propBadge').textContent = 'Set Properties';
+      document.getElementById('propList').innerHTML = `
+        <div class="prop-card ok"><strong>✓ Mutually Exclusive:</strong> Only one face <span class="math-inline">ω ∈ Ω</span> lands on top per roll (<span class="math-inline">{${selectedDie}} ∩ {other} = ∅</span>).</div>
+        <div class="prop-card ok"><strong>✓ Collectively Exhaustive:</strong> All 6 possible faces are listed inside <span class="math-inline">Ω = {1, 2, 3, 4, 5, 6}</span> (<span class="math-inline">|Ω| = 6</span>).</div>
+        <div class="prop-card info"><strong>✓ Equal Likelihood (Fair Die):</strong> Each elementary outcome has probability <span class="math-inline">1/6</span>.</div>
+      `;
+      document.getElementById('footerSummary').innerHTML = isRollingDie
+        ? `<strong>Rolling 1 Fair Die…</strong> Waiting for the die to land on one outcome in <span class="math-inline">Ω</span>.`
+        : `<strong>Sample Space Ω:</strong> Current roll outcome <span class="math-inline">ω = ${selectedDie} ∈ {1, 2, 3, 4, 5, 6}</span> — press <strong>Roll 1 Die</strong> to run another trial!`;
+      document.getElementById('footerTip').textContent = 'Click "Roll 1 Die" to sample Ω';
     }
 
     function render12() {
@@ -445,9 +817,9 @@
       const svg = document.getElementById('diagram');
       let h = svgDefs();
 
-      // Left: Ω
-      h += `<rect x="16" y="24" width="146" height="266" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>`;
-      h += `<text x="89" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#1e293b">Ω (Fair Coin)</text>`;
+      // Col 1: Ω (Fair Coin)
+      h += `<rect x="12" y="24" width="136" height="266" rx="14" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>`;
+      h += `<text x="80" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e293b">Ω (Fair Coin)</text>`;
 
       const A1 = new Set(['HH']);
       const A2 = new Set(['HT', 'TH']);
@@ -461,27 +833,27 @@
           if (A2.has(o.id)) { fill = '#d1fae5'; stroke = '#059669'; txt = '#065f46'; }
         }
         h += `<g class="${mode13 === 'single' ? 'node-clickable' : ''}" data-toggle="${o.id}">
-          <rect class="node-bg" x="30" y="${o.y - 17}" width="118" height="34" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
-          <text x="68" y="${o.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${txt}" font-family="Cambria Math, Georgia, serif">${o.label}</text>
-          <text x="118" y="${o.y + 4}" text-anchor="middle" font-size="10.5" fill="#64748b">1/4</text>
+          <rect class="node-bg" x="24" y="${o.y - 16}" width="112" height="32" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+          <text x="64" y="${o.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${txt}" font-family="Cambria Math, Georgia, serif">${o.label}</text>
+          <text x="112" y="${o.y + 4}" text-anchor="middle" font-size="10.5" fill="#64748b">1/4</text>
         </g>`;
       });
 
-      // Middle: Event(s) in 𝓕
-      h += `<rect x="202" y="24" width="152" height="266" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>`;
-      h += `<text x="278" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">Event ∈ 𝓕</text>`;
+      // Col 2: Event(s) in 𝓕
+      h += `<rect x="184" y="24" width="144" height="266" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>`;
+      h += `<text x="256" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8">Event ∈ 𝓕</text>`;
 
-      // Right: [0, 1] Probability Scale
-      h += `<rect x="406" y="24" width="116" height="266" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>`;
-      h += `<text x="464" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#065f46">P : 𝓕 → [0, 1]</text>`;
+      // Col 3: [0, 1] Probability Scale
+      h += `<rect x="366" y="24" width="160" height="266" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>`;
+      h += `<text x="446" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065f46">P : 𝓕 → [0, 1]</text>`;
 
       // Vertical bar for [0, 1]
-      const barX = 442, barTop = 74, barBot = 264, barH = barBot - barTop;
-      h += `<rect x="${barX}" y="${barTop}" width="20" height="${barH}" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>`;
+      const barX = 420, barTop = 74, barBot = 264, barH = barBot - barTop;
+      h += `<rect x="${barX}" y="${barTop}" width="24" height="${barH}" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4"/>`;
       [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
         const py = barBot - v * barH;
-        h += `<line x1="${barX + 20}" y1="${py}" x2="${barX + 28}" y2="${py}" stroke="#64748b" stroke-width="1.2"/>`;
-        h += `<text x="${barX + 33}" y="${py + 4}" font-size="10.5" font-weight="700" fill="#475569">${v === 0 ? '0' : v === 1 ? '1' : `${v * 4}/4`}</text>`;
+        h += `<line x1="${barX + 24}" y1="${py}" x2="${barX + 32}" y2="${py}" stroke="#64748b" stroke-width="1.2"/>`;
+        h += `<text x="${barX + 38}" y="${py + 4}" font-size="11" font-weight="700" fill="#475569">${v === 0 ? '0' : v === 1 ? '1' : `${v * 4}/4`}</text>`;
       });
 
       if (mode13 === 'single') {
@@ -491,64 +863,63 @@
 
         // Arrows Ω -> Event A
         OUTCOMES.filter((o) => eventA.has(o.id)).forEach((o) => {
-          h += `<path d="M 150 ${o.y} C 176 ${o.y}, 182 156, 212 156" fill="none" stroke="#2563eb" stroke-width="1.9" marker-end="url(#arr-blue)"/>`;
+          h += `<path d="M 138 ${o.y} C 160 ${o.y}, 168 156, 192 156" fill="none" stroke="#2563eb" stroke-width="1.9" marker-end="url(#arr-blue)"/>`;
         });
 
         // Event A card
-        h += `<rect x="214" y="116" width="128" height="80" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
-        h += `<text x="278" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Event A (|A| = ${k})</text>`;
-        h += `<text x="278" y="162" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a" font-family="Cambria Math, Georgia, serif">${fmtSet(eventA)}</text>`;
-        h += `<text x="278" y="184" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">P(A) = ${k}/4</text>`;
+        h += `<rect x="196" y="114" width="120" height="84" rx="11" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+        h += `<text x="256" y="136" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">Event A (|A| = ${k})</text>`;
+        h += `<text x="256" y="160" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a" font-family="Cambria Math, Georgia, serif">${fmtSet(eventA)}</text>`;
+        h += `<text x="256" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">P(A) = ${k}/4</text>`;
 
-        // Filled bar & mapping arrow Event A -> [0,1]
+        // Filled bar & mapping arrow
         if (p > 0) {
-          h += `<rect x="${barX + 2}" y="${py}" width="16" height="${barBot - py}" rx="8" fill="#10b981"/>`;
+          h += `<rect x="${barX + 2}" y="${py}" width="20" height="${barBot - py}" rx="10" fill="#10b981"/>`;
         }
-        h += `<circle cx="${barX + 10}" cy="${py}" r="5.5" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
-        h += `<path d="M 344 156 C 378 156, 392 ${py}, ${barX - 4} ${py}" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>`;
-        h += `<text x="378" y="${(156 + py) / 2 - 8}" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">P(A)</text>`;
+        h += `<circle cx="${barX + 12}" cy="${py}" r="6" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
+        h += `<path d="M 318 156 C 356 156, 376 ${py}, ${barX - 6} ${py}" fill="none" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-emerald)"/>`;
 
         document.getElementById('propList').innerHTML = `
           <div class="prop-card info"><strong>Probability Measure:</strong> <span class="math-inline">P(A) = |A| / |Ω| = ${k}/4 = ${(p * 100).toFixed(0)}%</span>.</div>
-          <div class="prop-card ok"><strong>✓ Non-Negativity & Bounds:</strong> <span class="math-inline">0 ≤ P(A) ≤ 1</span>.</div>
+          <div class="prop-card ok"><strong>✓ Non-Negativity:</strong> <span class="math-inline">0 ≤ P(A) ≤ 1</span> for every event <span class="math-inline">A ∈ 𝓕</span>.</div>
           <div class="prop-card ok"><strong>✓ Normalization:</strong> <span class="math-inline">P(∅) = 0</span> and <span class="math-inline">P(Ω) = 4/4 = 1</span>.</div>
           <div class="prop-card warn"><strong>✓ Complement Rule:</strong> <span class="math-inline">P(Aᶜ) = 1 − ${k}/4 = ${4 - k}/4</span>.</div>
         `;
         document.getElementById('footerSummary').innerHTML =
-          `<strong>Measure P:</strong> Maps event <span class="math-inline">A = ${fmtSet(eventA)}</span> to <span class="math-inline">P(A) = ${k}/4</span> on <span class="math-inline">[0, 1]</span>.`;
+          `<strong>Measure P:</strong> Event <span class="math-inline">A = ${fmtSet(eventA)}</span> maps cleanly to <span class="math-inline">P(A) = ${k}/4</span> on <span class="math-inline">[0, 1]</span>.`;
       } else {
         // Disjoint Additivity Demo: A1={HH} (1/4) + A2={HT,TH} (2/4) = 3/4
-        h += `<path d="M 150 80 C 178 80, 184 106, 212 106" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>`;
-        h += `<path d="M 150 138 C 178 138, 184 198, 212 198" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>`;
-        h += `<path d="M 150 196 C 178 196, 184 198, 212 198" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>`;
+        h += `<path d="M 138 80 C 162 80, 168 106, 192 106" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>`;
+        h += `<path d="M 138 138 C 162 138, 168 198, 192 198" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>`;
+        h += `<path d="M 138 196 C 162 196, 168 198, 192 198" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>`;
 
-        h += `<rect x="214" y="76" width="128" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
-        h += `<text x="278" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">A₁ = {HH}</text>`;
-        h += `<text x="278" y="120" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">P(A₁) = 1/4</text>`;
+        h += `<rect x="196" y="76" width="120" height="60" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>`;
+        h += `<text x="256" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">A₁ = {HH}</text>`;
+        h += `<text x="256" y="120" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">P(A₁) = 1/4</text>`;
 
-        h += `<rect x="214" y="168" width="128" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>`;
-        h += `<text x="278" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">A₂ = {HT, TH}</text>`;
-        h += `<text x="278" y="212" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0f172a">P(A₂) = 2/4</text>`;
+        h += `<rect x="196" y="168" width="120" height="60" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>`;
+        h += `<text x="256" y="190" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">A₂ = {HT, TH}</text>`;
+        h += `<text x="256" y="212" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">P(A₂) = 2/4</text>`;
 
-        h += `<text x="278" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">A₁ ∩ A₂ = ∅ (Disjoint!)</text>`;
+        h += `<text x="256" y="156" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">A₁ ∩ A₂ = ∅</text>`;
 
         // Stacked segments on [0,1] meter: 0 -> 1/4 (blue) + 1/4 -> 3/4 (emerald)
         const y14 = barBot - 0.25 * barH;
         const y34 = barBot - 0.75 * barH;
-        h += `<rect x="${barX + 2}" y="${y14}" width="16" height="${barBot - y14}" rx="4" fill="#3b82f6"/>`;
-        h += `<rect x="${barX + 2}" y="${y34}" width="16" height="${y14 - y34}" rx="4" fill="#10b981"/>`;
-        h += `<circle cx="${barX + 10}" cy="${y34}" r="5.5" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
+        h += `<rect x="${barX + 2}" y="${y14}" width="20" height="${barBot - y14}" rx="4" fill="#3b82f6"/>`;
+        h += `<rect x="${barX + 2}" y="${y34}" width="20" height="${y14 - y34}" rx="4" fill="#10b981"/>`;
+        h += `<circle cx="${barX + 12}" cy="${y34}" r="6" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
 
-        h += `<path d="M 344 106 C 382 106, 392 ${(y14 + barBot)/2}, ${barX - 4} ${(y14 + barBot)/2}" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>`;
-        h += `<path d="M 344 198 C 382 198, 392 ${(y34 + y14)/2}, ${barX - 4} ${(y34 + y14)/2}" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arr-emerald)"/>`;
+        h += `<path d="M 318 106 C 362 106, 376 ${(y14 + barBot)/2}, ${barX - 6} ${(y14 + barBot)/2}" fill="none" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>`;
+        h += `<path d="M 318 198 C 362 198, 376 ${(y34 + y14)/2}, ${barX - 6} ${(y34 + y14)/2}" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-emerald)"/>`;
 
         document.getElementById('propList').innerHTML = `
-          <div class="prop-card ok"><strong>✓ Disjointness:</strong> <span class="math-inline">A₁ ∩ A₂ = {HH} ∩ {HT, TH} = ∅</span>.</div>
+          <div class="prop-card ok"><strong>✓ Disjointness:</strong> <span class="math-inline">A₁ ∩ A₂ = {HH} ∩ {HT, TH} = ∅</span> (no shared outcomes).</div>
           <div class="prop-card info"><strong>✓ Finite Additivity:</strong> <span class="math-inline">P(A₁ ∪ A₂) = P(A₁) + P(A₂) = 1/4 + 2/4 = 3/4</span>.</div>
-          <div class="prop-card warn"><strong>Why Disjoint Matters:</strong> Stacked probabilities never double-count outcomes when events don't overlap!</div>
+          <div class="prop-card warn"><strong>Why this matters:</strong> Every random variable probability like <span class="math-inline">P(X ≥ 1)</span> uses this exact axiom!</div>
         `;
         document.getElementById('footerSummary').innerHTML =
-          `<strong>Additivity Axiom:</strong> Disjoint events <span class="math-inline">A₁</span> (1/4) and <span class="math-inline">A₂</span> (2/4) stack cleanly to <span class="math-inline">P(A₁ ∪ A₂) = 3/4</span>.`;
+          `<strong>Additivity Axiom:</strong> Because <span class="math-inline">A₁</span> and <span class="math-inline">A₂</span> are disjoint, their bars stack cleanly with zero overlap: <span class="math-inline">1/4 + 2/4 = 3/4</span>.`;
       }
 
       svg.innerHTML = h;
@@ -579,63 +950,117 @@
         0: { fill: '#f5f3ff', stroke: '#7c3aed', text: '#5b21b6', bar: '#8b5cf6', arr: 'arr-violet' },
       };
 
-      // Column 1: Sample Space Ω (where the resolved event A ⊆ Ω lives!)
-      h += `<rect x="10" y="20" width="124" height="270" rx="13" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>`;
-      h += `<text x="72" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">1. Event A ⊆ Ω</text>`;
+      // Column 1: Condition on X (clickable)
+      h += `<rect x="6" y="20" width="114" height="270" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>`;
+      h += `<text x="63" y="39" text-anchor="middle" font-size="11" font-weight="800" fill="#1d4ed8">1. Condition</text>`;
 
-      // Column 2: Real Line ℝ (X : Ω → ℝ & Condition)
-      h += `<rect x="180" y="20" width="136" height="270" rx="13" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>`;
-      h += `<text x="248" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">2. Condition on X ∈ ℝ</text>`;
+      // Column 2: RV Mapping X : Ω → ℝ
+      h += `<rect x="140" y="20" width="84" height="270" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>`;
+      h += `<text x="182" y="39" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6d28d9">2. RV Mapping</text>`;
+      h += `<text x="182" y="53" text-anchor="middle" font-size="9" font-weight="700" fill="#7c3aed">X : Ω → ℝ</text>`;
 
-      // Column 3: Disjoint Events → Additivity on P : 𝓕 → [0, 1]
-      h += `<rect x="358" y="20" width="172" height="270" rx="13" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>`;
-      h += `<text x="444" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">3. Additivity on P(A)</text>`;
+      // Column 3: Event A ⊆ Ω
+      h += `<rect x="244" y="20" width="96" height="270" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>`;
+      h += `<text x="292" y="39" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">3. Event A ⊆ Ω</text>`;
+
+      // Column 4: Additivity on P(A)
+      h += `<rect x="362" y="20" width="172" height="270" rx="12" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>`;
+      h += `<text x="448" y="39" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">4. Additivity on P(A)</text>`;
 
       const R_NODES = [
-        { val: 2, y: 92,  outcomes: ['HH'] },
-        { val: 1, y: 168, outcomes: ['HT', 'TH'] },
-        { val: 0, y: 244, outcomes: ['TT'] },
+        { val: 2, y: 103, outcomes: ['HH'] },
+        { val: 1, y: 143, outcomes: ['HT', 'TH'] },
+        { val: 0, y: 183, outcomes: ['TT'] },
       ];
 
-      // Forward mapping arrows X : Ω → ℝ
-      OUTCOMES.forEach((o) => {
-        const target = R_NODES.find((r) => r.val === o.heads);
-        const active = preimage.has(o.id);
-        const st = VAL_STYLE[o.heads];
-        h += `<path d="M 124 ${o.y} C 154 ${o.y}, 158 ${target.y}, 192 ${target.y}" fill="none" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.2 : 1.3}" marker-end="url(#${active ? st.arr : 'arr-blue'})" stroke-opacity="${active ? 0.92 : 0.45}"/>`;
-      });
-      h += `<text x="157" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2563eb">X(ω)</text>`;
+      const COND_Y = {
+        ge3: 64,
+        eq2: 103,
+        eq1: 143,
+        eq0: 183,
+        ge1: 222,
+        le1: 222,
+        ge0: 258,
+      };
+      const activeCondY = COND_Y[cond21] || 143;
 
-      // Draw Ω outcome nodes (color-coded by which disjoint sub-event they belong to)
-      OUTCOMES.forEach((o) => {
-        const active = preimage.has(o.id);
-        const st = VAL_STYLE[o.heads];
-        h += `<rect x="22" y="${o.y - 16}" width="100" height="32" rx="8" fill="${active ? st.fill : '#f8fafc'}" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.1 : 1.2}"/>`;
-        h += `<text x="58" y="${o.y + 5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${active ? st.text : '#94a3b8'}" font-family="Cambria Math, Georgia, serif">${o.label}</text>`;
-        h += `<text x="98" y="${o.y + 4}" text-anchor="middle" font-size="10" fill="${active ? st.text : '#94a3b8'}">1/4</text>`;
-      });
+      // Draw Col 1: Clickable Condition cards
+      const isGe3 = cond21 === 'ge3';
+      h += `<g class="node-clickable" data-c21="ge3">
+        <rect class="node-bg" x="12" y="50" width="102" height="28" rx="7" fill="${isGe3 ? '#fef2f2' : '#f8fafc'}" stroke="${isGe3 ? '#dc2626' : '#cbd5e1'}" stroke-width="${isGe3 ? 2.2 : 1.2}" stroke-dasharray="4 3"/>
+        <text x="45" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isGe3 ? '#b91c1c' : '#64748b'}" font-family="Cambria Math, Georgia, serif">X ≥ 3</text>
+        <text x="92" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="${isGe3 ? '#b91c1c' : '#94a3b8'}">∅</text>
+      </g>`;
 
-      // Draw ℝ nodes (clickable to pick X = val)
       R_NODES.forEach((r) => {
-        const active = cond.vals.includes(r.val);
-        const st = VAL_STYLE[r.val];
         const cKey = r.val === 2 ? 'eq2' : r.val === 1 ? 'eq1' : 'eq0';
+        const isSelected = cond21 === cKey;
+        const st = VAL_STYLE[r.val];
         h += `<g class="node-clickable" data-c21="${cKey}">
-          <rect class="node-bg" x="196" y="${r.y - 22}" width="104" height="44" rx="10" fill="${active ? st.fill : '#f8fafc'}" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.3 : 1.3}"/>
-          <text x="224" y="${r.y + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${active ? st.text : '#64748b'}" font-family="Cambria Math, Georgia, serif">${r.val}</text>
-          <text x="268" y="${r.y + 4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${active ? st.text : '#94a3b8'}">{${r.outcomes.join(',')}}</text>
+          <rect class="node-bg" x="12" y="${r.y - 15}" width="102" height="30" rx="7" fill="${isSelected ? st.fill : '#f8fafc'}" stroke="${isSelected ? st.stroke : '#cbd5e1'}" stroke-width="${isSelected ? 2.2 : 1.2}"/>
+          <text x="41" y="${r.y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${isSelected ? st.text : '#64748b'}" font-family="Cambria Math, Georgia, serif">X = ${r.val}</text>
+          <text x="88" y="${r.y + 3.5}" text-anchor="middle" font-size="8.8" font-weight="700" fill="${isSelected ? st.text : '#94a3b8'}">{${r.outcomes.join(',')}}</text>
         </g>`;
       });
 
-      // Build disjoint event pieces sorted top-to-bottom by srcY so arrows NEVER cross!
+      const isGe1 = cond21 === 'ge1';
+      const isLe1 = cond21 === 'le1';
+      const isGe0 = cond21 === 'ge0';
+      h += `<g class="node-clickable" data-c21="ge1">
+        <rect class="node-bg" x="12" y="208" width="49" height="28" rx="7" fill="${isGe1 ? '#eff6ff' : '#f8fafc'}" stroke="${isGe1 ? '#2563eb' : '#cbd5e1'}" stroke-width="${isGe1 ? 2.2 : 1.2}"/>
+        <text x="36.5" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="${isGe1 ? '#1d4ed8' : '#475569'}" font-family="Cambria Math, Georgia, serif">X ≥ 1</text>
+      </g>`;
+      h += `<g class="node-clickable" data-c21="le1">
+        <rect class="node-bg" x="65" y="208" width="49" height="28" rx="7" fill="${isLe1 ? '#eff6ff' : '#f8fafc'}" stroke="${isLe1 ? '#2563eb' : '#cbd5e1'}" stroke-width="${isLe1 ? 2.2 : 1.2}"/>
+        <text x="89.5" y="226" text-anchor="middle" font-size="11" font-weight="800" fill="${isLe1 ? '#1d4ed8' : '#475569'}" font-family="Cambria Math, Georgia, serif">X ≤ 1</text>
+      </g>`;
+      h += `<g class="node-clickable" data-c21="ge0">
+        <rect class="node-bg" x="12" y="244" width="102" height="28" rx="7" fill="${isGe0 ? '#ecfdf5' : '#f8fafc'}" stroke="${isGe0 ? '#059669' : '#cbd5e1'}" stroke-width="${isGe0 ? 2.2 : 1.2}"/>
+        <text x="63" y="262" text-anchor="middle" font-size="11" font-weight="800" fill="${isGe0 ? '#065f46' : '#475569'}" font-family="Cambria Math, Georgia, serif">X ≥ 0  (Ω)</text>
+      </g>`;
+
+      // Draw Col 2: RV Mapping nodes (X = 2, 1, 0) + arrows from Col 1 Condition -> Col 2 RV Mapping
+      R_NODES.forEach((r) => {
+        const active = cond.vals.includes(r.val);
+        const st = VAL_STYLE[r.val];
+        h += `<rect x="148" y="${r.y - 16}" width="68" height="32" rx="8" fill="${active ? st.fill : '#f8fafc'}" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.1 : 1.2}"/>`;
+        h += `<text x="182" y="${r.y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="${active ? st.text : '#94a3b8'}" font-family="Cambria Math, Georgia, serif">X = ${r.val}</text>`;
+        if (active) {
+          h += `<path d="M 115 ${activeCondY} C 130 ${activeCondY}, 132 ${r.y}, 146 ${r.y}" fill="none" stroke="${st.stroke}" stroke-width="1.9" marker-end="url(#${st.arr})"/>`;
+        }
+      });
+      h += `<text x="182" y="274" text-anchor="middle" font-size="9.5" font-weight="700" fill="#6d28d9"># Heads ∈ ℝ</text>`;
+
+      // Inverse mapping arrows: Col 2 (RV Mapping) -> Col 3 (Event A ⊆ Ω)
+      OUTCOMES.forEach((o) => {
+        const src = R_NODES.find((r) => r.val === o.heads);
+        const active = preimage.has(o.id);
+        const st = VAL_STYLE[o.heads];
+        h += `<path d="M 217 ${src.y} C 231 ${src.y}, 233 ${o.y}, 248 ${o.y}" fill="none" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.1 : 1.2}" marker-end="url(#${active ? st.arr : 'arr-blue'})" stroke-opacity="${active ? 0.92 : 0.45}"/>`;
+      });
+      h += `<text x="234" y="39" text-anchor="middle" font-size="9.5" font-weight="800" fill="#b45309">X⁻¹</text>`;
+
+      // Draw Col 3: Event A ⊆ Ω outcome nodes
+      OUTCOMES.forEach((o) => {
+        const active = preimage.has(o.id);
+        const st = VAL_STYLE[o.heads];
+        h += `<rect x="250" y="${o.y - 15}" width="84" height="30" rx="8" fill="${active ? st.fill : '#f8fafc'}" stroke="${active ? st.stroke : '#cbd5e1'}" stroke-width="${active ? 2.0 : 1.2}"/>`;
+        h += `<text x="279" y="${o.y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="${active ? st.text : '#94a3b8'}" font-family="Cambria Math, Georgia, serif">${o.label}</text>`;
+        h += `<text x="314" y="${o.y + 4}" text-anchor="middle" font-size="9.5" fill="${active ? st.text : '#94a3b8'}">1/4</text>`;
+      });
+
+      // Build disjoint event pieces sorted top-to-bottom so arrows NEVER cross!
       let pieces = [];
-      if (cond.vals.length > 1) {
+      if (cond.vals.length === 0) {
+        pieces = [];
+      } else if (cond.vals.length > 1) {
         pieces = [...cond.vals]
           .map((v) => {
             const rn = R_NODES.find((r) => r.val === v);
             return {
               label: `X=${v}`,
               setStr: `{${rn.outcomes.join(', ')}}`,
+              outcomes: rn.outcomes,
               count: rn.outcomes.length,
               srcY: rn.y,
               style: VAL_STYLE[v],
@@ -647,18 +1072,18 @@
         const rn = R_NODES.find((r) => r.val === v);
         if (rn.outcomes.length > 1) {
           pieces = [
-            { label: '{HT}', setStr: '{HT}', count: 1, srcY: rn.y - 8, style: VAL_STYLE[1] },
-            { label: '{TH}', setStr: '{TH}', count: 1, srcY: rn.y + 8, style: { ...VAL_STYLE[1], bar: '#059669', stroke: '#047857' } },
+            { label: '{HT}', setStr: '{HT}', outcomes: ['HT'], count: 1, srcY: rn.y - 8, style: VAL_STYLE[1] },
+            { label: '{TH}', setStr: '{TH}', outcomes: ['TH'], count: 1, srcY: rn.y + 8, style: { ...VAL_STYLE[1], bar: '#059669', stroke: '#047857' } },
           ];
         } else {
           pieces = [
-            { label: `X=${v}`, setStr: `{${rn.outcomes.join(', ')}}`, count: 1, srcY: rn.y, style: VAL_STYLE[v] },
+            { label: `X=${v}`, setStr: `{${rn.outcomes.join(', ')}}`, outcomes: rn.outcomes, count: 1, srcY: rn.y, style: VAL_STYLE[v] },
           ];
         }
       }
 
-      // Column 3: Stacked [0, 1] Additivity Bar + Equation Summary
-      const barX = 468, barTop = 64, barBot = 248, barH = barBot - barTop;
+      // Column 4: Stacked [0, 1] Additivity Bar + Equation Summary
+      const barX = 472, barTop = 64, barBot = 248, barH = barBot - barTop;
       h += `<rect x="${barX}" y="${barTop}" width="22" height="${barH}" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.3"/>`;
       [0, 0.25, 0.5, 0.75, 1].forEach((v) => {
         const py = barBot - v * barH;
@@ -669,37 +1094,56 @@
       const totalK = preimage.size;
       const totalY = barBot - (totalK / 4) * barH;
 
-      // Stack segments top-down from totalY -> barBot so top chip maps to top segment (zero crossings!)
-      let cursorY = totalY;
-      pieces.forEach((pc, idx) => {
-        const segH = (pc.count / 4) * barH;
-        const segTop = cursorY;
-        const segBot = cursorY + segH;
-        cursorY = segBot;
-        const segMidY = (segTop + segBot) / 2;
+      if (pieces.length === 0) {
+        // Impossible event (∅): P(∅) = 0
+        h += `<path d="M 336 156 L 370 156" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>`;
+        h += `<rect x="372" y="134" width="78" height="44" rx="9" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+        h += `<text x="411" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="#b91c1c">∅</text>`;
+        h += `<text x="411" y="169" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">P = 0</text>`;
+        h += `<path d="M 450 156 L ${barX - 3} ${barBot}" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>`;
+      } else {
+        // Stack segments top-down from totalY -> barBot so top chip maps to top segment (zero crossings!)
+        let cursorY = totalY;
+        const chipH = pieces.length === 3 ? 38 : 44;
+        pieces.forEach((pc, idx) => {
+          const segH = (pc.count / 4) * barH;
+          const segTop = cursorY;
+          const segBot = cursorY + segH;
+          cursorY = segBot;
+          const segMidY = (segTop + segBot) / 2;
 
-        // Disjoint sub-event pill inside Column 3 (ordered top-to-bottom matching srcY)
-        const chipY = pieces.length === 1 ? 156 : (112 + idx * 86);
-        h += `<path d="M 304 ${pc.srcY} C 334 ${pc.srcY}, 338 ${chipY}, 366 ${chipY}" fill="none" stroke="${pc.style.stroke}" stroke-width="2" marker-end="url(#${pc.style.arr})"/>`;
+          // Disjoint sub-event pill inside Column 4 (ordered top-to-bottom matching Event outcomes)
+          const chipY =
+            pieces.length === 1 ? 156 :
+            pieces.length === 2 ? (112 + idx * 86) :
+            (88 + idx * 68);
+          pc.outcomes.forEach((oid) => {
+            const outObj = OUTCOMES.find((o) => o.id === oid);
+            if (outObj) {
+              h += `<path d="M 335 ${outObj.y} C 352 ${outObj.y}, 354 ${chipY}, 370 ${chipY}" fill="none" stroke="${pc.style.stroke}" stroke-width="1.9" marker-end="url(#${pc.style.arr})"/>`;
+            }
+          });
 
-        h += `<rect x="368" y="${chipY - 22}" width="78" height="44" rx="9" fill="${pc.style.fill}" stroke="${pc.style.stroke}" stroke-width="1.8"/>`;
-        h += `<text x="407" y="${chipY - 4}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc.style.text}">${pc.setStr}</text>`;
-        h += `<text x="407" y="${chipY + 13}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">P = ${pc.count}/4</text>`;
+          h += `<rect x="372" y="${chipY - chipH / 2}" width="78" height="${chipH}" rx="9" fill="${pc.style.fill}" stroke="${pc.style.stroke}" stroke-width="1.8"/>`;
+          h += `<text x="411" y="${chipY - 3}" text-anchor="middle" font-size="10" font-weight="800" fill="${pc.style.text}">${pc.setStr}</text>`;
+          h += `<text x="411" y="${chipY + 12}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">P = ${pc.count}/4</text>`;
 
-        // Stacked bar segment + connector
-        h += `<rect x="${barX + 2}" y="${segTop + 1}" width="18" height="${Math.max(4, segBot - segTop - 2)}" rx="5" fill="${pc.style.bar}"/>`;
-        h += `<path d="M 446 ${chipY} L ${barX - 3} ${segMidY}" fill="none" stroke="${pc.style.stroke}" stroke-width="1.8" marker-end="url(#${pc.style.arr})"/>`;
-      });
-
-      h += `<circle cx="${barX + 11}" cy="${totalY}" r="5.5" fill="#065f46" stroke="#ffffff" stroke-width="2"/>`;
-      if (pieces.length > 1) {
-        h += `<text x="407" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">+ (disjoint)</text>`;
+          // Stacked bar segment + connector
+          h += `<rect x="${barX + 2}" y="${segTop + 1}" width="18" height="${Math.max(4, segBot - segTop - 2)}" rx="5" fill="${pc.style.bar}"/>`;
+          h += `<path d="M 450 ${chipY} L ${barX - 3} ${segMidY}" fill="none" stroke="${pc.style.stroke}" stroke-width="1.8" marker-end="url(#${pc.style.arr})"/>`;
+        });
       }
-      h += `<text x="444" y="274" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">P(${cond.label}) = ${totalK}/4</text>`;
 
-      // Dashed inverse preimage arc at bottom showing Condition -> Event A ⊆ Ω
-      h += `<path d="M 248 274 Q 160 304 74 276" fill="none" stroke="#d97706" stroke-width="2.1" stroke-dasharray="5 3" marker-end="url(#arr-amber)"/>`;
-      h += `<text x="160" y="303" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Shorthand resolves to event A = ${fmtSet(preimage)} ⊆ Ω</text>`;
+      h += `<circle cx="${barX + 11}" cy="${totalY}" r="5.5" fill="${totalK === 0 ? '#64748b' : '#065f46'}" stroke="#ffffff" stroke-width="2"/>`;
+      if (pieces.length === 2) {
+        h += `<text x="411" y="160" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">+ (disjoint)</text>`;
+      }
+      const totalLabel = totalK === 0 ? '0' : totalK === 4 ? '1 (4/4)' : `${totalK}/4`;
+      h += `<text x="448" y="274" text-anchor="middle" font-size="12" font-weight="800" fill="${totalK === 0 ? '#475569' : '#065f46'}">P(${cond.label}) = ${totalLabel}</text>`;
+
+      // Bottom summary caption showing the full left-to-right resolution
+      const xValsText = cond.vals.length ? `{${cond.vals.slice().reverse().join(', ')}}` : '∅';
+      h += `<text x="270" y="303" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Shorthand P(${cond.label}) → X ∈ ${xValsText} → Event A = ${fmtSet(preimage)} ⊆ Ω → P(A) = ${totalLabel}</text>`;
 
       svg.innerHTML = h;
       svg.querySelectorAll('[data-c21]').forEach((el) => {
@@ -707,11 +1151,14 @@
       });
 
       const unionStr = pieces.map((p) => p.setStr).join(' ∪ ');
-      const addEqStr = pieces.length > 1
-        ? `${pieces.map((p) => `P(${p.setStr})`).join(' + ')} = ${pieces.map((p) => `${p.count}/4`).join(' + ')} = ${totalK}/4`
-        : `P(${pieces[0].setStr}) = ${totalK}/4`;
+      const addEqStr =
+        pieces.length === 0
+          ? 'P(∅) = 0'
+          : pieces.length > 1
+          ? `${pieces.map((p) => `P(${p.setStr})`).join(' + ')} = ${pieces.map((p) => `${p.count}/4`).join(' + ')} = ${totalLabel}`
+          : `P(${pieces[0].setStr}) = ${totalLabel}`;
 
-      document.getElementById('propTitle').textContent = '2.1 Shorthand → Event → Additivity';
+      document.getElementById('propTitle').textContent = '';
       document.getElementById('propBadge').textContent = 'Key Rule';
       document.getElementById('propList').innerHTML = `
         <div class="prop-card warn"><strong>Key Rule:</strong> <span class="math-inline">P(·)</span> only accepts an <strong>event</strong> <span class="math-inline">A ⊆ Ω</span>. Writing <span class="math-inline">P(${cond.label})</span> is <strong>shorthand</strong> for the corresponding event in <span class="math-inline">Ω</span>.</div>
@@ -720,22 +1167,28 @@
       `;
       document.getElementById('footerSummary').innerHTML =
         `<strong>Resolved via Additivity:</strong> <span class="math-inline">P(${cond.label}) ≡ P(${fmtSet(preimage)}) = ${addEqStr}</span>`;
-      document.getElementById('footerTip').textContent = 'Click condition pills or values in ℝ to test additivity';
+      document.getElementById('footerTip').textContent = 'Click any condition on X in Column 1';
     }
 
     function render() {
-      document.querySelectorAll('#modeTabs .tab').forEach((t) => {
+      document.querySelectorAll('#modeTabs .tab[data-mode]').forEach((t) => {
         t.classList.toggle('active', t.dataset.mode === mode);
       });
       renderSubbar();
       if (mode === '1.1') render11();
+      else if (mode === '1.1d') render11d();
       else if (mode === '1.2') render12();
       else if (mode === '1.3') render13();
       else render21();
     }
 
-    document.querySelectorAll('#modeTabs .tab').forEach((t) => {
-      t.onclick = () => { mode = t.dataset.mode; render(); };
+    document.querySelectorAll('#modeTabs .tab[data-mode]').forEach((t) => {
+      t.onclick = () => {
+        if (t.dataset.mode) {
+          mode = t.dataset.mode;
+          render();
+        }
+      };
     });
 
     render();

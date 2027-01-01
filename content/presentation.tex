@@ -5,9 +5,11 @@
 \theme{light}
 \begin{slide}[id=s1, title={Mathematical Proof of the Central Limit Theorem}, bg=#ffffff]
   \img[id=s1-logo, x=43, y=9, w=14, h=25]{assets/m-lab-logo.jpg}
+  \img[id=s1-left-fig, x=11.5, y=68, w=22, h=23]{assets/title-skewed-double-hump.svg}
+  \img[id=s1-right-fig, x=66, y=67, w=22, h=23]{assets/title-normal-bell.svg}
   \text[id=s1-title, x=6, y=38.5, w=88, h=18, size=44, color=#0f172a, align=center, bold=true]{Mathematical Proof of the Central Limit Theorem}
   \text[id=s1-sub, x=10, y=58, w=80, h=9, size=21, color=#475569, align=center]{From Random Experiments \& Random Variables to Lévy's Continuity Theorem}
-  \eq[id=s1-eq, x=16, y=69, w=68, h=20, size=34, color=#1d4ed8]{\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
+  \eq[id=s1-eq, x=26, y=69, w=48, h=20, size=32, color=#1d4ed8]{\boxed{\frac{S_n - n\mu}{\sigma\sqrt{n}} \xrightarrow{\;d\;} \mathcal{N}(0, 1)}}
   \text[id=s1-disclaimer, x=8, y=92, w=84, h=5, size=11, color=#0f172a, align=center]{\textit{AI Disclaimer: Portions of these slides, interactive visualizations, and formatting were created with AI assistance and reviewed by the presenter.}}
 \end{slide}
 
@@ -68,21 +70,14 @@
   \end{animations}
 \end{slide}
 
-\begin{slide}[id=s5w, title={Interactive: Sample Space (Ω) & Set Properties}, bg=#ffffff]
-  \text[id=s5w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Sample Space ($\Omega$) \& Set Properties}
+\begin{slide}[id=s5w, title={Interactive: Sample Space (Ω) — 2 Coin Tosses}, bg=#ffffff]
+  \text[id=s5w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Sample Space ($\Omega$) — 2 Coin Tosses}
   \widget[id=s5w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.1}
 \end{slide}
 
-\subsection{Event Space}
-\begin{slide}[id=s10_full, title={Constructing the Event Space (F = 2^Ω) — Binary Selection}, bg=#ffffff]
-  \text[id=s10f-title, x=5, y=3, w=90, h=7, size=27, color=#0f172a, bold=true]{Constructing the Event Space ($\mathcal{F} = 2^\Omega$) — Binary Selection}
-  \img[id=s10f-fig, x=4, y=11, w=92, h=66]{assets/event-space-binary-table.svg}
-  \text[id=s10f-ax, x=5, y=79, w=90, h=14, size=15, color=#065f46, bg=#ecfdf5]{\textbf{Why $\mathcal{F} = 2^\Omega$ is a $\sigma$-Algebra:} \textbf{(1)} $\Omega, \emptyset \in \mathcal{F}$ (all $1$s and all $0$s), \textbf{(2)} closed under complements (flipping every bit $0 \leftrightarrow 1$ gives $A^c \in \mathcal{F}$), and \textbf{(3)} closed under unions (bitwise OR of rows gives $A \cup B \in \mathcal{F}$).}
-
-  \begin{animations}
-    \anim[id=a1, target=s10f-fig, effect=fade-in-up, trigger=on-click, duration=500]
-    \anim[id=a2, target=s10f-ax, effect=fade-in-up, trigger=on-click, duration=450]
-  \end{animations}
+\begin{slide}[id=s5wd, title={Interactive: Sample Space (Ω) — Rolling 1 Fair Die}, bg=#ffffff]
+  \text[id=s5wd-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Sample Space ($\Omega$) — Rolling 1 Fair Die}
+  \widget[id=s5wd-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.1d}
 \end{slide}
 
 \begin{slide}[id=s10, title={Events in F — Selecting A, A^c, B, B^c}, bg=#ffffff]
@@ -230,12 +225,12 @@
 
 \begin{slide}[id=s3w, title={Interactive: Random Variable (X : Ω → R)}, bg=#ffffff]
   \text[id=s3w-title, x=5, y=4, w=90, h=9, size=26, color=#0f172a, bold=true]{Interactive: Random Variable ($X : \Omega \to \mathbb{R}$)}
-  \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=2.1}
+  \widget[id=s3w-widget, x=4, y=14, w=92, h=82]{widget/probability-set-explorer.html?mode=1.4}
 \end{slide}
 
 \section{Describing Random Variables}
 
-\subsection{Discrete vs. Continuous (PMF & PDF)}
+\subsection{Discrete vs. Continuous (PMF, PDF & CDF)}
 \begin{slide}[id=s2_dvc, title={Discrete vs. Continuous Random Variables}, bg=#ffffff, layout=flow]
   \text[id=s2_dvc-title, size=28, color=#0f172a, bold=true]{Discrete vs. Continuous Random Variables}
   \text[id=s2_dvc-intro, size=16.5, color=#1e293b]{Discrete and continuous random variables are two representations of the \textbf{same probability framework} — only how probability mass is distributed differs:}
@@ -439,26 +434,6 @@
   \begin{animations}
     \anim[id=a1, target=s3b0v-eq, effect=morph, trigger=on-click, duration=750]
     \anim[id=a2, target=s3b0v-hint, effect=morph, trigger=with-previous, duration=400]
-  \end{animations}
-\end{slide}
-
-\subsection{Moments}
-\begin{slide}[id=s2_mom, title={Moments of a Random Variable (E[X^k])}, bg=#ffffff, layout=flow]
-  \text[id=s2_mom-title, size=28, color=#0f172a, bold=true]{Moments of a Random Variable ($\mathbf{E}[X^k]$)}
-  \begin{columns}[id=s2_mom-cols, gap=2]
-    \begin{column}[w=49]
-      \text[id=s2_mom-raw, size=15.5, color=#1e293b, bg=#eff6ff]{\textbf{$k$-th Raw Moment (about $0$):} $$\boxed{m_k = \mathbf{E}[X^k]}$$ • Discrete: $\sum_x x^k\,p_X(x)$ \\ • Continuous: $\int_{-\infty}^{\infty} x^k\,f_X(x)\,dx$ \\ • $k=1$: mean $\mu = \mathbf{E}[X]$ \\ • $k=2$: second moment $\mathbf{E}[X^2]$}
-    \end{column}
-    \begin{column}[w=49]
-      \text[id=s2_mom-cent, size=15.5, color=#1e293b, bg=#f8fafc]{\textbf{$k$-th Central Moment (about $\mu$):} $$\boxed{\mu_k = \mathbf{E}\big[(X - \mu)^k\big]}$$ • $k=1$: $\mathbf{E}[X - \mu] = 0$ \\ • $k=2$: variance $\sigma^2 = \operatorname{Var}(X)$ \\ • $k=3$: controls \textbf{skewness} (asymmetry) \\ • $k=4$: controls \textbf{kurtosis} (tail weight)}
-    \end{column}
-  \end{columns}
-  \text[id=s2_mom-clt, size=15.5, color=#065f46, bg=#ecfdf5]{\textbf{Why Moments Matter for the CLT:} In our CLT proof, the Taylor expansion of the characteristic function $\varphi_Y(u) = \mathbf{E}[e^{iuY}]$ around $u = 0$ has derivatives given directly by the \textbf{moments} $\varphi_Y^{(k)}(0) = i^k \mathbf{E}[Y^k]$!}
-
-  \begin{animations}
-    \anim[id=a1, target=s2_mom-raw, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a2, target=s2_mom-cent, effect=fade-in-up, trigger=on-click, duration=450]
-    \anim[id=a3, target=s2_mom-clt, effect=fade-in-up, trigger=on-click, duration=500]
   \end{animations}
 \end{slide}
 
@@ -1083,6 +1058,7 @@
   \end{animations}
 \end{slide}
 
+\subsection{Variance of a Sum & Covariance}
 \begin{slide}[id=s3ba, title={Equation: Variance of a Sum (Var(X + Y))}, bg=#ffffff]
   \text[id=s3ba-title, x=5, y=4, w=90, h=8, size=27, color=#0f172a, bold=true]{Equation: Variance of a Sum ($\operatorname{Var}(X + Y)$)}
   \text[id=s3ba-sub, x=5, y=13, w=90, h=9, size=17, color=#475569]{Starting from $\operatorname{Var}(Z) = \mathbf{E}[Z^2] - (\mathbf{E}[Z])^2$, substitute $Z = X + Y$, then expand and collect the $X$, $Y$, and cross terms:}
@@ -1634,6 +1610,7 @@
 
 \section{Characteristic Functions & Fourier Domain}
 
+\subsection{Characteristic Function & Fourier Transform}
 \begin{slide}[id=s6, title={Characteristic Function as Fourier Transform}, bg=#ffffff]
   \text[id=s6-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Characteristic Function as Fourier Transform}
   \text[id=s6-def-t, x=6, y=16, w=88.5, h=8, size=19, color=#1e293b]{For any random variable $X$, its \textbf{characteristic function} is the \textbf{Fourier transform} of its PDF $f_X(x)$:}
@@ -1765,6 +1742,7 @@
   \widget[id=s6c-widget, x=4, y=14, w=92, h=82]{widget/cf-explorer.html}
 \end{slide}
 
+\subsection{IID Characteristic Functions & Taylor Intuition}
 \begin{slide}[id=s6e, title={Interactive: Adding i.i.d. RVs — PDF & CF vs n}, bg=#ffffff]
   \text[id=s6e-title, x=5, y=4, w=90, h=9, size=27, color=#0f172a, bold=true]{Interactive: Adding i.i.d. RVs — PDF \& CF vs $n$}
   \widget[id=s6e-widget, x=4, y=14, w=92, h=82]{widget/iid-cf-explorer.html}
@@ -1775,8 +1753,9 @@
   \widget[id=s6f-widget, x=4, y=14, w=92, h=82]{widget/gaussian-log-taylor.html}
 \end{slide}
 
-\section{Central Limit Theorem & Standardization}
+\section{Central Limit Theorem & Proof}
 
+\subsection{Statement & Standardization}
 \begin{slide}[id=s4, title={CLT Statement & Standardization}, bg=#ffffff]
   \text[id=s4-title, x=6, y=7, w=88, h=11, size=34, color=#0f172a, bold=true]{CLT Statement \& Standardization}
   \text[id=s4-hyp, x=6, y=21, w=88, h=15, size=21, color=#1e293b]{\textbf{Setup:} Repeat the experiment independently $n$ times to obtain i.i.d. random variables $X_1, X_2, \dots, X_n$ with $\mathbf{E}[X_i] = \mu$ and $0 < \operatorname{Var}(X_i) = \sigma^2 < \infty$.}
@@ -1793,8 +1772,7 @@
   \end{animations}
 \end{slide}
 
-\section{Proof via Characteristic Functions & Taylor Expansion}
-
+\subsection{Proof via Characteristic Functions & Taylor Expansion}
 \begin{slide}[id=s9m, title={Equation: Characteristic Function & Logarithm}, bg=#ffffff, layout=flow]
   \text[id=s9m-title, size=30, color=#0f172a, bold=true]{Equation: Characteristic Function \& Logarithm}
   \vspace[id=s9m-v1, h=2]
@@ -2225,8 +2203,7 @@
   \end{animations}
 \end{slide}
 
-\section{Lévy's Continuity Theorem & General CLT}
-
+\subsection{Lévy's Continuity Theorem & General CLT}
 \begin{slide}[id=s9a, title={Pointwise Convergence of Characteristic Functions}, bg=#ffffff, layout=flow]
   \text[id=s9a-title, size=30, color=#0f172a, bold=true]{Pointwise Convergence of Characteristic Functions}
   \text[id=s9a-have, size=18, color=#1e293b]{\textbf{Result from Slide 5.11:} For $Z_n = \frac{1}{\sqrt{n}}\sum_{k=1}^n Y_k$, we derived:}
@@ -2300,8 +2277,9 @@
   \end{animations}
 \end{slide}
 
-\section{Engineering Application: Sample Size & Confidence Intervals}
+\section{Engineering Applications}
 
+\subsection{Sampling Distribution of the Mean}
 \begin{slide}[id=s18a, title={How Many Samples Sizes Are Enough?}, bg=#ffffff, layout=flow]
   \text[id=s18a-title, size=30, color=#0f172a, bold=true]{How Many Samples Sizes Are Enough?}
   \vspace[id=s18a-v1, h=1]
@@ -2354,6 +2332,7 @@
   \widget[id=s18bw-widget, x=4, y=14, w=92, h=82]{widget/sample-mean-simulator.html}
 \end{slide}
 
+\subsection{Confidence Intervals & Sample Size}
 \begin{slide}[id=s18c0, title={From Estimation Error to Confidence Level}, bg=#ffffff, layout=flow]
   \text[id=s18c0-title, size=29, color=#0f172a, bold=true]{From Estimation Error to Confidence Level}
   \text[id=s18c0-s1, size=17, color=#1e293b, bg=#f8fafc]{\textbf{1. Define the estimation goal:} Estimate the population mean $\mu$ using $\bar{X}_n$ while keeping the error within a tolerance $\varepsilon$: $\;\mathbf{P}(|\bar{X}_n - \mu| \le \varepsilon)$.}

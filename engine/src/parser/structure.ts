@@ -18,15 +18,16 @@ function buildSectionIntroElements(sec: SectionSummary, theme: 'light' | 'dark')
   const kickerColor = isDark ? '#60a5fa' : '#2563eb';
   const cardBg = isDark ? '#1e293b' : '#f8fafc';
   const bodyColor = isDark ? '#e2e8f0' : '#334155';
+  const manySubs = sec.subsections.length >= 5;
 
   const els: SlideElement[] = [
     {
       id: `sec-${sec.num}-kicker`,
       type: 'text',
       x: 8,
-      y: 22,
+      y: manySubs ? 14 : 20,
       w: 84,
-      h: 8,
+      h: 7,
       content: `SECTION ${sec.num}`,
       fontSize: 18,
       color: kickerColor,
@@ -37,11 +38,11 @@ function buildSectionIntroElements(sec: SectionSummary, theme: 'light' | 'dark')
       id: `sec-${sec.num}-title`,
       type: 'text',
       x: 6,
-      y: 31,
+      y: manySubs ? 22 : 28,
       w: 88,
-      h: 18,
+      h: manySubs ? 15 : 17,
       content: escapeLatexText(sec.title),
-      fontSize: 40,
+      fontSize: manySubs ? 36 : 40,
       color: titleColor,
       align: 'center',
       bold: true,
@@ -52,15 +53,19 @@ function buildSectionIntroElements(sec: SectionSummary, theme: 'light' | 'dark')
     const lines = sec.subsections.map(
       (sub) => `\\textbf{${sec.num}.${sub.num}} \\quad ${escapeLatexText(sub.title)}`
     );
+    const boxY = manySubs ? 41 : 49;
+    const boxH = manySubs
+      ? Math.min(48, 8 + sec.subsections.length * 6.4)
+      : Math.min(40, 10 + sec.subsections.length * 7.2);
     els.push({
       id: `sec-${sec.num}-outline`,
       type: 'text',
-      x: 16,
-      y: 53,
-      w: 68,
-      h: Math.min(36, 10 + sec.subsections.length * 6.5),
+      x: manySubs ? 13 : 16,
+      y: boxY,
+      w: manySubs ? 74 : 68,
+      h: boxH,
       content: lines.join(' \\\\ '),
-      fontSize: 18,
+      fontSize: manySubs ? 16 : 18,
       color: bodyColor,
       bg: cardBg,
       align: 'left',
@@ -134,8 +139,8 @@ function buildTocElements(
   const rowsPerCol = useTwoCols ? Math.max(leftCount, sections.length - leftCount) : sections.length;
   const topY = 15;
   const availH = 80;
-  const gapY = 2.2;
-  const cardH = Math.min(22, (availH - gapY * (rowsPerCol - 1)) / Math.max(1, rowsPerCol));
+  const gapY = 2.4;
+  const cardH = Math.min(25, (availH - gapY * (rowsPerCol - 1)) / Math.max(1, rowsPerCol));
 
   sections.forEach((sec, idx) => {
     const isRight = useTwoCols && idx >= leftCount;
@@ -154,6 +159,9 @@ function buildTocElements(
       body += ` \\\\ \\textit{${sec.visibleSlideIndices.length} slide${sec.visibleSlideIndices.length === 1 ? '' : 's'}}`;
     }
 
+    const fontSize =
+      sec.subsections.length >= 5 ? 13 : rowsPerCol >= 4 ? 14 : 15;
+
     els.push({
       id: `toc-s${sec.num}`,
       type: 'text',
@@ -162,7 +170,7 @@ function buildTocElements(
       w,
       h: cardH,
       content: body,
-      fontSize: rowsPerCol >= 4 ? 14 : 16,
+      fontSize,
       color: textColor,
       bg: cardBgs[row % cardBgs.length],
       align: 'left',

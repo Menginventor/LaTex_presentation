@@ -1375,6 +1375,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             </div>
           ) : (
             <iframe
+              key={`${element.id}-${element.content}`}
               className="widget-iframe"
               src={resolveWidgetUrl(element.content)}
               title={element.id}
