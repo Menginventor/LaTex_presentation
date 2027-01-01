@@ -1536,8 +1536,8 @@
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\boxed{\sum_{i=1}^n}}\m{sd}{\sigma_{S_n}} \m{eq}{=} &\,\sqrt{\m{n}{n}}\,\m{sigx}{\sigma_X} \\[28pt]
-      &\vphantom{\sum_x}
+      \vphantom{\sum_{i=1}^n}\fcolorbox{transparent}{transparent}{$\displaystyle \m{sd}{\sigma_{S_n}} \mathrel{\m{eq}{=}} \sqrt{\m{n}{n}}\,\m{sigx}{\sigma_X}$} \\[28pt]
+      \vphantom{\sum_x}
     \end{aligned}
     \morphauto
     \begin{aligned}
@@ -1620,9 +1620,9 @@
 
 \begin{slide}[id=s3d, title={Convolution Formula & Bridge to CLT}, bg=#ffffff]
   \text[id=s3d-title, x=6, y=5, w=88, h=10, size=32, color=#0f172a, bold=true]{Convolution Formula \& Bridge to CLT}
-  \text[id=s3d-intro, x=6, y=16, w=88, h=8, size=19, color=#065f46]{\textbf{Easy — Mean \& Variance:} For independent $X$ and $Y$, mean and variance simply add:}
+  \text[id=s3d-intro, x=6, y=16, w=88, h=8, size=19, color=#065f46]{\textbf{Easy Part — Mean \& Variance:} For independent $X$ and $Y$, mean and variance simply add:}
   \eq[id=s3d-mom, x=6, y=24.5, w=88, h=13, size=24, color=#1d4ed8, bg=#eff6ff]{\mathbf{E}[X + Y] = \mathbf{E}[X] + \mathbf{E}[Y], \qquad \operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)}
-  \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Hard — Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}}
+  \text[id=s3d-conv, x=6, y=40.5, w=88, h=28, size=18.5, color=#1e293b, bg=#f8fafc]{\textbf{Difficult Part— Actual Distribution (PMF / PDF):} Knowing $\mu$ and $\sigma^2$ does \textit{not} give the shape — finding the actual distribution requires \textbf{convolution}}
   \text[id=s3d-bridge, x=6, y=71.5, w=88, h=19, size=18.5, color=#b45309, bg=#fffbeb]{\textbf{Bridge to CLT:} Computing the actual PDF of $S_n = X_1 + \dots + X_n$ directly requires an \textbf{$n$-fold convolution} $f_X * f_X * \dots * f_X$. Instead, characteristic functions turn convolution into simple \textbf{multiplication}!}
 
   \begin{animations}
