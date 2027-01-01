@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ClipboardPaste,
   Cloud,
   Code2,
   Columns2,
+  Copy,
+  CopyPlus,
   Download,
   Image as ImageIcon,
   Layers,
@@ -11,7 +14,10 @@ import {
   PlayCircle,
   Redo2,
   Save,
+  Scissors,
   Sigma,
+  TextSelect,
+  Trash2,
   Undo2,
   Upload,
 } from 'lucide-react';
@@ -43,6 +49,7 @@ import { SlideSidebar } from './components/SlideSidebar';
 import { SlideCanvas } from './components/SlideCanvas';
 import { PropertiesPanel } from './components/PropertiesPanel';
 import { AnimationPanel } from './components/AnimationPanel';
+import { ContextMenu, type ContextMenuEntry, type ContextMenuState } from './components/ContextMenu';
 import { CodeEditorPanel } from './components/CodeEditorPanel';
 import { PresenterMode } from './components/PresenterMode';
 import { EquationEditorModal } from './components/EquationEditorModal';
@@ -123,19 +130,121 @@ export const App: React.FC = () => {
 
   const importInputRef = useRef<HTMLInputElement>(null);
 
+  interface ElementClipboardData {
+    element: SlideElement;
+    animations: AnimationStep[];
+    sourceSlideId: string;
+  }
+  const [elementClipboard, setElementClipboard] = useState<ElementClipboardData | null>(null);
+  const elementClipboardRef = useRef<ElementClipboardData | null>(null);
+  elementClipboardRef.current = elementClipboard;
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const deckRef = useRef<PresentationDeck | null>(null);
+  deckRef.current = deck;
+  const isPresentingRef = useRef<boolean>(false);
+  isPresentingRef.current = isPresenting;
+
   const showToast = useCallback((msg: string) => {
     setSaveMessage(msg);
     setTimeout(() => setSaveMessage(''), 2600);
   }, []);
 
-  // Disable default browser right-click context menu across the presentation app
-  useEffect(() => {
-    const onContextMenu = (e: MouseEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener('contextmenu', onContextMenu);
-    return () => window.removeEventListener('contextmenu', onContextMenu);
+  const isTextInputElement = (
+    el: HTMLElement | null
+  ): el is HTMLInputElement | HTMLTextAreaElement => {
+    if (!el) return false;
+    if (el.tagName === 'TEXTAREA') return true;
+    if (el.tagName === 'INPUT') {
+      const t = ((el as HTMLInputElement).type || 'text').toLowerCase();
+      return ['text', 'search', 'url', 'tel', 'password', 'email', 'number'].includes(t);
+    }
+    return false;
+  };
+
+  const replaceInputText = (
+    el: HTMLInputElement | HTMLTextAreaElement,
+    replacement: string,
+    start: number,
+    end: number
+  ) => {
+    el.focus();
+    const nextVal = el.value.slice(0, start) + replacement + el.value.slice(end);
+    const proto =
+      el instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
+    const nativeSetter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+    if (nativeSetter) {
+      nativeSetter.call(el, nextVal);
+    } else {
+      el.value = nextVal;
+    }
+    const cursor = start + replacement.length;
+    try {
+      el.setSelectionRange(cursor, cursor);
+    } catch {
+      // number inputs do not support setSelectionRange
+    }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  const writeClipboardText = useCallback(async (text: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // fallback below
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch {
+      return false;
+    }
   }, []);
+
+  const readClipboardText = useCallback(async (): Promise<string | null> => {
+    try {
+      if (navigator.clipboard?.readText) {
+        return await navigator.clipboard.readText();
+      }
+    } catch {
+      showToast('Clipboard access blocked — use Ctrl+V to paste');
+      return null;
+    }
+    showToast('Use Ctrl+V to paste');
+    return null;
+  }, [showToast]);
+
+  const copyElementById = useCallback(
+    (id: string) => {
+      const curDeck = deckRef.current;
+      if (!curDeck) return false;
+      const slide = curDeck.slides[activeSlideIndexRef.current] || curDeck.slides[0];
+      if (!slide) return false;
+      const orig = slide.elements.find((e) => e.id === id);
+      if (!orig) return false;
+      const relAnims = slide.animations
+        .filter((a) => a.targetId === id)
+        .map((a) => ({ ...a }));
+      setElementClipboard({
+        element: { ...orig },
+        animations: relAnims,
+        sourceSlideId: slide.id,
+      });
+      return true;
+    },
+    []
+  );
 
   // Load initial deck from content/presentation.tex
   useEffect(() => {
@@ -318,6 +427,89 @@ export const App: React.FC = () => {
           target.tagName === 'SELECT' ||
           target.isContentEditable);
 
+      if (!isEditingText && !equationModalId && !showDriveModal && deck && (e.ctrlKey || e.metaKey)) {
+        const k = e.key.toLowerCase();
+        const hasTextSel = Boolean(window.getSelection()?.toString());
+        if (k === 'c' && !hasTextSel && selectedElementId) {
+          e.preventDefault();
+          if (copyElementById(selectedElementId)) showToast('Copied element');
+          return;
+        }
+        if (k === 'x' && !hasTextSel && selectedElementId) {
+          e.preventDefault();
+          if (copyElementById(selectedElementId)) {
+            const slides = deck.slides.map((s, idx) => {
+              if (idx !== activeSlideIndex) return s;
+              const nextElements = s.elements.filter((el) => el.id !== selectedElementId);
+              return {
+                ...s,
+                title: deriveSlideTitle(nextElements),
+                elements: nextElements,
+                animations: s.animations.filter((a) => a.targetId !== selectedElementId),
+              };
+            });
+            commitDeck({ ...deck, slides });
+            setSelectedElementId(null);
+            showToast('Cut element');
+          }
+          return;
+        }
+        if (k === 'v' && elementClipboardRef.current) {
+          e.preventDefault();
+          const clip = elementClipboardRef.current;
+          const slide = deck.slides[activeSlideIndex];
+          if (slide) {
+            const newId = nextId('el', slide.elements.map((el) => el.id));
+            const offset = clip.sourceSlideId === slide.id ? 3 : 0;
+            const pastedEl: SlideElement = {
+              ...clip.element,
+              id: newId,
+              x: Math.min(88, clip.element.x + offset),
+              y: Math.min(88, clip.element.y + offset),
+            };
+            const existingAnimIds = slide.animations.map((a) => a.id);
+            const pastedAnims: AnimationStep[] = clip.animations.map((a) => {
+              const nextAnimId = nextId('a', existingAnimIds);
+              existingAnimIds.push(nextAnimId);
+              return { ...a, id: nextAnimId, targetId: newId };
+            });
+            const slides = deck.slides.map((s, idx) =>
+              idx === activeSlideIndex
+                ? {
+                    ...s,
+                    elements: [...s.elements, pastedEl],
+                    animations: [...s.animations, ...pastedAnims],
+                  }
+                : s
+            );
+            commitDeck({ ...deck, slides });
+            setSelectedElementId(newId);
+            showToast('Pasted element');
+          }
+          return;
+        }
+        if (k === 'd' && selectedElementId) {
+          e.preventDefault();
+          const slide = deck.slides[activeSlideIndex];
+          const orig = slide?.elements.find((el) => el.id === selectedElementId);
+          if (slide && orig) {
+            const newId = nextId('el', slide.elements.map((el) => el.id));
+            const copy: SlideElement = {
+              ...orig,
+              id: newId,
+              x: Math.min(88, orig.x + 3),
+              y: Math.min(88, orig.y + 3),
+            };
+            const slides = deck.slides.map((s, idx) =>
+              idx === activeSlideIndex ? { ...s, elements: [...s.elements, copy] } : s
+            );
+            commitDeck({ ...deck, slides });
+            setSelectedElementId(newId);
+          }
+          return;
+        }
+      }
+
       if (!isEditingText && (e.key === 'Delete' || e.key === 'Backspace') && selectedElementId && deck) {
         e.preventDefault();
         const slides = deck.slides.map((s, idx) => {
@@ -336,7 +528,297 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSave, handleUndo, handleRedo, isPresenting, equationModalId, showDriveModal, selectedElementId, deck, activeSlideIndex, commitDeck]);
+  }, [handleSave, handleUndo, handleRedo, isPresenting, equationModalId, showDriveModal, selectedElementId, deck, activeSlideIndex, commitDeck, copyElementById, showToast]);
+
+  // Custom app right-click menu (suppresses browser menu while keeping Cut / Copy / Paste)
+  useEffect(() => {
+    const pasteElementOnActiveSlide = () => {
+      const curDeck = deckRef.current;
+      const clip = elementClipboardRef.current;
+      if (!curDeck || !clip) return;
+      const idx = activeSlideIndexRef.current;
+      const slide = curDeck.slides[idx];
+      if (!slide) return;
+      const newId = nextId('el', slide.elements.map((el) => el.id));
+      const offset = clip.sourceSlideId === slide.id ? 3 : 0;
+      const pastedEl: SlideElement = {
+        ...clip.element,
+        id: newId,
+        x: Math.min(88, clip.element.x + offset),
+        y: Math.min(88, clip.element.y + offset),
+      };
+      const existingAnimIds = slide.animations.map((a) => a.id);
+      const pastedAnims: AnimationStep[] = clip.animations.map((a) => {
+        const nextAnimId = nextId('a', existingAnimIds);
+        existingAnimIds.push(nextAnimId);
+        return { ...a, id: nextAnimId, targetId: newId };
+      });
+      const slides = curDeck.slides.map((s, sIdx) =>
+        sIdx === idx
+          ? {
+              ...s,
+              elements: [...s.elements, pastedEl],
+              animations: [...s.animations, ...pastedAnims],
+            }
+          : s
+      );
+      commitDeck({ ...curDeck, slides });
+      setSelectedElementId(newId);
+      showToast('Pasted element');
+    };
+
+    const deleteElementById = (id: string) => {
+      const curDeck = deckRef.current;
+      if (!curDeck) return;
+      const idx = activeSlideIndexRef.current;
+      const slides = curDeck.slides.map((s, sIdx) => {
+        if (sIdx !== idx) return s;
+        const nextElements = s.elements.filter((el) => el.id !== id);
+        return {
+          ...s,
+          title: deriveSlideTitle(nextElements),
+          elements: nextElements,
+          animations: s.animations.filter((a) => a.targetId !== id),
+        };
+      });
+      commitDeck({ ...curDeck, slides });
+      setSelectedElementId((prev) => (prev === id ? null : prev));
+    };
+
+    const duplicateElementById = (id: string) => {
+      const curDeck = deckRef.current;
+      if (!curDeck) return;
+      const idx = activeSlideIndexRef.current;
+      const slide = curDeck.slides[idx];
+      const orig = slide?.elements.find((el) => el.id === id);
+      if (!slide || !orig) return;
+      const newId = nextId('el', slide.elements.map((el) => el.id));
+      const copy: SlideElement = {
+        ...orig,
+        id: newId,
+        x: Math.min(88, orig.x + 3),
+        y: Math.min(88, orig.y + 3),
+      };
+      const slides = curDeck.slides.map((s, sIdx) =>
+        sIdx === idx ? { ...s, elements: [...s.elements, copy] } : s
+      );
+      commitDeck({ ...curDeck, slides });
+      setSelectedElementId(newId);
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+
+      if (isPresentingRef.current) {
+        setContextMenu(null);
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+
+      // 1. Text inputs & textareas (Properties, .tex editor, Equation modal, inline editor)
+      if (isTextInputElement(target)) {
+        const el = target;
+        const start = el.selectionStart ?? 0;
+        const end = el.selectionEnd ?? 0;
+        const selectedText = el.value.slice(start, end);
+        const canEdit = !el.readOnly && !el.disabled;
+
+        const items: ContextMenuEntry[] = [
+          {
+            id: 'cut',
+            label: 'Cut',
+            shortcut: 'Ctrl+X',
+            icon: <Scissors size={14} />,
+            disabled: !selectedText || !canEdit,
+            onClick: () => {
+              writeClipboardText(selectedText);
+              replaceInputText(el, '', start, end);
+            },
+          },
+          {
+            id: 'copy',
+            label: 'Copy',
+            shortcut: 'Ctrl+C',
+            icon: <Copy size={14} />,
+            disabled: !selectedText,
+            onClick: () => {
+              writeClipboardText(selectedText);
+            },
+          },
+          {
+            id: 'paste',
+            label: 'Paste',
+            shortcut: 'Ctrl+V',
+            icon: <ClipboardPaste size={14} />,
+            disabled: !canEdit,
+            onClick: async () => {
+              const text = await readClipboardText();
+              if (text !== null) {
+                replaceInputText(el, text, start, end);
+              }
+            },
+          },
+          { type: 'separator', id: 'sep-text' },
+          {
+            id: 'select-all',
+            label: 'Select All',
+            shortcut: 'Ctrl+A',
+            icon: <TextSelect size={14} />,
+            disabled: el.value.length === 0,
+            onClick: () => {
+              el.focus();
+              el.select();
+            },
+          },
+        ];
+        setContextMenu({ x: e.clientX, y: e.clientY, items });
+        return;
+      }
+
+      // 2. ContentEditable elements
+      if (target?.isContentEditable) {
+        const selText = window.getSelection()?.toString() || '';
+        const items: ContextMenuEntry[] = [
+          {
+            id: 'cut',
+            label: 'Cut',
+            shortcut: 'Ctrl+X',
+            icon: <Scissors size={14} />,
+            disabled: !selText,
+            onClick: () => {
+              writeClipboardText(selText);
+              document.execCommand('delete');
+            },
+          },
+          {
+            id: 'copy',
+            label: 'Copy',
+            shortcut: 'Ctrl+C',
+            icon: <Copy size={14} />,
+            disabled: !selText,
+            onClick: () => {
+              writeClipboardText(selText);
+            },
+          },
+          {
+            id: 'paste',
+            label: 'Paste',
+            shortcut: 'Ctrl+V',
+            icon: <ClipboardPaste size={14} />,
+            onClick: async () => {
+              const text = await readClipboardText();
+              if (text !== null) {
+                document.execCommand('insertText', false, text);
+              }
+            },
+          },
+        ];
+        setContextMenu({ x: e.clientX, y: e.clientY, items });
+        return;
+      }
+
+      // 3. Slide element on canvas
+      const elNode = target?.closest('[data-element-id]') as HTMLElement | null;
+      if (elNode) {
+        const elId = elNode.getAttribute('data-element-id');
+        if (elId) {
+          setSelectedElementId(elId);
+          const hasClip = Boolean(elementClipboardRef.current);
+          const items: ContextMenuEntry[] = [
+            {
+              id: 'cut-el',
+              label: 'Cut',
+              shortcut: 'Ctrl+X',
+              icon: <Scissors size={14} />,
+              onClick: () => {
+                if (copyElementById(elId)) {
+                  deleteElementById(elId);
+                  showToast('Cut element');
+                }
+              },
+            },
+            {
+              id: 'copy-el',
+              label: 'Copy',
+              shortcut: 'Ctrl+C',
+              icon: <Copy size={14} />,
+              onClick: () => {
+                if (copyElementById(elId)) showToast('Copied element');
+              },
+            },
+            {
+              id: 'paste-el',
+              label: 'Paste',
+              shortcut: 'Ctrl+V',
+              icon: <ClipboardPaste size={14} />,
+              disabled: !hasClip,
+              onClick: pasteElementOnActiveSlide,
+            },
+            { type: 'separator', id: 'sep-el' },
+            {
+              id: 'dup-el',
+              label: 'Duplicate',
+              shortcut: 'Ctrl+D',
+              icon: <CopyPlus size={14} />,
+              onClick: () => duplicateElementById(elId),
+            },
+            {
+              id: 'del-el',
+              label: 'Delete',
+              shortcut: 'Del',
+              icon: <Trash2 size={14} />,
+              danger: true,
+              onClick: () => deleteElementById(elId),
+            },
+          ];
+          setContextMenu({ x: e.clientX, y: e.clientY, items });
+          return;
+        }
+      }
+
+      // 4. Empty slide canvas
+      if (target?.closest('[data-slide-canvas]')) {
+        const hasClip = Boolean(elementClipboardRef.current);
+        const items: ContextMenuEntry[] = [
+          {
+            id: 'paste-canvas',
+            label: 'Paste',
+            shortcut: 'Ctrl+V',
+            icon: <ClipboardPaste size={14} />,
+            disabled: !hasClip,
+            onClick: pasteElementOnActiveSlide,
+          },
+        ];
+        setContextMenu({ x: e.clientX, y: e.clientY, items });
+        return;
+      }
+
+      // 5. Any selected text elsewhere in the UI
+      const selectedText = window.getSelection()?.toString() || '';
+      if (selectedText) {
+        const items: ContextMenuEntry[] = [
+          {
+            id: 'copy-sel',
+            label: 'Copy',
+            shortcut: 'Ctrl+C',
+            icon: <Copy size={14} />,
+            onClick: () => {
+              writeClipboardText(selectedText);
+            },
+          },
+        ];
+        setContextMenu({ x: e.clientX, y: e.clientY, items });
+        return;
+      }
+
+      // Anywhere else: keep browser menu suppressed
+      setContextMenu(null);
+    };
+
+    window.addEventListener('contextmenu', onContextMenu);
+    return () => window.removeEventListener('contextmenu', onContextMenu);
+  }, [commitDeck, copyElementById, readClipboardText, showToast, writeClipboardText]);
 
   if (!deck) {
     return <div className="loading-screen">Loading LaTeX Presentation Studio…</div>;
@@ -997,6 +1479,8 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      <ContextMenu menu={contextMenu} onClose={() => setContextMenu(null)} />
     </div>
   );
 };

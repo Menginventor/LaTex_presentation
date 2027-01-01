@@ -155,14 +155,13 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   const prevMorphInnerHtmlRef = useRef<string>('');
   const prevMorphWasHiddenRef = useRef<boolean>(isMorphHidden);
 
-  /** Compute the true visual bounding box of a KaTeX token (including tall delimiters like \Bigg[). */
+  /** Compute the true visual bounding box of a KaTeX token (excluding KaTeX trailing .mspace / .strut wrappers). */
   const getVisualRect = (node: HTMLElement) => {
-    const base = node.getBoundingClientRect();
-    let left = base.left;
-    let top = base.top;
-    let right = base.right;
-    let bottom = base.bottom;
-    let hasVisual = base.width > 0.5 && base.height > 0.5;
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    let hasVisual = false;
 
     const descendants = node.querySelectorAll<HTMLElement>('*');
     descendants.forEach((child) => {
@@ -173,6 +172,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         child.classList.contains('nulldelimiter') ||
         child.classList.contains('mspace')
       ) {
+        return;
+      }
+      // Measure leaf visual elements (glyph spans, frac-line, svg paths, etc.) so wrapper
+      // boxes that include trailing .mspace don't inflate width or shift the visual center.
+      if (child.children.length > 0 && child.tagName.toLowerCase() !== 'svg') {
         return;
       }
       const r = child.getBoundingClientRect();
@@ -190,6 +194,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         if (r.bottom > bottom) bottom = r.bottom;
       }
     });
+
+    if (!hasVisual) {
+      const base = node.getBoundingClientRect();
+      return { left: base.left, top: base.top, width: base.width, height: base.height };
+    }
 
     return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
   };
@@ -717,6 +726,10 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             // Suppress small vertical baseline jitter when a taller symbol (e.g. fraction or \Bigg() ) appears in the equation
             const dy = !textChanged && Math.abs(rawDy) < 14 ? 0 : rawDy;
 
+            const isDistClone =
+              hasDistributedClones &&
+              Boolean(keyClass && !firstRects.has(keyClass) && keyClass.includes('__'));
+
             if (typeof node.animate === 'function' && textChanged) {
               // 2-Phase Symbol Morph (e.g. \prod_{k=1}^n -> exponent n):
               const totalMorphDur = hasEnteringTokens ? Math.round(dur * 1.65) : Math.round(dur * 1.05);
@@ -856,7 +869,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 easing: 'ease-in-out',
                 fill: 'both',
               });
-            } else if (typeof node.animate === 'function' && sizeChanged) {
+            } else if (typeof node.animate === 'function' && sizeChanged && !isDistClone) {
               // Use the EXACT same duration, delay, and easing as all neighbor tokens
               // so brackets shrink/grow and translate in 100% lockstep with text (nothing ever passes anything!)
               const sx = Math.max(0.75, Math.min(1.35, rawSx));
@@ -880,31 +893,30 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             } else if (typeof node.animate === 'function') {
               // Distributed clones (e.g. n__1, n__2, n__3) move into their open slots FIRST (0..52%),
               // hold briefly while original n & parentheses fade out, then re-adjust with all terms (58..100%)!
-              const isDistClone =
-                hasDistributedClones &&
-                Boolean(keyClass && !firstRects.has(keyClass) && keyClass.includes('__'));
-              const sx = Math.max(0.4, Math.min(2.6, rawSx));
-              const sy = Math.max(0.4, Math.min(2.6, rawSy));
+              const sx = sizeChanged ? Math.max(0.4, Math.min(2.6, rawSx)) : 1;
+              const sy = sizeChanged ? Math.max(0.4, Math.min(2.6, rawSy)) : 1;
+              const scaleStart = sizeChanged ? ` scale(${sx.toFixed(3)}, ${sy.toFixed(3)})` : '';
+              const scaleEnd = sizeChanged ? ' scale(1, 1)' : '';
               if (isDistClone) {
                 node.animate(
                   [
                     {
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)${scaleStart}`,
                       offset: 0,
                       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                     },
                     {
-                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
                       offset: 0.52,
                       easing: 'linear',
                     },
                     {
-                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px) scale(1, 1)`,
+                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
                       offset: 0.56,
                       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                     },
                     {
-                      transform: 'translate(0px, 0px) scale(1, 1)',
+                      transform: `translate(0px, 0px)${scaleEnd}`,
                       offset: 1,
                     },
                   ],
@@ -917,10 +929,10 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 node.animate(
                   [
                     {
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`,
+                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)${scaleStart}`,
                     },
                     {
-                      transform: 'translate(0px, 0px) scale(1, 1)',
+                      transform: `translate(0px, 0px)${scaleEnd}`,
                     },
                   ],
                   {
@@ -1039,6 +1051,25 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           }
         });
 
+        // Fade in newly appearing \boxed{...} borders smoothly instead of popping in abruptly
+        if (!prevInnerHtml.includes('fbox')) {
+          inner.querySelectorAll<HTMLElement>('.stretchy.fbox').forEach((fbox) => {
+            if (typeof fbox.animate === 'function') {
+              fbox.animate(
+                [
+                  { opacity: 0 },
+                  { opacity: 1 },
+                ],
+                {
+                  duration: Math.round(dur * 0.75),
+                  easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  fill: 'both',
+                }
+              );
+            }
+          });
+        }
+
         inner.offsetHeight;
 
         requestAnimationFrame(() => {
@@ -1136,6 +1167,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   return (
     <div
       key={renderState?.animKey ?? element.id}
+      data-element-id={element.id}
       className={`slide-element ${isFlowItem ? 'flow-item' : 'float-item'} ${animClass} ${
         isSelected ? 'selected' : ''
       } ${isEditorMode ? 'editable' : ''}`}
@@ -1274,6 +1306,15 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               src={resolveWidgetUrl(element.content)}
               title={element.id}
               onMouseDown={(e) => e.stopPropagation()}
+              onLoad={(e) => {
+                try {
+                  e.currentTarget.contentWindow?.addEventListener('contextmenu', (evt) => {
+                    evt.preventDefault();
+                  });
+                } catch {
+                  // ignore cross-origin iframes
+                }
+              }}
             />
           )}
         </div>

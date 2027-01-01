@@ -148,7 +148,8 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
   return (
     <div
       className="canvas-viewport"
-      onMouseDown={() => {
+      onMouseDown={(e) => {
+        if (e.button !== 0) return;
         setEditingTextId(null);
         onSelectElement(null);
       }}
@@ -156,6 +157,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({
       <div
         ref={stageRef}
         className="slide-stage"
+        data-slide-canvas="true"
         style={{ backgroundColor: slide.bg }}
       >
         <SlideStageContent

@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 335" width="920" height="335" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <rect width="920" height="335" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <!-- Top Sample Space header -->
+  <rect x="14" y="10" width="892" height="38" rx="8" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.2"/>
+  <text x="30" y="34" font-size="14" font-weight="700" fill="#1e3a8a">Sample Space  Ω = { HH, HT, TH, TT }</text>
+  <text x="892" y="34" text-anchor="end" font-size="13" font-weight="700" fill="#1d4ed8">Each outcome: 1 (include) or 0 (exclude)  →  2 × 2 × 2 × 2 = 2⁴ = 16 events</text>
+  <rect x="14" y="58" width="440" height="266" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="14" y="58" width="440" height="26" rx="8" fill="#f1f5f9"/>
+  <rect x="14" y="78" width="440" height="6" fill="#f1f5f9"/>
+  <line x1="14" y1="84" x2="454" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="36" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">#</text>
+  <text x="76" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">HH</text>
+  <text x="118" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">HT</text>
+  <text x="160" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">TH</text>
+  <text x="202" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">TT</text>
+  <text x="236" y="75" text-anchor="start" font-size="11.5" font-weight="700" fill="#475569">Event Subset (∈ 𝓕)</text>
+  <rect x="15" y="84" width="438" height="30" fill="#ecfdf5"/>
+  <text x="36" y="103" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">1</text>
+  <rect x="63" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="118" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="147" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="160" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="189" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="202" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="236" y="103" font-size="12.5" font-weight="800" fill="#065f46" font-family="Cambria Math, Georgia, serif">∅</text>
+  <rect x="15" y="114" width="438" height="30" fill="#f8fafc"/>
+  <line x1="14" y1="114" x2="454" y2="114" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="133" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">2</text>
+  <rect x="63" y="119" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="119" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="118" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="147" y="119" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="160" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="189" y="119" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="202" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="236" y="133" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{TT}</text>
+  <line x1="14" y1="144" x2="454" y2="144" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="163" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">3</text>
+  <rect x="63" y="149" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="149" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="118" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="147" y="149" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="160" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="189" y="149" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="202" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="236" y="163" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{TH}</text>
+  <rect x="15" y="174" width="438" height="30" fill="#f8fafc"/>
+  <line x1="14" y1="174" x2="454" y2="174" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="193" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">4</text>
+  <rect x="63" y="179" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="179" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="118" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="147" y="179" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="160" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="189" y="179" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="202" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="236" y="193" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{TH, TT}</text>
+  <line x1="14" y1="204" x2="454" y2="204" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="223" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">5</text>
+  <rect x="63" y="209" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="209" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="118" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="147" y="209" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="160" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="189" y="209" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="202" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="236" y="223" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HT}</text>
+  <rect x="15" y="234" width="438" height="30" fill="#f8fafc"/>
+  <line x1="14" y1="234" x2="454" y2="234" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="253" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">6</text>
+  <rect x="63" y="239" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="239" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="118" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="147" y="239" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="160" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="189" y="239" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="202" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="236" y="253" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HT, TT}</text>
+  <line x1="14" y1="264" x2="454" y2="264" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">7</text>
+  <rect x="63" y="269" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="269" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="118" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="147" y="269" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="160" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="189" y="269" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="202" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="236" y="283" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HT, TH}</text>
+  <rect x="15" y="294" width="438" height="30" fill="#f8fafc"/>
+  <line x1="14" y1="294" x2="454" y2="294" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="36" y="313" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">8</text>
+  <rect x="63" y="299" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="76" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="105" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="118" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="147" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="160" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="189" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="202" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="236" y="313" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HT, TH, TT}</text>
+  <rect x="466" y="58" width="440" height="266" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="466" y="58" width="440" height="26" rx="8" fill="#f1f5f9"/>
+  <rect x="466" y="78" width="440" height="6" fill="#f1f5f9"/>
+  <line x1="466" y1="84" x2="906" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="488" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">#</text>
+  <text x="528" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">HH</text>
+  <text x="570" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">HT</text>
+  <text x="612" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">TH</text>
+  <text x="654" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">TT</text>
+  <text x="688" y="75" text-anchor="start" font-size="11.5" font-weight="700" fill="#475569">Event Subset (∈ 𝓕)</text>
+  <text x="488" y="103" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">9</text>
+  <rect x="515" y="89" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="570" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="599" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="612" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="641" y="89" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="654" y="103" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="688" y="103" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH}</text>
+  <rect x="467" y="114" width="438" height="30" fill="#f8fafc"/>
+  <line x1="466" y1="114" x2="906" y2="114" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="133" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">10</text>
+  <rect x="515" y="119" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="119" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="570" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="599" y="119" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="612" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="641" y="119" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="654" y="133" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="688" y="133" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, TT}</text>
+  <line x1="466" y1="144" x2="906" y2="144" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="163" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">11</text>
+  <rect x="515" y="149" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="149" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="570" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="599" y="149" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="612" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="641" y="149" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="654" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="688" y="163" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, TH}</text>
+  <rect x="467" y="174" width="438" height="30" fill="#f8fafc"/>
+  <line x1="466" y1="174" x2="906" y2="174" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="193" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">12</text>
+  <rect x="515" y="179" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="179" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="570" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="599" y="179" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="612" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="641" y="179" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="654" y="193" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="688" y="193" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, TH, TT}</text>
+  <line x1="466" y1="204" x2="906" y2="204" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="223" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">13</text>
+  <rect x="515" y="209" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="209" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="570" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="599" y="209" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="612" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="641" y="209" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="654" y="223" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="688" y="223" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, HT}</text>
+  <rect x="467" y="234" width="438" height="30" fill="#f8fafc"/>
+  <line x1="466" y1="234" x2="906" y2="234" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="253" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">14</text>
+  <rect x="515" y="239" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="239" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="570" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="599" y="239" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="612" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <rect x="641" y="239" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="654" y="253" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="688" y="253" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, HT, TT}</text>
+  <line x1="466" y1="264" x2="906" y2="264" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="283" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">15</text>
+  <rect x="515" y="269" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="269" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="570" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="599" y="269" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="612" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="641" y="269" width="26" height="20" rx="5" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="654" y="283" text-anchor="middle" font-size="12" font-weight="800" fill="#94a3b8">0</text>
+  <text x="688" y="283" font-size="12.5" font-weight="600" fill="#0f172a" font-family="Cambria Math, Georgia, serif">{HH, HT, TH}</text>
+  <rect x="467" y="294" width="438" height="30" fill="#ecfdf5"/>
+  <line x1="466" y1="294" x2="906" y2="294" stroke="#e2e8f0" stroke-width="0.8"/>
+  <text x="488" y="313" text-anchor="middle" font-size="11.5" font-weight="600" fill="#64748b">16</text>
+  <rect x="515" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="528" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="557" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="570" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="599" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="612" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <rect x="641" y="299" width="26" height="20" rx="5" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+  <text x="654" y="313" text-anchor="middle" font-size="12" font-weight="800" fill="#1d4ed8">1</text>
+  <text x="688" y="313" font-size="12.5" font-weight="800" fill="#065f46" font-family="Cambria Math, Georgia, serif">Ω = {HH, HT, TH, TT}</text>
+</svg>

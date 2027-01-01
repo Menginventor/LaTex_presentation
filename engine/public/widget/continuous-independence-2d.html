@@ -164,6 +164,7 @@
   </div>
 
 <script>
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
 const scatterCanvas = document.getElementById('scatterCanvas');
 const sCtx = scatterCanvas.getContext('2d');
 const histCanvas = document.getElementById('histCanvas');

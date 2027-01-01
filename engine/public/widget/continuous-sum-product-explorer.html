@@ -44,6 +44,13 @@
   .btn:hover { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
   .btn.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
   .btn.prod.active { background: #d97706; border-color: #b45309; color: #ffffff; }
+  .slider-wrap { display: flex; align-items: center; gap: 7px; }
+  .slider-wrap input[type="range"] { width: 120px; accent-color: #2563eb; cursor: pointer; }
+  .n-val {
+    min-width: 26px; text-align: center; padding: 2px 6px; border-radius: 6px;
+    background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+    font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
   .divider { width: 1px; height: 22px; background: #cbd5e1; }
 
   .chart-wrap {
@@ -99,10 +106,10 @@
     <div class="divider"></div>
     <div class="grp">
       <span class="lbl">Count (n):</span>
-      <button class="btn" data-n="1">1</button>
-      <button class="btn active" data-n="2">2</button>
-      <button class="btn" data-n="3">3</button>
-      <button class="btn" data-n="4">4</button>
+      <div class="slider-wrap">
+        <input type="range" id="nSlider" min="1" max="30" step="1" value="2" />
+        <span class="n-val" id="nVal">2</span>
+      </div>
     </div>
     <div class="divider"></div>
     <div class="grp">
@@ -141,6 +148,7 @@
   </div>
 
 <script>
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
 let op = 'sum';
 let nVars = 2;
 let distKey = 'uniform';
@@ -193,6 +201,48 @@ function convolve(a, b, h) {
   return out;
 }
 
+// Fast n-fold self-convolution via binary exponentiation (instant up to n = 30)
+function convolvePower(base, n, h) {
+  if (n <= 1) return base;
+  let result = null;
+  let power = base;
+  let k = n;
+  while (k > 0) {
+    if (k & 1) {
+      result = result ? convolve(result, power, h) : power;
+    }
+    k >>= 1;
+    if (k > 0) {
+      power = convolve(power, power, h);
+    }
+  }
+  return result;
+}
+
+function fmtNum(v) {
+  if (!Number.isFinite(v)) return '∞';
+  const av = Math.abs(v);
+  if (av === 0) return '0.00';
+  if (av >= 1e5 || av < 1e-3) return v.toExponential(2);
+  if (av >= 1000) return v.toLocaleString('en-US', { maximumFractionDigits: 1 });
+  return v.toFixed(2);
+}
+
+function fmtTick(v) {
+  const av = Math.abs(v);
+  if (av === 0) return '0';
+  if (av >= 1e4 || av < 1e-2) return v.toExponential(1);
+  if (av >= 100) return Math.round(v).toString();
+  return v.toFixed(1);
+}
+
+function fmtYTick(v) {
+  if (v === 0) return '0';
+  if (v < 0.01) return v.toExponential(1);
+  if (v < 0.1) return v.toFixed(3);
+  return v.toFixed(2);
+}
+
 function computeExactPDF() {
   const b = BASE[distKey];
   const var1 = b.e2 - b.mu1 * b.mu1;
@@ -218,44 +268,56 @@ function computeExactPDF() {
   let xMin, xMax;
 
   if (op === 'sum') {
-    // Exact analytical Erlang for Exp(1) sum!
+    // Exact analytical Erlang in log-space for Exp(1) sum (works cleanly up to n = 30!)
     if (distKey === 'exp') {
-      const fact = [1, 1, 2, 6, 24][nVars - 1];
-      xMin = 0;
+      let logFact = 0;
+      for (let k = 2; k < nVars; k++) logFact += Math.log(k);
+      xMin = Math.max(0, nVars >= 6 ? mean - 4.2 * sd : 0);
       xMax = Math.max(6, mean + 4.2 * sd);
       const M = 360;
       for (let i = 0; i <= M; i++) {
         const x = xMin + (xMax - xMin) * (i / M);
-        const y = (Math.pow(x, nVars - 1) * Math.exp(-x)) / fact;
+        const y = x > 0
+          ? Math.exp((nVars - 1) * Math.log(x) - x - logFact)
+          : (nVars === 1 ? 1 : 0);
         pts.push([x, y]);
       }
       return { pts, xMin, xMax, mean, variance, sd, skew };
     }
 
-    // Exact numerical convolution on a fine grid for Uniform & Triangular
-    const M1 = 220;
+    // Exact numerical convolution via binary exponentiation for Uniform & Triangular
+    const M1 = nVars <= 6 ? 180 : nVars <= 15 ? 96 : 60;
     const h = (b.maxX - b.minX) / M1;
     const baseArr = new Float64Array(M1 + 1);
     for (let i = 0; i <= M1; i++) {
       baseArr[i] = b.pdf(b.minX + i * h);
     }
-    let cur = baseArr;
-    for (let k = 1; k < nVars; k++) {
-      cur = convolve(cur, baseArr, h);
-    }
+    const cur = convolvePower(baseArr, nVars, h);
     const startX = nVars * b.minX;
     const endX = nVars * b.maxX;
-    const pad = 0.25 * (endX - startX) * 0.35 + 0.15;
-    xMin = Math.max(0, startX - pad);
-    xMax = endX + pad;
-
-    pts.push([xMin, 0]);
-    pts.push([startX, cur[0]]);
-    for (let i = 0; i < cur.length; i++) {
-      pts.push([startX + i * h, cur[i]]);
+    if (nVars <= 3) {
+      const pad = 0.25 * (endX - startX) * 0.35 + 0.15;
+      xMin = Math.max(0, startX - pad);
+      xMax = endX + pad;
+    } else {
+      xMin = Math.max(0, mean - 4.2 * sd);
+      xMax = mean + 4.2 * sd;
     }
-    pts.push([endX, 0]);
-    pts.push([xMax, 0]);
+
+    const evalSum = (x) => {
+      if (x < startX || x > endX) return 0;
+      const idx = (x - startX) / h;
+      const i0 = Math.floor(idx);
+      const i1 = Math.min(cur.length - 1, i0 + 1);
+      const t = idx - i0;
+      return cur[i0] * (1 - t) + cur[i1] * t;
+    };
+
+    const M = 360;
+    for (let i = 0; i <= M; i++) {
+      const x = xMin + (xMax - xMin) * (i / M);
+      pts.push([x, evalSum(x)]);
+    }
     return { pts, xMin, xMax, mean, variance, sd, skew };
   } else {
     // Exact Product PDF via log-space convolution + Jacobian f_P(w) = (1/w) f_U(ln w)!
@@ -270,7 +332,9 @@ function computeExactPDF() {
       return { pts, xMin, xMax, mean, variance, sd, skew };
     }
 
-    const M1 = distKey === 'exp' ? 320 : 220;
+    const M1 = distKey === 'exp'
+      ? (nVars <= 6 ? 220 : nVars <= 15 ? 110 : 68)
+      : (nVars <= 6 ? 180 : nVars <= 15 ? 96 : 60);
     const h = (b.uMax - b.uMin) / M1;
     const g1 = new Float64Array(M1 + 1);
     for (let i = 0; i <= M1; i++) {
@@ -278,10 +342,7 @@ function computeExactPDF() {
       const eu = Math.exp(u);
       g1[i] = eu * b.pdf(eu);
     }
-    let cur = g1;
-    for (let k = 1; k < nVars; k++) {
-      cur = convolve(cur, g1, h);
-    }
+    const cur = convolvePower(g1, nVars, h);
     const uStart = nVars * b.uMin;
     const uEnd = nVars * b.uMax;
 
@@ -295,23 +356,24 @@ function computeExactPDF() {
       return cur[i0] * (1 - t) + cur[i1] * t;
     };
 
-    // Determine clean upper display bound (98.8% CDF quantile in log-space)
+    // Determine clean upper display bound (97.5% CDF quantile in log-space for crisp viewing up to n = 30)
     let cdf = 0;
-    let u99 = uEnd;
+    let uHi = uEnd;
+    const qTarget = nVars >= 10 ? 0.965 : 0.985;
     for (let i = 0; i < cur.length; i++) {
       cdf += cur[i] * h;
-      if (cdf >= 0.985) { u99 = uStart + i * h; break; }
+      if (cdf >= qTarget) { uHi = uStart + i * h; break; }
     }
     xMin = 0;
-    xMax = Math.max(mean + 2.2 * sd, Math.exp(u99));
-    // Cap extreme Exp(1)^4 right tail for clean viewing
-    if (distKey === 'exp') xMax = Math.min(xMax, 5.5 + nVars * 1.6);
+    xMax = Math.exp(uHi);
+    if (distKey === 'exp') xMax = Math.min(xMax, 5.5 + nVars * 1.4);
+    if (!Number.isFinite(xMax) || xMax <= 0) xMax = Math.max(1, mean);
 
     const M = 400;
     for (let i = 1; i <= M; i++) {
       const w = xMin + (xMax - xMin) * (i / M);
       const fw = evalFU(Math.log(w)) / w;
-      pts.push([w, fw]);
+      pts.push([w, Number.isFinite(fw) ? fw : 0]);
     }
     return { pts, xMin, xMax, mean, variance, sd, skew };
   }
@@ -323,11 +385,11 @@ function render() {
 
   document.getElementById('swMain').style.background = isSum ? '#2563eb' : '#d97706';
   document.getElementById('legMain').textContent = isSum ? `Exact Sum PDF (n = ${nVars})` : `Exact Product PDF (n = ${nVars})`;
-  document.getElementById('stMean').textContent = `μ = ${res.mean.toFixed(2)}`;
+  document.getElementById('stMean').textContent = `μ = ${fmtNum(res.mean)}`;
   document.getElementById('stMeanSub').textContent = isSum ? 'Additive: n · μ₁' : 'Multiplicative: (μ₁)ⁿ';
-  document.getElementById('stVar').textContent = `Var = ${res.variance.toFixed(2)}  (σ = ${res.sd.toFixed(2)})`;
+  document.getElementById('stVar').textContent = `Var = ${fmtNum(res.variance)}  (σ = ${fmtNum(res.sd)})`;
   document.getElementById('stVarSub').textContent = isSum ? 'Linear growth: n · σ₁²' : 'Grows multiplicatively with n';
-  document.getElementById('stSkew').textContent = `Skewness = ${res.skew >= 0 ? '+' : ''}${res.skew.toFixed(2)}`;
+  document.getElementById('stSkew').textContent = `Skewness = ${res.skew >= 0 ? '+' : ''}${fmtNum(res.skew)}`;
   document.getElementById('stSkewSub').textContent = isSum
     ? (Math.abs(res.skew) < 0.35 ? 'Nearly symmetric → approaching Gaussian!' : 'Becoming more symmetric as n increases')
     : 'Strongly right-skewed (log-normal-like)!';
@@ -371,7 +433,7 @@ function render() {
     ctx.moveTo(padL, yy);
     ctx.lineTo(W - padR, yy);
     ctx.stroke();
-    ctx.fillText(pv.toFixed(2), padL - 6, yy);
+    ctx.fillText(fmtYTick(pv), padL - 6, yy);
   }
 
   // Axis
@@ -392,7 +454,7 @@ function render() {
     ctx.moveTo(xx, baseY);
     ctx.lineTo(xx, baseY + 5);
     ctx.stroke();
-    ctx.fillText(xv.toFixed(1), xx, baseY + 7);
+    ctx.fillText(fmtTick(xv), xx, baseY + 7);
   }
 
   // Smooth filled PDF curve
@@ -459,12 +521,12 @@ document.querySelectorAll('[data-op]').forEach(btn => {
     render();
   });
 });
-document.querySelectorAll('[data-n]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    nVars = Number(btn.dataset.n);
-    document.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('active', b === btn));
-    render();
-  });
+const nSlider = document.getElementById('nSlider');
+const nValEl = document.getElementById('nVal');
+nSlider.addEventListener('input', () => {
+  nVars = Number(nSlider.value);
+  nValEl.textContent = String(nVars);
+  render();
 });
 document.querySelectorAll('[data-dist]').forEach(btn => {
   btn.addEventListener('click', () => {

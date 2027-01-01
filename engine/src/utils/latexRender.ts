@@ -152,7 +152,11 @@ export function renderEquationHtml(
       expr = expr.slice(2, -2).trim();
     } else if (expr.startsWith('$$') && expr.endsWith('$$') && expr.length >= 4) {
       expr = expr.slice(2, -2).trim();
-    } else if (!expr.startsWith('\\begin{') && /(?:^|[^\\])(?:\\\[|\\\()|\$\$|\$/.test(expr)) {
+    } else if (
+      !expr.startsWith('\\begin{') &&
+      !expr.includes('\\m{') &&
+      /(?:^|[^\\])(?:\\\[|\\\()|\$\$|\$/.test(expr)
+    ) {
       // Mixed text + math delimiters (e.g. "For:\n\[ ... \]") -> render as unified LaTeX block!
       // Note: ignore `\\[8pt]` row-spacing syntax (preceded by `\`) and raw `\begin{...}` environments.
       return renderRichTextHtml(expr);

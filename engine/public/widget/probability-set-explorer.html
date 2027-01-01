@@ -134,6 +134,7 @@
   </div>
 
   <script>
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
         e.preventDefault();
@@ -396,17 +397,19 @@
         </g>`;
       });
 
-      // Draw curved group-mapping arrows from selected outcomes in Ω -> exact cell in 𝓕!
+      h += cellNodes.join('');
+
+      // Draw curved group-mapping arrows on top of the grid cells (non-blocking for clicks)
       const arrowEndX = targetCellX - 3;
+      h += `<g style="pointer-events:none;">`;
       if (activeYs.length > 0) {
         activeYs.forEach((sy) => {
-          h += `<path d="M 168 ${sy} C 204 ${sy}, 206 ${targetCellY}, ${arrowEndX} ${targetCellY}" fill="none" stroke="${opColor}" stroke-width="2" stroke-opacity="0.82" marker-end="url(#${arrId})"/>`;
+          h += `<path d="M 168 ${sy} C 204 ${sy}, 206 ${targetCellY}, ${arrowEndX} ${targetCellY}" fill="none" stroke="${opColor}" stroke-width="2" stroke-opacity="0.88" marker-end="url(#${arrId})"/>`;
         });
       } else {
         h += `<path d="M 178 ${targetCellY} L ${arrowEndX} ${targetCellY}" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#${arrId})"/>`;
       }
-
-      h += cellNodes.join('');
+      h += `</g>`;
 
       svg.innerHTML = h;
       svg.querySelectorAll('[data-toggle]').forEach((el) => {

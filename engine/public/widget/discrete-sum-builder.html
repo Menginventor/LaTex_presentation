@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive: Building the Sum PMF of 2 Fair Dice</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 7px 12px;
+    gap: 7px;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 5px 10px;
+    flex-shrink: 0;
+  }
+  .grp { display: flex; align-items: center; gap: 6px; }
+  .lbl { font-size: 11.5px; font-weight: 700; color: #475569; }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 4px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.primary { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .btn.primary:hover:not(:disabled) { background: #1d4ed8; color: #ffffff; }
+  .btn.emerald { background: #059669; border-color: #047857; color: #ffffff; }
+  .btn.emerald:hover:not(:disabled) { background: #047857; color: #ffffff; }
+  .btn.speed.active { background: #0f172a; border-color: #0f172a; color: #ffffff; }
+  .counter-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    font-size: 11.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Main 3-tier stage */
+  .stage {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  /* Dashed trace SVG overlay */
+  .trace-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 30;
+    overflow: visible;
+  }
+
+  /* Tier 1: Marginal PMF rows */
+  .pmf-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .pmf-box {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 5px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pmf-box.x-box { border-color: #bfdbfe; background: #f8fbff; }
+  .pmf-box.y-box { border-color: #c4b5fd; background: #faf8ff; }
+  .pmf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .x-box .pmf-head { color: #1d4ed8; }
+  .y-box .pmf-head { color: #6d28d9; }
+  .pmf-sub { font-size: 10px; font-weight: 600; color: #64748b; }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .tile {
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    padding: 4px 2px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    cursor: pointer;
+  }
+  .tile-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+  }
+  .tile-bar-wrap {
+    width: 72%;
+    height: 4px;
+    border-radius: 3px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .tile-bar-x { height: 100%; width: 100%; background: #3b82f6; }
+  .tile-bar-y { height: 100%; width: 100%; background: #8b5cf6; }
+  .tile-prob {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+  }
+  .x-box .tile.active {
+    border-color: #2563eb;
+    background: #dbeafe;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+  }
+  .y-box .tile.active {
+    border-color: #7c3aed;
+    background: #ede9fe;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.25);
+  }
+  .tile.contrib {
+    border-color: #059669;
+    background: #d1fae5;
+  }
+
+  /* Tier 2: Dedicated Merge Zone (completely separate from Z's PMF plot) */
+  .merge-zone {
+    flex-shrink: 0;
+    height: 76px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 6px 16px;
+    position: relative;
+  }
+  .mz-label {
+    position: absolute;
+    left: 10px;
+    top: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #94a3b8;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .mz-slot {
+    min-width: 58px;
+    min-height: 48px;
+    border-radius: 8px;
+    border: 1.5px dashed #cbd5e1;
+    background: rgba(255, 255, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .mz-slot.slot-x { border-color: #93c5fd; }
+  .mz-slot.slot-y { border-color: #c4b5fd; }
+  .mz-slot-ph {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .mz-op {
+    font-size: 18px;
+    font-weight: 800;
+    color: #64748b;
+  }
+  .mz-result {
+    min-width: 176px;
+    height: 52px;
+    border-radius: 9px;
+    border: 1.5px dashed #fcd34d;
+    background: #fffbeb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    transition: border-style 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .mz-result.active {
+    border-style: solid;
+    border-color: #d97706;
+    box-shadow: 0 4px 14px rgba(217, 119, 6, 0.2);
+  }
+  .mz-res-add {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .mz-res-prob {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #047857;
+    line-height: 1.25;
+  }
+  .mz-res-empty {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+
+  /* Parked tile inside Merge Zone */
+  .parked-tile {
+    width: 100%;
+    height: 100%;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    padding: 4px 2px 3px;
+  }
+  .parked-tile.from-x {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+  }
+  .parked-tile.from-y {
+    background: #ede9fe;
+    border: 2px solid #7c3aed;
+  }
+
+  /* Tier 3: Bottom Stacked Sum PMF with Y-axis */
+  .pmf-result {
+    flex: 1 1 0;
+    min-height: 0;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 14px 7px 10px;
+    display: flex;
+    flex-direction: column;
+  }
+  .res-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    flex-shrink: 0;
+  }
+  .res-title { font-size: 12px; font-weight: 800; color: #0f172a; }
+  .res-meta { font-size: 11px; font-weight: 600; color: #64748b; }
+
+  .chart-body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .plot-row {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+  }
+  .y-axis {
+    width: 44px;
+    flex-shrink: 0;
+    position: relative;
+    border-right: 1.8px solid #334155;
+    margin-right: 6px;
+  }
+  .y-tick {
+    position: absolute;
+    right: 6px;
+    transform: translateY(50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .y-tick::after {
+    content: '';
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    width: 5px;
+    height: 1.5px;
+    background: #475569;
+    transform: translateY(-50%);
+  }
+  .y-axis-title {
+    position: absolute;
+    left: 0;
+    top: -13px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #334155;
+  }
+
+  .plot-area {
+    flex: 1 1 0;
+    min-width: 0;
+    position: relative;
+    border-bottom: 1.8px solid #334155;
+    display: flex;
+    flex-direction: column;
+  }
+  .gridlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .gridline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e2e8f0;
+  }
+
+  .cols-grid {
+    position: relative;
+    z-index: 2;
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 8px;
+    align-items: end;
+    padding: 0 4px;
+  }
+  .sum-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    cursor: pointer;
+    border-radius: 5px 5px 0 0;
+    transition: background 0.14s ease;
+  }
+  .sum-col:hover { background: rgba(241, 245, 249, 0.7); }
+  .sum-col.selected { background: rgba(239, 246, 255, 0.85); }
+
+  .stack {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .block {
+    width: 100%;
+    height: calc(100% / 6);
+    padding: 1.5px 1px;
+    display: flex;
+  }
+  .block-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+    border: 1px solid #1d4ed8;
+    box-shadow: 0 1px 2px rgba(29, 78, 216, 0.16);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .block.latest .block-inner {
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    border-color: #b45309;
+    animation: blockPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .block.inspected .block-inner {
+    background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+    border-color: #047857;
+  }
+  @keyframes blockPop {
+    from { opacity: 0.25; transform: translateY(-6px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .x-axis-row {
+    display: flex;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+  .x-axis-spacer { width: 50px; flex-shrink: 0; }
+  .axis-labels {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .axis-lbl {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #334155;
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 1px 0;
+  }
+  .axis-lbl.selected { background: #dbeafe; color: #1d4ed8; }
+
+  /* Flying full-size tiles & dropping block */
+  .fly-tile {
+    position: absolute;
+    z-index: 42;
+    pointer-events: none;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5px;
+    padding: 4px 2px 3px;
+  }
+  .fly-tile.from-x {
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  }
+  .fly-tile.from-y {
+    background: #ede9fe;
+    border: 2px solid #7c3aed;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.28);
+  }
+  .fly-drop-block {
+    position: absolute;
+    z-index: 44;
+    pointer-events: none;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    border: 1.5px solid #b45309;
+    box-shadow: 0 6px 16px rgba(180, 83, 9, 0.3);
+  }
+</style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="grp">
+      <button class="btn primary" id="btnPlay">▶ Play</button>
+      <button class="btn" id="btnStep">+1 Pair</button>
+      <button class="btn emerald" id="btnAll">All 36</button>
+      <button class="btn" id="btnReset">Reset</button>
+    </div>
+    <div class="grp">
+      <span class="lbl">Speed:</span>
+      <button class="btn speed" data-speed="1900">Slow</button>
+      <button class="btn speed active" data-speed="1150">Normal</button>
+      <button class="btn speed" data-speed="300">Fast</button>
+    </div>
+    <div class="grp">
+      <span class="counter-pill" id="pairCount">0 / 36 pairs</span>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <svg class="trace-svg" id="traceSvg"></svg>
+
+    <!-- Tier 1: Marginal PMFs of X and Y -->
+    <div class="pmf-rows">
+      <div class="pmf-box x-box">
+        <div class="pmf-head">
+          <span>Die X — Possible Values &amp; PMF p<sub>X</sub>(x)</span>
+          <span class="pmf-sub">i.i.d. Fair Die</span>
+        </div>
+        <div class="tiles" id="tilesX"></div>
+      </div>
+      <div class="pmf-box y-box">
+        <div class="pmf-head">
+          <span>Die Y — Possible Values &amp; PMF p<sub>Y</sub>(y)</span>
+          <span class="pmf-sub">i.i.d. Fair Die</span>
+        </div>
+        <div class="tiles" id="tilesY"></div>
+      </div>
+    </div>
+
+    <!-- Tier 2: Dedicated Merge Zone -->
+    <div class="merge-zone" id="mergeZone">
+      <span class="mz-label">Combine Zone</span>
+      <div class="mz-slot slot-x" id="slotX"><span class="mz-slot-ph">X</span></div>
+      <span class="mz-op">+</span>
+      <div class="mz-slot slot-y" id="slotY"><span class="mz-slot-ph">Y</span></div>
+      <span class="mz-op">⇒</span>
+      <div class="mz-result" id="mzResult">
+        <span class="mz-res-empty">Z = X + Y &nbsp;|&nbsp; P = p<sub>X</sub> · p<sub>Y</sub></span>
+      </div>
+    </div>
+
+    <!-- Tier 3: Resulting Sum PMF with Y-axis -->
+    <div class="pmf-result" id="pmfResult">
+      <div class="res-head">
+        <span class="res-title">Resulting Sum PMF: Z = X + Y</span>
+        <span class="res-meta" id="resMeta">Click Play, +1 Pair, or any column z to inspect</span>
+      </div>
+
+      <div class="chart-body">
+        <div class="plot-row">
+          <div class="y-axis" id="yAxis">
+            <div class="y-axis-title">p<sub>Z</sub>(z)</div>
+          </div>
+          <div class="plot-area" id="plotArea">
+            <div class="gridlines" id="gridlines"></div>
+            <div class="cols-grid" id="colsGrid"></div>
+          </div>
+        </div>
+        <div class="x-axis-row">
+          <div class="x-axis-spacer"></div>
+          <div class="axis-labels" id="axisLabels"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+      e.preventDefault();
+      window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+    }
+  });
+
+  const PAIRS = [];
+  for (let x = 1; x <= 6; x++) {
+    for (let y = 1; y <= 6; y++) {
+      PAIRS.push({ x, y, z: x + y });
+    }
+  }
+
+  let stepIdx = 0;
+  let playing = false;
+  let timer = null;
+  let speedMs = 1150;
+  let inspectedZ = null;
+  let activeNodes = [];
+  let isAnimating = false;
+  let parkedXVal = null; // tracks which X value is currently parked in the merge zone
+  let parkedYVal = null;
+
+  const stageEl = document.getElementById('stage');
+  const traceSvg = document.getElementById('traceSvg');
+  const tilesXEl = document.getElementById('tilesX');
+  const tilesYEl = document.getElementById('tilesY');
+  const slotXEl = document.getElementById('slotX');
+  const slotYEl = document.getElementById('slotY');
+  const mzResultEl = document.getElementById('mzResult');
+  const colsGridEl = document.getElementById('colsGrid');
+  const axisLabelsEl = document.getElementById('axisLabels');
+  const yAxisEl = document.getElementById('yAxis');
+  const gridlinesEl = document.getElementById('gridlines');
+  const pairCountEl = document.getElementById('pairCount');
+  const resMetaEl = document.getElementById('resMeta');
+  const btnPlay = document.getElementById('btnPlay');
+  const btnStep = document.getElementById('btnStep');
+
+  // Build Y-axis ticks (0..6/36) and gridlines
+  for (let k = 0; k <= 6; k++) {
+    const pct = (k / 6) * 100;
+    const tick = document.createElement('div');
+    tick.className = 'y-tick';
+    tick.style.bottom = `${pct}%`;
+    tick.textContent = k === 0 ? '0' : `${k}/36`;
+    yAxisEl.appendChild(tick);
+
+    if (k > 0) {
+      const gl = document.createElement('div');
+      gl.className = 'gridline';
+      gl.style.bottom = `${pct}%`;
+      gridlinesEl.appendChild(gl);
+    }
+  }
+
+  // Build X and Y tiles
+  for (let v = 1; v <= 6; v++) {
+    tilesXEl.innerHTML += `
+      <div class="tile" id="tileX-${v}" data-axis="x" data-val="${v}">
+        <div class="tile-val">${v}</div>
+        <div class="tile-bar-wrap"><div class="tile-bar-x"></div></div>
+        <div class="tile-prob">1/6</div>
+      </div>`;
+    tilesYEl.innerHTML += `
+      <div class="tile" id="tileY-${v}" data-axis="y" data-val="${v}">
+        <div class="tile-val">${v}</div>
+        <div class="tile-bar-wrap"><div class="tile-bar-y"></div></div>
+        <div class="tile-prob">1/6</div>
+      </div>`;
+  }
+
+  // Build 11 sum columns (2..12)
+  for (let z = 2; z <= 12; z++) {
+    colsGridEl.innerHTML += `
+      <div class="sum-col" id="col-${z}" data-z="${z}">
+        <div class="stack" id="stack-${z}"></div>
+      </div>`;
+    axisLabelsEl.innerHTML += `<div class="axis-lbl" id="ax-${z}" data-z="${z}">${z}</div>`;
+  }
+
+  // Sync merge-zone slot dimensions to match exact original X / Y tile size
+  function syncSlotSizes() {
+    const sampleTile = document.getElementById('tileX-1');
+    if (!sampleTile) return;
+    const r = sampleTile.getBoundingClientRect();
+    if (r.width > 10 && r.height > 10) {
+      slotXEl.style.width = `${r.width}px`;
+      slotXEl.style.height = `${r.height}px`;
+      slotYEl.style.width = `${r.width}px`;
+      slotYEl.style.height = `${r.height}px`;
+    }
+  }
+
+  function clearTileHighlights() {
+    document.querySelectorAll('.tile').forEach((t) => t.classList.remove('active', 'contrib'));
+  }
+
+  function drawTraces(xVal, yVal) {
+    const stageRect = stageEl.getBoundingClientRect();
+    let svgHtml = '';
+
+    if (xVal !== null) {
+      const tX = document.getElementById(`tileX-${xVal}`);
+      if (tX) {
+        const rT = tX.getBoundingClientRect();
+        const rS = slotXEl.getBoundingClientRect();
+        const x1 = rT.left + rT.width / 2 - stageRect.left;
+        const y1 = rT.bottom - stageRect.top;
+        const x2 = rS.left + rS.width / 2 - stageRect.left;
+        const y2 = rS.top - stageRect.top;
+        const cy = (y1 + y2) / 2;
+        svgHtml += `
+          <path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"
+                fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.88"/>
+          <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#2563eb"/>`;
+      }
+    }
+
+    if (yVal !== null) {
+      const tY = document.getElementById(`tileY-${yVal}`);
+      if (tY) {
+        const rT = tY.getBoundingClientRect();
+        const rS = slotYEl.getBoundingClientRect();
+        const x1 = rT.left + rT.width / 2 - stageRect.left;
+        const y1 = rT.bottom - stageRect.top;
+        const x2 = rS.left + rS.width / 2 - stageRect.left;
+        const y2 = rS.top - stageRect.top;
+        const cy = (y1 + y2) / 2;
+        svgHtml += `
+          <path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${cy.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}"
+                fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.88"/>
+          <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="#7c3aed"/>`;
+      }
+    }
+
+    traceSvg.innerHTML = svgHtml;
+  }
+
+  function setParkedX(val) {
+    parkedXVal = val;
+    if (val === null) {
+      slotXEl.innerHTML = '<span class="mz-slot-ph">X</span>';
+    } else {
+      const src = document.getElementById(`tileX-${val}`);
+      slotXEl.innerHTML = `<div class="parked-tile from-x">${src ? src.innerHTML : val}</div>`;
+    }
+  }
+
+  function setParkedY(val) {
+    parkedYVal = val;
+    if (val === null) {
+      slotYEl.innerHTML = '<span class="mz-slot-ph">Y</span>';
+    } else {
+      const src = document.getElementById(`tileY-${val}`);
+      slotYEl.innerHTML = `<div class="parked-tile from-y">${src ? src.innerHTML : val}</div>`;
+    }
+  }
+
+  function setMergeResult(pair) {
+    if (!pair) {
+      mzResultEl.classList.remove('active');
+      mzResultEl.innerHTML = '<span class="mz-res-empty">Z = X + Y &nbsp;|&nbsp; P = p<sub>X</sub> · p<sub>Y</sub></span>';
+    } else {
+      mzResultEl.classList.add('active');
+      mzResultEl.innerHTML = `
+        <div class="mz-res-add">Z = ${pair.x} + ${pair.y} = ${pair.z}</div>
+        <div class="mz-res-prob">P = 1/6 × 1/6 = 1/36</div>`;
+    }
+  }
+
+  function clearActiveAnim() {
+    activeNodes.forEach((n) => n.remove());
+    activeNodes = [];
+    isAnimating = false;
+  }
+
+  function renderAll(animateLatest = false) {
+    syncSlotSizes();
+    pairCountEl.textContent = `${stepIdx} / 36 pairs`;
+    btnStep.disabled = stepIdx >= 36;
+
+    const buckets = {};
+    for (let z = 2; z <= 12; z++) buckets[z] = [];
+    for (let i = 0; i < stepIdx; i++) {
+      buckets[PAIRS[i].z].push({ ...PAIRS[i], isLatest: i === stepIdx - 1 });
+    }
+
+    for (let z = 2; z <= 12; z++) {
+      const list = buckets[z];
+      const stackEl = document.getElementById(`stack-${z}`);
+      const colEl = document.getElementById(`col-${z}`);
+      const axEl = document.getElementById(`ax-${z}`);
+
+      const isSel = inspectedZ === z;
+      colEl.classList.toggle('selected', isSel);
+      axEl.classList.toggle('selected', isSel);
+
+      stackEl.innerHTML = list
+        .map((item) => {
+          const cls = isSel
+            ? 'block inspected'
+            : (item.isLatest && animateLatest ? 'block latest' : 'block');
+          return `<div class="${cls}" title="(${item.x}, ${item.y}) → Z = ${item.z}"><div class="block-inner"></div></div>`;
+        })
+        .join('');
+    }
+
+    clearTileHighlights();
+
+    if (inspectedZ !== null) {
+      const contrib = buckets[inspectedZ];
+      contrib.forEach((p) => {
+        document.getElementById(`tileX-${p.x}`)?.classList.add('contrib');
+        document.getElementById(`tileY-${p.y}`)?.classList.add('contrib');
+      });
+      setParkedX(null);
+      setParkedY(null);
+      setMergeResult(null);
+      traceSvg.innerHTML = '';
+      resMetaEl.textContent = `Z = ${inspectedZ}: ${contrib.length} pair${contrib.length === 1 ? '' : 's'} stacked → pZ(${inspectedZ}) = ${contrib.length}/36`;
+    } else if (stepIdx > 0) {
+      const cur = PAIRS[stepIdx - 1];
+      document.getElementById(`tileX-${cur.x}`)?.classList.add('active');
+      document.getElementById(`tileY-${cur.y}`)?.classList.add('active');
+      setParkedX(cur.x);
+      setParkedY(cur.y);
+      setMergeResult(cur);
+      drawTraces(cur.x, cur.y);
+      resMetaEl.textContent = stepIdx === 36
+        ? 'All 36 pairs stacked — symmetric triangular PMF (mode at Z = 7, 6/36 = 1/6)'
+        : `Last stacked: X = ${cur.x}, Y = ${cur.y} → Z = ${cur.z} (+1/36)`;
+    } else {
+      setParkedX(null);
+      setParkedY(null);
+      setMergeResult(null);
+      traceSvg.innerHTML = '';
+      resMetaEl.textContent = 'Click Play, +1 Pair, or any column z to inspect';
+    }
+  }
+
+  function animatePair(pair, onDone) {
+    syncSlotSizes();
+    const tileX = document.getElementById(`tileX-${pair.x}`);
+    const tileY = document.getElementById(`tileY-${pair.y}`);
+    const targetCol = document.getElementById(`col-${pair.z}`);
+    const plotArea = document.getElementById('plotArea');
+    if (!tileX || !tileY || !targetCol || !plotArea) {
+      onDone();
+      return;
+    }
+
+    isAnimating = true;
+    const stageRect = stageEl.getBoundingClientRect();
+    const rx = tileX.getBoundingClientRect();
+    const ry = tileY.getBoundingClientRect();
+    const rSlotX = slotXEl.getBoundingClientRect();
+    const rSlotY = slotYEl.getBoundingClientRect();
+    const rRes = mzResultEl.getBoundingClientRect();
+    const rc = targetCol.getBoundingClientRect();
+    const rp = plotArea.getBoundingClientRect();
+
+    const needMoveX = parkedXVal !== pair.x;
+
+    // Clear Y slot (and X slot only if X changed)
+    if (needMoveX) setParkedX(null);
+    setParkedY(null);
+    setMergeResult(null);
+    drawTraces(needMoveX ? null : pair.x, null);
+
+    const moveDur = Math.max(110, Math.round(speedMs * 0.34));
+    const pauseDur = Math.max(110, Math.round(speedMs * 0.40));
+    const dropDur = Math.max(110, Math.round(speedMs * 0.30));
+
+    // Create flying tile for Y (always moves for each new pair)
+    const flyY = document.createElement('div');
+    flyY.className = 'fly-tile from-y';
+    flyY.style.width = `${ry.width}px`;
+    flyY.style.height = `${ry.height}px`;
+    flyY.style.left = '0px';
+    flyY.style.top = '0px';
+    flyY.innerHTML = tileY.innerHTML;
+    stageEl.appendChild(flyY);
+    activeNodes.push(flyY);
+
+    const aY = flyY.animate(
+      [
+        { transform: `translate(${(ry.left - stageRect.left).toFixed(1)}px, ${(ry.top - stageRect.top).toFixed(1)}px)` },
+        { transform: `translate(${(rSlotY.left - stageRect.left).toFixed(1)}px, ${(rSlotY.top - stageRect.top).toFixed(1)}px)` },
+      ],
+      { duration: moveDur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+
+    // Only move X tile if X actually changed!
+    let flyX = null;
+    if (needMoveX) {
+      flyX = document.createElement('div');
+      flyX.className = 'fly-tile from-x';
+      flyX.style.width = `${rx.width}px`;
+      flyX.style.height = `${rx.height}px`;
+      flyX.style.left = '0px';
+      flyX.style.top = '0px';
+      flyX.innerHTML = tileX.innerHTML;
+      stageEl.appendChild(flyX);
+      activeNodes.push(flyX);
+
+      flyX.animate(
+        [
+          { transform: `translate(${(rx.left - stageRect.left).toFixed(1)}px, ${(rx.top - stageRect.top).toFixed(1)}px)` },
+          { transform: `translate(${(rSlotX.left - stageRect.left).toFixed(1)}px, ${(rSlotX.top - stageRect.top).toFixed(1)}px)` },
+        ],
+        { duration: moveDur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+      );
+    }
+
+    aY.onfinish = () => {
+      if (flyX) {
+        flyX.remove();
+        activeNodes = activeNodes.filter((n) => n !== flyX);
+      }
+      flyY.remove();
+      activeNodes = activeNodes.filter((n) => n !== flyY);
+      if (!isAnimating) return;
+
+      // Park X & Y in the merge zone, draw dashed traces back to original X and Y, and show addition + probability
+      setParkedX(pair.x);
+      setParkedY(pair.y);
+      setMergeResult(pair);
+      drawTraces(pair.x, pair.y);
+
+      // Pause clearly so viewer reads Z = x + y and P = 1/6 × 1/6 = 1/36 with dashed traces visible
+      const pauseAnim = mzResultEl.animate(
+        [
+          { transform: 'scale(0.94)' },
+          { transform: 'scale(1.03)', offset: 0.28 },
+          { transform: 'scale(1)', offset: 1 },
+        ],
+        { duration: pauseDur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+      );
+
+      pauseAnim.onfinish = () => {
+        if (!isAnimating) return;
+
+        // Phase 3: Drop a 1/36 block from the merge result straight onto column z
+        const stackEl = document.getElementById(`stack-${pair.z}`);
+        const curBlocks = stackEl ? stackEl.children.length : 0;
+        const unitH = rp.height / 6;
+        const blkW = Math.max(24, rc.width - 2);
+        const blkH = Math.max(12, unitH - 3);
+
+        const dropStartX = rRes.left + rRes.width / 2 - stageRect.left - blkW / 2;
+        const dropStartY = rRes.bottom - stageRect.top - blkH / 2;
+        const dropEndX = rc.left + rc.width / 2 - stageRect.left - blkW / 2;
+        const dropEndY = rp.bottom - stageRect.top - (curBlocks + 1) * unitH + 1.5;
+
+        const dropBlk = document.createElement('div');
+        dropBlk.className = 'fly-drop-block';
+        dropBlk.style.width = `${blkW}px`;
+        dropBlk.style.height = `${blkH}px`;
+        dropBlk.style.left = '0px';
+        dropBlk.style.top = '0px';
+        stageEl.appendChild(dropBlk);
+        activeNodes.push(dropBlk);
+
+        const aDrop = dropBlk.animate(
+          [
+            { transform: `translate(${dropStartX.toFixed(1)}px, ${dropStartY.toFixed(1)}px) scale(0.85)`, opacity: 0.9 },
+            { transform: `translate(${dropEndX.toFixed(1)}px, ${dropEndY.toFixed(1)}px) scale(1)`, opacity: 1 },
+          ],
+          { duration: dropDur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        );
+        aDrop.onfinish = () => {
+          dropBlk.remove();
+          activeNodes = activeNodes.filter((n) => n !== dropBlk);
+          if (!isAnimating) return;
+          isAnimating = false;
+          onDone();
+        };
+      };
+    };
+  }
+
+  function stepOnce(fromPlay = false) {
+    if (stepIdx >= 36) {
+      stopPlay();
+      return;
+    }
+    if (isAnimating) return;
+    inspectedZ = null;
+    const pair = PAIRS[stepIdx];
+    clearTileHighlights();
+    document.getElementById(`tileX-${pair.x}`)?.classList.add('active');
+    document.getElementById(`tileY-${pair.y}`)?.classList.add('active');
+
+    animatePair(pair, () => {
+      stepIdx++;
+      renderAll(true);
+      if (stepIdx >= 36) {
+        stopPlay();
+      } else if (fromPlay && playing) {
+        const gap = Math.max(45, Math.round(speedMs * 0.14));
+        timer = setTimeout(() => stepOnce(true), gap);
+      }
+    });
+  }
+
+  function startPlay() {
+    if (stepIdx >= 36) {
+      stepIdx = 0;
+      inspectedZ = null;
+      parkedXVal = null;
+      parkedYVal = null;
+      renderAll(false);
+    }
+    playing = true;
+    btnPlay.textContent = '⏸ Pause';
+    stepOnce(true);
+  }
+
+  function stopPlay() {
+    playing = false;
+    btnPlay.textContent = '▶ Play';
+    if (timer) { clearTimeout(timer); timer = null; }
+    clearActiveAnim();
+  }
+
+  btnPlay.addEventListener('click', () => {
+    if (playing) stopPlay(); else startPlay();
+  });
+
+  btnStep.addEventListener('click', () => {
+    stopPlay();
+    stepOnce(false);
+  });
+
+  document.getElementById('btnAll').addEventListener('click', () => {
+    stopPlay();
+    inspectedZ = null;
+    stepIdx = 36;
+    renderAll(false);
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    stopPlay();
+    inspectedZ = null;
+    stepIdx = 0;
+    parkedXVal = null;
+    parkedYVal = null;
+    renderAll(false);
+  });
+
+  document.querySelectorAll('.btn.speed').forEach((b) => {
+    b.addEventListener('click', () => {
+      speedMs = Number(b.dataset.speed);
+      document.querySelectorAll('.btn.speed').forEach((el) => el.classList.toggle('active', el === b));
+      if (playing) {
+        stopPlay();
+        startPlay();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-z]').forEach((el) => {
+    el.addEventListener('click', () => {
+      stopPlay();
+      const z = Number(el.dataset.z);
+      inspectedZ = inspectedZ === z ? null : z;
+      renderAll(false);
+    });
+  });
+
+  document.querySelectorAll('.tile').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      stopPlay();
+      if (stepIdx < 36) stepIdx = 36;
+      const axis = tile.dataset.axis;
+      const val = Number(tile.dataset.val);
+      inspectedZ = null;
+      renderAll(false);
+      tile.classList.add('active');
+      const matching = PAIRS.filter((p) => (axis === 'x' ? p.x === val : p.y === val));
+      matching.forEach((p) => {
+        const stackEl = document.getElementById(`stack-${p.z}`);
+        if (!stackEl) return;
+        Array.from(stackEl.children).forEach((b) => {
+          if (b.title.startsWith(`(${p.x}, ${p.y})`)) b.classList.add('inspected');
+        });
+      });
+      resMetaEl.textContent = `${axis.toUpperCase()} = ${val} contributes 1/36 to each sum ${val + 1}..${val + 6} (total 6/36 = 1/6)`;
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    syncSlotSizes();
+    if (inspectedZ === null && stepIdx > 0) {
+      const cur = PAIRS[stepIdx - 1];
+      drawTraces(cur.x, cur.y);
+    }
+  });
+
+  renderAll(false);
+</script>
+</body>
+</html>
