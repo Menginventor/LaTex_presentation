@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ChevronDown,
   ClipboardPaste,
   Cloud,
   Code2,
@@ -7,9 +8,12 @@ import {
   Copy,
   CopyPlus,
   Download,
+  FileText,
   Image as ImageIcon,
   Layers,
   MoveVertical,
+  PanelLeft,
+  PanelRight,
   Play,
   PlayCircle,
   Redo2,
@@ -89,10 +93,32 @@ export const App: React.FC = () => {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('visual');
+  const [showLeftSidebar, setShowLeftSidebar] = useState(true);
+  const [showRightSidebar, setShowRightSidebar] = useState(true);
   const [isPresenting, setIsPresenting] = useState(false);
   const [presentStartIndex, setPresentStartIndex] = useState(0);
   const [equationModalId, setEquationModalId] = useState<string | null>(null);
   const [showDriveModal, setShowDriveModal] = useState(false);
+  const [fileMenuOpen, setFileMenuOpen] = useState(false);
+  const fileMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!fileMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (fileMenuRef.current && !fileMenuRef.current.contains(e.target as Node)) {
+        setFileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFileMenuOpen(false);
+    };
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [fileMenuOpen]);
 
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
@@ -144,9 +170,16 @@ export const App: React.FC = () => {
   const isPresentingRef = useRef<boolean>(false);
   isPresentingRef.current = isPresenting;
 
+  const toastTimerRef = useRef<number | null>(null);
   const showToast = useCallback((msg: string) => {
     setSaveMessage(msg);
-    setTimeout(() => setSaveMessage(''), 2600);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setSaveMessage('');
+      toastTimerRef.current = null;
+    }, 2600);
   }, []);
 
   const isTextInputElement = (
@@ -1212,155 +1245,229 @@ export const App: React.FC = () => {
         </div>
 
         <div className="topbar-center">
-          <button
-            className="btn-tool"
-            onClick={() => handleAddElement('text')}
-            title="Add unified LaTeX block (text, inline $...$, and block \\[...\\] equations)"
-          >
-            <Sigma size={15} /> LaTeX
-          </button>
-          <button className="btn-tool" onClick={() => handleAddElement('image')} title="Add Image">
-            <ImageIcon size={15} /> Image
-          </button>
-          <button
-            className="btn-tool"
-            onClick={() => {
-              if (activeSlide.layout !== 'flow') {
-                updateActiveSlide((s) => ({ ...s, layout: 'flow', margin: s.margin ?? 6 }));
-              }
-              handleAddElement('vspace');
-            }}
-            title="Add Vertical Space (\vspace)"
-          >
-            <MoveVertical size={15} /> VSpace
-          </button>
-          <button
-            className="btn-tool"
-            onClick={handleAddTwoColumns}
-            title="Add 2-Column LaTeX Block (\begin{columns})"
-          >
-            <Columns2 size={15} /> 2 Cols
-          </button>
+          {/* File Group */}
+          <div className="toolbar-group" role="group" aria-label="File">
+            <div className="topbar-dropdown" ref={fileMenuRef}>
+              <button
+                className={`btn-group-item ${fileMenuOpen ? 'active' : ''}`}
+                onClick={() => setFileMenuOpen((v) => !v)}
+                aria-expanded={fileMenuOpen}
+                aria-haspopup="menu"
+                title="File actions (Save, Export, Import, Google Drive)"
+              >
+                <FileText size={14} /> <span className="btn-label-file">File</span> <ChevronDown size={13} />
+              </button>
+              {fileMenuOpen && (
+                <div className="topbar-dropdown-menu" role="menu">
+                  <button
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setFileMenuOpen(false);
+                      handleSave();
+                    }}
+                  >
+                    <span className="dropdown-item-left"><Save size={14} /> Save</span>
+                    <span className="dropdown-kbd">Ctrl+S</span>
+                  </button>
+                  <button
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setFileMenuOpen(false);
+                      handleExportTex();
+                    }}
+                  >
+                    <span className="dropdown-item-left"><Download size={14} /> Export .tex</span>
+                  </button>
+                  <button
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setFileMenuOpen(false);
+                      importInputRef.current?.click();
+                    }}
+                  >
+                    <span className="dropdown-item-left"><Upload size={14} /> Import .tex</span>
+                  </button>
+                  <div className="dropdown-divider" />
+                  <button
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setFileMenuOpen(false);
+                      setShowDriveModal(true);
+                    }}
+                  >
+                    <span className="dropdown-item-left"><Cloud size={14} /> Google Drive…</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            <button className="btn-group-item" onClick={handleSave} title="Save (Ctrl+S)">
+              <Save size={14} />
+            </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".tex,.txt"
+              style={{ display: 'none' }}
+              onChange={handleImportTex}
+            />
+          </div>
 
-          <div className="toolbar-sep" />
+          {/* Edit Group */}
+          <div className="toolbar-group" role="group" aria-label="Edit">
+            <span className="group-tag">Edit</span>
+            <button
+              className="btn-group-item"
+              onClick={handleUndo}
+              disabled={past.length === 0}
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 size={14} />
+            </button>
+            <button
+              className="btn-group-item"
+              onClick={handleRedo}
+              disabled={future.length === 0}
+              title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
+            >
+              <Redo2 size={14} />
+            </button>
+          </div>
 
-          <div className="view-switcher">
+          {/* Insert Slide Element Group */}
+          <div className="toolbar-group" role="group" aria-label="Add Slide Element">
+            <span className="group-tag">Insert</span>
+            <button
+              className="btn-group-item"
+              onClick={() => handleAddElement('text')}
+              title="Add unified LaTeX block (text, inline $...$, and block \\[...\\] equations)"
+            >
+              <Sigma size={14} /> <span className="btn-label">LaTeX</span>
+            </button>
+            <button
+              className="btn-group-item"
+              onClick={() => handleAddElement('image')}
+              title="Add Image"
+            >
+              <ImageIcon size={14} /> <span className="btn-label">Image</span>
+            </button>
+            <button
+              className="btn-group-item"
+              onClick={() => {
+                if (activeSlide.layout !== 'flow') {
+                  updateActiveSlide((s) => ({ ...s, layout: 'flow', margin: s.margin ?? 6 }));
+                }
+                handleAddElement('vspace');
+              }}
+              title="Add Vertical Space (\vspace)"
+            >
+              <MoveVertical size={14} /> <span className="btn-label">VSpace</span>
+            </button>
+            <button
+              className="btn-group-item"
+              onClick={handleAddTwoColumns}
+              title="Add 2-Column LaTeX Block (\begin{columns})"
+            >
+              <Columns2 size={14} /> <span className="btn-label">2 Cols</span>
+            </button>
+          </div>
+
+          {/* View Mode Group */}
+          <div className="view-switcher" role="group" aria-label="View Mode">
             <button
               className={viewMode === 'visual' ? 'active' : ''}
               onClick={() => setViewMode('visual')}
               title="Visual Canvas"
             >
-              <Layers size={14} /> Visual
+              <Layers size={14} /> <span className="btn-label-view">Visual</span>
             </button>
             <button
               className={viewMode === 'split' ? 'active' : ''}
               onClick={() => setViewMode('split')}
               title="Split .tex + Canvas"
             >
-              <Columns2 size={14} /> Split
+              <Columns2 size={14} /> <span className="btn-label-view">Split</span>
             </button>
             <button
               className={viewMode === 'code' ? 'active' : ''}
               onClick={() => setViewMode('code')}
               title="Raw .tex Source"
             >
-              <Code2 size={14} /> .tex
+              <Code2 size={14} /> <span className="btn-label-view">.tex</span>
+            </button>
+          </div>
+
+          {/* Sidebar Toggles */}
+          <div className="toolbar-group" role="group" aria-label="Toggle Sidebars">
+            <button
+              className={`btn-group-item ${showLeftSidebar ? 'toggle-on' : ''}`}
+              onClick={() => setShowLeftSidebar((v) => !v)}
+              aria-pressed={showLeftSidebar}
+              title={showLeftSidebar ? 'Hide Slides Sidebar' : 'Show Slides Sidebar'}
+            >
+              <PanelLeft size={14} />
+            </button>
+            <button
+              className={`btn-group-item ${showRightSidebar ? 'toggle-on' : ''}`}
+              onClick={() => setShowRightSidebar((v) => !v)}
+              aria-pressed={showRightSidebar}
+              title={showRightSidebar ? 'Hide Inspector Sidebar' : 'Show Inspector Sidebar'}
+            >
+              <PanelRight size={14} />
             </button>
           </div>
         </div>
 
+        {/* Present Group */}
         <div className="topbar-right">
-          {saveMessage && <span className="save-toast">{saveMessage}</span>}
+          <div className="toolbar-group present-group" role="group" aria-label="Present">
+            <button
+              className="btn-group-item"
+              onClick={() => {
+                setPreviewStep(null);
+                setPresentStartIndex(0);
+                setIsPresenting(true);
+                if (!document.fullscreenElement) {
+                  document.documentElement.requestFullscreen?.().catch(() => {});
+                }
+              }}
+              title="Present from Slide 1"
+            >
+              <PlayCircle size={14} /> <span className="btn-label-present">From Start</span>
+            </button>
 
-          <button
-            className="btn-secondary"
-            onClick={handleUndo}
-            disabled={past.length === 0}
-            title="Undo (Ctrl+Z)"
-          >
-            <Undo2 size={14} />
-          </button>
-
-          <button
-            className="btn-secondary"
-            onClick={handleRedo}
-            disabled={future.length === 0}
-            title="Redo (Ctrl+Y / Ctrl+Shift+Z)"
-          >
-            <Redo2 size={14} />
-          </button>
-
-          <button className="btn-secondary" onClick={handleSave} title="Save (Ctrl+S)">
-            <Save size={14} /> Save
-          </button>
-
-          <button
-            className="btn-secondary"
-            onClick={handleExportTex}
-            title="Export presentation as .tex file"
-          >
-            <Download size={14} /> Export
-          </button>
-
-          <input
-            ref={importInputRef}
-            type="file"
-            accept=".tex,.txt"
-            style={{ display: 'none' }}
-            onChange={handleImportTex}
-          />
-          <button
-            className="btn-secondary"
-            onClick={() => importInputRef.current?.click()}
-            title="Import a .tex presentation file"
-          >
-            <Upload size={14} /> Import
-          </button>
-
-          <button
-            className="btn-secondary"
-            onClick={() => setShowDriveModal(true)}
-            title="Save or Load .tex file with Google Drive"
-          >
-            <Cloud size={14} /> Drive
-          </button>
-
-          <button
-            className="btn-secondary"
-            onClick={() => {
-              setPreviewStep(null);
-              setPresentStartIndex(0);
-              setIsPresenting(true);
-              if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.().catch(() => {});
-              }
-            }}
-            title="Present from Slide 1"
-          >
-            <PlayCircle size={14} /> From Start
-          </button>
-
-          <button
-            className="btn-primary"
-            onClick={() => {
-              setPreviewStep(null);
-              setPresentStartIndex(activeSlideIndex);
-              setIsPresenting(true);
-              if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen?.().catch(() => {});
-              }
-            }}
-            title="Present from Current Slide"
-          >
-            <Play size={14} /> Present
-          </button>
+            <button
+              className="btn-primary"
+              onClick={() => {
+                setPreviewStep(null);
+                setPresentStartIndex(activeSlideIndex);
+                setIsPresenting(true);
+                if (!document.fullscreenElement) {
+                  document.documentElement.requestFullscreen?.().catch(() => {});
+                }
+              }}
+              title="Present from Current Slide"
+            >
+              <Play size={14} /> <span className="btn-label-always">Present</span>
+            </button>
+          </div>
         </div>
       </header>
+
+      {saveMessage && (
+        <div className="save-toast" role="status" aria-live="polite">
+          {saveMessage}
+        </div>
+      )}
 
       <div className="workspace">
         <SlideSidebar
           slides={deck.slides}
           activeSlideIndex={activeSlideIndex}
+          hidden={!showLeftSidebar}
           onSelectSlide={(idx) => {
             setActiveSlideIndex(idx);
             setSelectedElementId(null);
@@ -1403,7 +1510,10 @@ export const App: React.FC = () => {
           )}
         </main>
 
-        <aside className="inspector-sidebar">
+        <aside
+          className={`inspector-sidebar ${!showRightSidebar ? 'is-hidden' : ''}`}
+          aria-hidden={!showRightSidebar}
+        >
           <PropertiesPanel
             slide={activeSlide}
             element={selectedElement}

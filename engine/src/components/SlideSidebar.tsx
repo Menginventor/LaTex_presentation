@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Copy, Plus, Trash2, ArrowUp, ArrowDown, Eye, EyeOff } from 'lucide-react';
 import type { Slide } from '../parser/types';
 import { SlideStageContent } from './SlideStageContent';
@@ -6,6 +6,7 @@ import { SlideStageContent } from './SlideStageContent';
 interface SlideSidebarProps {
   slides: Slide[];
   activeSlideIndex: number;
+  hidden?: boolean;
   onSelectSlide: (index: number) => void;
   onAddSlide: () => void;
   onDuplicateSlide: (index: number) => void;
@@ -14,9 +15,10 @@ interface SlideSidebarProps {
   onToggleDisableSlide: (index: number) => void;
 }
 
-export const SlideSidebar: React.FC<SlideSidebarProps> = ({
+export const SlideSidebar: React.FC<SlideSidebarProps> = React.memo(({
   slides,
   activeSlideIndex,
+  hidden = false,
   onSelectSlide,
   onAddSlide,
   onDuplicateSlide,
@@ -25,10 +27,74 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
   onToggleDisableSlide,
 }) => {
   const enabledCount = slides.filter((s) => !s.disabled).length;
+  const listRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hasCenteredOnceRef = useRef(false);
 
+  // Paint the sidebar shell & slide list FIRST, then load visible thumbnails on the next frame
+  const [contentReady, setContentReady] = useState(false);
+  const [visibleIds, setVisibleIds] = useState<Set<string>>(() => new Set());
+
   useEffect(() => {
+    if (hidden) {
+      setContentReady(false);
+      return;
+    }
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setContentReady(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [hidden]);
+
+  // Only render heavy <SlideStageContent> thumbnails for cards in/near the visible scroll viewport
+  useEffect(() => {
+    if (hidden || !contentReady) return;
+    const root = listRef.current;
+    if (!root || typeof IntersectionObserver === 'undefined') {
+      setVisibleIds(new Set(slides.map((s) => s.id)));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setVisibleIds((prev) => {
+          let changed = false;
+          const next = new Set(prev);
+          for (const entry of entries) {
+            const id = (entry.target as HTMLElement).dataset.slideId;
+            if (!id) continue;
+            if (entry.isIntersecting) {
+              if (!next.has(id)) {
+                next.add(id);
+                changed = true;
+              }
+            } else if (next.has(id)) {
+              next.delete(id);
+              changed = true;
+            }
+          }
+          return changed ? next : prev;
+        });
+      },
+      { root, rootMargin: '160px 0px', threshold: 0.01 }
+    );
+
+    slideRefs.current.forEach((node) => {
+      if (node) observer.observe(node);
+    });
+
+    return () => observer.disconnect();
+  }, [hidden, contentReady, slides]);
+
+  useEffect(() => {
+    if (hidden) return;
     const el = slideRefs.current[activeSlideIndex];
     if (!el) return;
     const raf = requestAnimationFrame(() => {
@@ -40,7 +106,9 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
       hasCenteredOnceRef.current = true;
     });
     return () => cancelAnimationFrame(raf);
-  }, [activeSlideIndex, slides.length]);
+  }, [activeSlideIndex, slides.length, hidden]);
+
+  if (hidden) return null;
 
   return (
     <aside className="slide-sidebar">
@@ -53,16 +121,18 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
         </button>
       </div>
 
-      <div className="slide-list">
+      <div className="slide-list" ref={listRef}>
         {(() => {
           let enabledSeq = 0;
           return slides.map((slide, idx) => {
             const isActive = idx === activeSlideIndex;
             const isDisabled = Boolean(slide.disabled);
             const displayNum = isDisabled ? '—' : ++enabledSeq;
+            const shouldRenderPreview = contentReady && visibleIds.has(slide.id);
             return (
               <div
                 key={slide.id}
+                data-slide-id={slide.id}
                 ref={(node) => {
                   slideRefs.current[idx] = node;
                 }}
@@ -124,7 +194,14 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
               </div>
 
               <div className="slide-thumb-preview" style={{ backgroundColor: slide.bg }}>
-                <SlideStageContent slide={slide} scale={0.18} />
+                {shouldRenderPreview ? (
+                  <SlideStageContent slide={slide} scale={0.18} />
+                ) : (
+                  <div className="slide-thumb-skeleton" aria-hidden="true">
+                    <span className="skeleton-line title" />
+                    <span className="skeleton-line body" />
+                  </div>
+                )}
                 {isDisabled && <div className="slide-disabled-badge">Skipped</div>}
               </div>
 
@@ -140,4 +217,4 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
       </div>
     </aside>
   );
-};
+});
