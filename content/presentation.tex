@@ -2040,14 +2040,14 @@
       \m{m1}{-}\dfrac{\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\hl{\frac{\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}{\m{wss__1}{\sigma_S^2}}}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
     \end{aligned}
     \morphstep
-    \begin{aligned}
-      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
-      \m{m1}{-}\dfrac{\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{vsq}{v^2}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
-    \end{aligned}
+    \begin{gathered}
+      \vphantom{\frac{1}{2\pi\sigma_X\sigma_Y}\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{m1}{-}\dfrac{\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{vsq}{v^2}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
+    \end{gathered}
     \morphstep
     \begin{gathered}
-      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} \m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\bbox{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}}\,\m{dx}{dx} \\[14pt]
-      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{exp1}{-\dfrac{(\tilde{x} - m)^2}{2v^2}} \m{exp2}{- \dfrac{\tilde{z}^2}{2\sigma_S^2}}
+      \vphantom{\frac{1}{2\pi\sigma_X\sigma_Y}\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} \m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\bbox{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}}\,\m{dx}{dx} \\[14pt]
+      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{exp1}{-\dfrac{(\tilde{x} - m)^2}{2v^2}}\m{exp2}{-\dfrac{\tilde{z}^2}{2\sigma_S^2}}
     \end{gathered}
     \morphstep
     \begin{aligned}
@@ -2121,7 +2121,7 @@
     \end{aligned}
     \morphstep
     \begin{aligned}
-      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\mathrlap{\m{s2pn}{\sqrt{2\pi}}}\m{s2p}{\sqrt{2\pi}}}{\m{s2pd}{\sqrt{2\pi}}\,\m{d2p}{2\pi}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\mathrlap{\m{s2pn}{2\pi}}\m{s2p}{2\pi}}{\m{s2pd}{\sqrt{2\pi}}\,\m{d2p}{2\pi}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
       &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
     \end{aligned}
     \morphauto
@@ -2165,10 +2165,10 @@
       &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
     \end{aligned}
     \morphauto
-    \begin{aligned}
+    \begin{gathered}
       \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\boxed{\m{lhs}{f_{X+Y}(z)} \mathrel{\m{eq}{=}} \frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vzf}{(z - (\mu_X+\mu_Y))^2}}{\m{d2b}{2}\m{zdss}{(\sigma_X^2+\sigma_Y^2)}}}} \\[14pt]
-      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
-    \end{aligned}
+      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{arr}{\Longrightarrow}\quad\boxed{\m{nres}{X + Y \sim \mathcal{N}\!\big(\mu_X + \mu_Y,\;\sigma_X^2 + \sigma_Y^2\big)}}
+    \end{gathered}
   }
   \eq[id=s6n_conv-def, size=16.5, color=#334155]{
     \hide
@@ -2814,24 +2814,6 @@
   \begin{animations}
     \anim[id=a1, target=s16m-eq, effect=morph, trigger=on-click, duration=850]
     \anim[id=a2, target=s16m-hint, effect=morph, trigger=with-previous, duration=450]
-  \end{animations}
-\end{slide}
-
-\begin{slide}[id=s17, title={Removing the Log via ln(1 + z) Matching}, bg=#ffffff, layout=flow]
-  \text[id=s17-title, size=31, color=#0f172a, bold=true]{Removing the Log via $\ln(1 + z)$ Matching}
-  \text[id=s17-t1, size=18, color=#1e293b]{Compare our $\ln\!\big(\varphi_Y(t/\sqrt{n})\big)$ against the series $\ln(1+z) = z - \frac{z^2}{2} + \frac{z^3}{3} - \cdots$ to identify $z$:}
-  \eq[id=s17-eq1, size=19, color=#1d4ed8, bg=#f8fafc]{\ln\!\Big(1 \underbrace{- \frac{t^2}{2n} - \frac{i\,\mathbf{E}[Y^3]}{6\,n^{3/2}}\,t^3 + \frac{\mathbf{E}[Y^4]}{24\,n^2}\,t^4 + o(n^{-2})}_{=\; z \;\to\; 0}\Big) = z - \frac{z^2}{2} + O(z^3)}
-  \text[id=s17-t2, size=18, color=#1e293b]{Since $-\frac{z^2}{2} = -\frac{t^4}{8n^2} + o(n^{-2})$ and $z^3 = O(n^{-3})$, multiplying by $n$ eliminates $\ln$ on the right:}
-  \eq[id=s17-eq2, size=19, color=#0f172a]{\ln\varphi_{Z_n}(t) = n\!\left(z - \frac{z^2}{2} + O(z^3)\right) = -\frac{t^2}{2} - \frac{i\,\mathbf{E}[Y^3]}{6\sqrt{n}}\,t^3 + \frac{\mathbf{E}[Y^4]-3}{24n}\,t^4 + o\!\left(\frac{1}{n}\right)}
-  \eq[id=s17-eq3, size=22, color=#065f46, bg=#ecfdf5]{\lim_{n \to \infty} \ln\varphi_{Z_n}(t) = -\frac{t^2}{2} \quad \xrightarrow{\;\exp(\cdot)\;} \quad \boxed{\lim_{n \to \infty} \varphi_{Z_n}(t) = e^{-t^2/2}}}
-  \text[id=s17-rigor, size=14, color=#475569, align=center]{\textit{Rigor note: Matching only up to $n^{-1}$ with $o(1/n)$ gives the same limit assuming only finite variance $\operatorname{Var}(Y) < \infty$.}}
-
-  \begin{animations}
-    \anim[id=a1, target=s17-eq1, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a2, target=s17-t2, effect=fade-in, trigger=on-click, duration=400]
-    \anim[id=a3, target=s17-eq2, effect=fade-in-up, trigger=after-previous, duration=550]
-    \anim[id=a4, target=s17-eq3, effect=fade-in-up, trigger=on-click, duration=550]
-    \anim[id=a5, target=s17-rigor, effect=fade-in, trigger=after-previous, duration=400]
   \end{animations}
 \end{slide}
 

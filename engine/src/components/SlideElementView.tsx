@@ -151,6 +151,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
   const [eqFitScale, setEqFitScale] = useState(1);
   const prevMorphStageRef = useRef<number | undefined>(renderState?.morphStage);
   const prevMorphRectsRef = useRef<Map<string, MorphTokenSnapshot>>(new Map());
+  const prevFracRectsRef = useRef<{ left: number; top: number; width: number }[]>([]);
   const prevMorphScaleRef = useRef<number>(scale);
   const prevMorphInnerHtmlRef = useRef<string>('');
   const prevMorphWasHiddenRef = useRef<boolean>(isMorphHidden);
@@ -174,12 +175,34 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       ) {
         return;
       }
-      // Measure leaf visual elements (glyph spans, frac-line, svg paths, etc.) so wrapper
+      // Skip inner SVG primitives (<path>, <rect>, etc.) — we measure and clamp the parent <svg> instead
+      if (child.parentElement?.closest('svg')) {
+        return;
+      }
+      // Measure leaf visual elements (glyph spans, frac-line, svg, etc.) so wrapper
       // boxes that include trailing .mspace don't inflate width or shift the visual center.
       if (child.children.length > 0 && child.tagName.toLowerCase() !== 'svg') {
         return;
       }
-      const r = child.getBoundingClientRect();
+      let r = child.getBoundingClientRect();
+      // KaTeX draws \sqrt and overline bars with <svg width="400em"> clipped by .hide-tail;
+      // clamp SVG rects to their clipping .hide-tail container (or node's own box) so width/center aren't inflated by 400em!
+      if (child.tagName.toLowerCase() === 'svg') {
+        const clipper = child.closest<HTMLElement>('.hide-tail') ?? node;
+        const cr = clipper.getBoundingClientRect();
+        const cl = Math.max(r.left, cr.left);
+        const ct = Math.max(r.top, cr.top);
+        const crR = Math.min(r.right, cr.right);
+        const cb = Math.min(r.bottom, cr.bottom);
+        r = {
+          left: cl,
+          top: ct,
+          right: Math.max(cl, crR),
+          bottom: Math.max(ct, cb),
+          width: Math.max(0, crR - cl),
+          height: Math.max(0, cb - ct),
+        } as DOMRect;
+      }
       if (r.width <= 0.5 || r.height <= 0.5) return;
       if (!hasVisual) {
         left = r.left;
@@ -233,10 +256,22 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     return map;
   };
 
+  const captureFracLineRects = () => {
+    const inner = eqInnerRef.current;
+    if (!inner) return [] as { left: number; top: number; width: number }[];
+    return Array.from(inner.querySelectorAll<HTMLElement>('.frac-line'))
+      .map((line) => {
+        const r = line.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width };
+      })
+      .filter((r) => r.width > 1);
+  };
+
   // Keep cached morph rects synced when stage scale, fit-scale, window size, or fullscreen changes
   useLayoutEffect(() => {
     if (element.type !== 'equation') return;
     prevMorphRectsRef.current = captureMorphTokenRects();
+    prevFracRectsRef.current = captureFracLineRects();
     prevMorphScaleRef.current = scale;
   }, [element.type, scale, eqFitScale]);
 
@@ -245,6 +280,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     const syncRects = () => {
       requestAnimationFrame(() => {
         prevMorphRectsRef.current = captureMorphTokenRects();
+        prevFracRectsRef.current = captureFracLineRects();
         prevMorphScaleRef.current = scale;
       });
     };
@@ -300,6 +336,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
     ) {
       const scaleMatches = Math.abs(prevMorphScaleRef.current - scale) < 0.03;
       const firstRects = scaleMatches ? prevMorphRectsRef.current : new Map<string, MorphTokenSnapshot>();
+      const prevFracRects = scaleMatches ? prevFracRectsRef.current : [];
       const prevInnerHtml = prevMorphInnerHtmlRef.current;
       const prevWasHidden = prevMorphWasHiddenRef.current;
       const tokens = Array.from(inner.querySelectorAll<HTMLElement>('.m-tok'));
@@ -307,15 +344,24 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
       // Capture the clean resting snapshot of the NEW stage immediately (before any transforms/animations),
       // so clicking rapidly to the next stage never uses stale rects or replays the previous substitution!
       const nextStageRects = captureMorphTokenRects();
+      const nextFracRects = captureFracLineRects();
       prevMorphRectsRef.current = nextStageRects;
+      prevFracRectsRef.current = nextFracRects;
       prevMorphScaleRef.current = scale;
       prevMorphStageRef.current = nextStage;
       prevMorphInnerHtmlRef.current = inner.innerHTML;
       prevMorphWasHiddenRef.current = isMorphHidden;
 
+      // If the equation HTML is identical to the previous visible stage (e.g. a persistent definition box),
+      // skip all animations so it stays completely rock-solid with zero flash or scale jiggle.
+      if (!prevWasHidden && !isMorphHidden && prevInnerHtml && prevInnerHtml === inner.innerHTML) {
+        return;
+      }
+
       // Count how many non-operator tokens actually carry over from the previous stage.
       // If none carry over (a completely new equation appeared, or transitioning from \hide),
       // do a clean in-place cross-fade (fade out old, fade in new) instead of morphing/dropping!
+      const normCharsQuick = (s: string) => s.replace(/[\s\u200b]+/g, '').split('').sort().join('');
       let matchedContentTokens = 0;
       if (!prevWasHidden && !isMorphHidden && firstRects.size > 0) {
         tokens.forEach((node) => {
@@ -329,6 +375,25 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             }
           }
         });
+        // Also count in-place rewrapped tokens (e.g. individual fraction tokens grouped into an atomic token
+        // at the exact same position/text) so they don't trigger a whole-equation cross-fade blink!
+        if (matchedContentTokens === 0) {
+          nextStageRects.forEach((lr) => {
+            if (!lr.text) return;
+            const coveredTexts: string[] = [];
+            firstRects.forEach((fs) => {
+              if (!fs.isTopLevel) return;
+              const cx = fs.left + fs.width * 0.5;
+              const cy = fs.top + fs.height * 0.5;
+              if (cx >= lr.left - 4 && cx <= lr.left + lr.width + 4 && cy >= lr.top - 4 && cy <= lr.top + lr.height + 4) {
+                coveredTexts.push(fs.text);
+              }
+            });
+            if (coveredTexts.length > 0 && normCharsQuick(coveredTexts.join('')) === normCharsQuick(lr.text)) {
+              matchedContentTokens++;
+            }
+          });
+        }
       }
 
       if (isMorphHidden) {
@@ -472,8 +537,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           }
         });
 
-        // Detect tokens rewrapped in place (many->1 or 1->many with identical text & bounding box)
+        // Detect tokens rewrapped in place (many->1 or 1->many with identical characters & bounding box)
         // so switching between granular and atomic keys at the same spot never drops or blinks.
+        const normChars = (s: string) => s.replace(/[\s\u200b]+/g, '').split('').sort().join('');
         const rewrappedEnteringKeys = new Set<string>();
         const rewrappedExitingKeys = new Set<string>();
         const rawExitingEntries: [string, MorphTokenSnapshot][] = [];
@@ -491,9 +557,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
           const covered = rawExitingEntries.filter(([, fs]) => {
             const cx = fs.left + fs.width * 0.5;
             const cy = fs.top + fs.height * 0.5;
-            return cx >= lr.left - 3 && cx <= lr.left + lr.width + 3 && cy >= lr.top - 3 && cy <= lr.top + lr.height + 3;
+            return cx >= lr.left - 4 && cx <= lr.left + lr.width + 4 && cy >= lr.top - 4 && cy <= lr.top + lr.height + 4;
           });
-          if (covered.length > 0 && covered.map(([, fs]) => fs.text).join('') === lr.text) {
+          if (covered.length > 0 && normChars(covered.map(([, fs]) => fs.text).join('')) === normChars(lr.text)) {
             rewrappedEnteringKeys.add(enterKey);
             covered.forEach(([k]) => rewrappedExitingKeys.add(k));
           }
@@ -511,9 +577,9 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const lr = item[1];
               const cx = lr.left + lr.width * 0.5;
               const cy = lr.top + lr.height * 0.5;
-              return cx >= fs.left - 3 && cx <= fs.left + fs.width + 3 && cy >= fs.top - 3 && cy <= fs.top + fs.height + 3;
+              return cx >= fs.left - 4 && cx <= fs.left + fs.width + 4 && cy >= fs.top - 4 && cy <= fs.top + fs.height + 4;
             });
-          if (covered.length > 0 && covered.map(([, lr]) => lr.text).join('') === fs.text) {
+          if (covered.length > 0 && normChars(covered.map(([, lr]) => lr.text).join('')) === normChars(fs.text)) {
             rewrappedExitingKeys.add(fKey);
             covered.forEach(([ek]) => rewrappedEnteringKeys.add(ek));
           }
@@ -824,7 +890,10 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const sy = Math.max(0.35, Math.min(3.2, rawSy));
               const midSx = (sx + 1) / 2;
               const midSy = (sy + 1) / 2;
-              const arcLift = Math.min(32, Math.max(16, Math.abs(dx) * 0.14));
+              const arcLift =
+                Math.abs(dx) < 40 && Math.abs(dy) < 10
+                  ? 0
+                  : Math.min(32, Math.max(16, Math.abs(dx) * 0.14));
 
               const rawMidShiftX =
                 hasEnteringTokens && leftmostEnteringLeft !== null
@@ -955,10 +1024,13 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                 fill: 'both',
               });
             } else if (typeof node.animate === 'function' && sizeChanged && !isDistClone) {
-              // Use the EXACT same duration, delay, and easing as all neighbor tokens
-              // so brackets shrink/grow and translate in 100% lockstep with text (nothing ever passes anything!)
-              const sx = Math.max(0.75, Math.min(1.35, rawSx));
-              const sy = Math.max(0.25, Math.min(3.8, rawSy));
+              // Use non-uniform vertical scaling only for tall delimiters (brackets/parens);
+              // use uniform proportional scaling for math expressions so fractions never stretch/squish!
+              const isDelim = /^[()[\]{}|‖]+$/.test(nextText);
+              const uScale = Math.max(0.4, Math.min(2.6, Math.sqrt(rawSx * rawSy)));
+              const sx = isDelim ? Math.max(0.75, Math.min(1.35, rawSx)) : uScale;
+              const sy = isDelim ? Math.max(0.25, Math.min(3.8, rawSy)) : uScale;
+              const isVertRowMove = Math.abs(dy) > 30 && !hasEnteringTokens;
               node.animate(
                 [
                   {
@@ -969,8 +1041,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                   },
                 ],
                 {
-                  duration: neighborDur,
-                  delay: neighborDelay,
+                  duration: isVertRowMove ? Math.round(dur * 0.8) : neighborDur,
+                  delay: isVertRowMove ? Math.round(dur * 0.12) : neighborDelay,
                   easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                   fill: 'both',
                 }
@@ -1176,9 +1248,34 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             if (found) {
               const fracDx = bestDx;
               const fracDy = Math.abs(bestDy) < 28 ? 0 : bestDy;
-              if (Math.abs(fracDx) > 0.5 || Math.abs(fracDy) > 0.5) {
-                directLines.forEach((line) => {
+              directLines.forEach((line) => {
+                const curRect = line.getBoundingClientRect();
+                let lineDx = fracDx;
+                let lineDy = fracDy;
+                let lineSx = 1;
+                if (!mfrac.closest('.m-arc') && curRect.width > 1 && prevFracRects.length > 0) {
+                  // Match against the previous .frac-line closest to this bar's expected previous center
+                  // (curCenter + fracDx) so re-centering never accidentally matches a deleted neighbor bar!
+                  const expectedPrevCenterX = curRect.left + curRect.width / 2 + fracDx;
+                  let bestPrev: { left: number; top: number; width: number } | null = null;
+                  let bestScore = Infinity;
+                  for (const pr of prevFracRects) {
+                    if (Math.abs(pr.top - curRect.top) > 36) continue;
+                    const dist = Math.abs((pr.left + pr.width / 2) - expectedPrevCenterX);
+                    if (dist < bestScore) {
+                      bestScore = dist;
+                      bestPrev = pr;
+                    }
+                  }
+                  if (bestPrev && bestScore < 32) {
+                    lineDx = (bestPrev.left + bestPrev.width / 2) - (curRect.left + curRect.width / 2);
+                    lineDy = bestPrev.top - curRect.top;
+                    lineSx = Math.max(0.25, Math.min(4, bestPrev.width / curRect.width));
+                  }
+                }
+                if (Math.abs(lineDx) > 0.5 || Math.abs(lineDy) > 0.5 || Math.abs(lineSx - 1) > 0.015) {
                   line.style.display = 'inline-block';
+                  line.style.transformOrigin = 'center center';
                   if (typeof line.animate === 'function') {
                     if (mfrac.closest('.m-arc') && Math.abs(fracDx) > 3) {
                       const steps = 16;
@@ -1201,10 +1298,11 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                         fill: 'both',
                       });
                     } else {
+                      const scaleStr = Math.abs(lineSx - 1) > 0.015 ? ` scaleX(${lineSx.toFixed(3)})` : '';
                       line.animate(
                         [
-                          { transform: `translate(${fracDx.toFixed(1)}px, ${fracDy.toFixed(1)}px)` },
-                          { transform: 'translate(0px, 0px)' },
+                          { transform: `translate(${lineDx.toFixed(1)}px, ${lineDy.toFixed(1)}px)${scaleStr}` },
+                          { transform: 'translate(0px, 0px) scaleX(1)' },
                         ],
                         {
                           duration: neighborDur,
@@ -1215,8 +1313,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                       );
                     }
                   }
-                });
-              }
+                }
+              });
             }
           }
         });
@@ -1339,6 +1437,7 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
 
     prevMorphStageRef.current = nextStage;
     prevMorphRectsRef.current = captureMorphTokenRects();
+    prevFracRectsRef.current = captureFracLineRects();
     prevMorphScaleRef.current = scale;
     if (inner) prevMorphInnerHtmlRef.current = inner.innerHTML;
     prevMorphWasHiddenRef.current = isMorphHidden;
