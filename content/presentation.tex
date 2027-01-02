@@ -649,7 +649,7 @@
     \morphstep
     \textbf{Result:} $f_{X+Y}(z) = (f_X * f_Y)(z)$.
   }
-  \img[id=s3c2m-fig, float=true, x=23, y=24, w=54, h=60]{assets/continuous-cdf-region.svg}
+  \widget[id=s3c2m-fig, float=true, x=18, y=22, w=64, h=66]{widget/continuous-cdf-region.html}
 
   \begin{animations}
     \anim[id=a0, target=s3c2m-fig, effect=fade-out, trigger=on-click, duration=400]
@@ -1692,6 +1692,938 @@
     \anim[id=a1, target=s6m-eq, effect=morph, trigger=on-click, duration=900]
     \anim[id=a2, target=s6m-eq2, effect=morph, trigger=with-previous, duration=700]
     \anim[id=a3, target=s6m-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6n_conv, title={Insight: Sum of Normals is Normal — Approach 1: Convolution}, bg=#ffffff, layout=flow]
+  \text[id=s6n_conv-title, size=25.5, color=#0f172a, bold=true]{Insight: Sum of Normals is Normal — Approach 1: Convolution}
+  \text[id=s6n_conv-sub, size=16.5, color=#475569]{For independent $X \sim \mathcal{N}(\mu_X, \sigma_X^2)$ and $Y \sim \mathcal{N}(\mu_Y, \sigma_Y^2)$, goal: separate an \textbf{$\tilde{x}$-Gaussian} (integrates to a constant) from a \textbf{$z$-only Gaussian}:}
+  \vspace[id=s6n_conv-v1, h=1.5]
+  \eq[id=s6n_conv-eq, size=24, color=#1d4ed8]{
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{int}{\int_{-\infty}^{\infty}} \m{fx}{f_X(x)}\,\m{fy}{f_Y(z - x)}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{int}{\int_{-\infty}^{\infty}} \m{c1}{\frac{1}{\sqrt{2\pi}\sigma_X}}\,\m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\,\m{c2}{\frac{1}{\sqrt{2\pi}\sigma_Y}}\,\m{eb2}{e}^{\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{int}{\int_{-\infty}^{\infty}} \m{c1}{\frac{1}{\sqrt{2\pi}\sigma_X}}\,\m{c2}{\frac{1}{\sqrt{2\pi}\sigma_Y}}\,\m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\,\m{eb2}{e}^{\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\phantom{\frac{1}{\sqrt{2\pi}\sigma_X}}\mathclap{\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}}}\phantom{\frac{1}{\sqrt{2\pi}\sigma_X}\,\frac{1}{\sqrt{2\pi}\sigma_Y}}\,\m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\,\m{eb2}{e}^{\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{int}{\int_{-\infty}^{\infty}} \m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\,\m{eb2}{e}^{\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\,\m{eb2}{e}^{\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\smash{\raisebox{12pt}{$\scriptstyle \m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}$}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} \m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\bbox{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}}\,\m{dx}{dx} \\[14pt]
+      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{m1}{-}\dfrac{\m{lp1}{(}{\m{b1}{x - \mu_X}}\m{rp1}{)}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \m{vx0}{x} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lp1}{(}{\m{b1}{x - \mu_X}}\m{rp1}{)}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \m{vx0}{x} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\hl{\m{lp1}{(}{\m{b1}{x - \mu_X}}\m{rp1}{)}^{\m{sq1}{2}}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \hl{\m{vx0}{x}} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\hl{\m{lp1}{(}{\m{b1}{x - \mu_X}}\m{rp1}{)}^{\m{sq1}{2}}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \mathrlap{\phantom{\tilde{x}\mkern4mu}\mathclap{\hl{\m{vx0}{x}}}}\phantom{\tilde{x} - \mu_X} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lp1}{(}{\mathrlap{\phantom{x\mkern4mu}\mathclap{\m{nx1}{\tilde{x}}}}\phantom{x - \mu_X}}\m{rp1}{)}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \m{vxt}{\tilde{x}} \m{mmx}{- \mu_X} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\m{vz0}{z} \m{ms0}{-} \m{vxt}{\tilde{x}} \m{mmx}{- \mu_X} \m{mm0}{- \mu_Y}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{lp2}{(}\hl{\m{vz0}{z}} \m{ms0}{-} \m{vxt}{\tilde{x}} \hl{\m{mmx}{- \mu_X} \m{mm0}{- \mu_Y}}\m{rp2}{)}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}} \m{m2}{-} \dfrac{\m{nx2}{(\tilde{z} - \tilde{x})}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}}\cdot\dfrac{\m{ny1}{\sigma_Y^2}}{\m{dya}{\sigma_Y^2}} \m{m2}{-} \dfrac{\m{nx2}{(\tilde{z} - \tilde{x})}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dyb}{\sigma_Y^2}}\cdot\dfrac{\m{ny2}{\sigma_X^2}}{\m{dxb}{\sigma_X^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}} \m{m2}{-} \dfrac{\m{ny2}{\sigma_X^2}\,\m{nx2}{(\tilde{z} - \tilde{x})}^{\m{sq2}{2}}}{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \dfrac{\m{m1}{-}\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{m2}{-} \m{ny2}{\sigma_X^2}\,\m{nx2}{(\tilde{z} - \tilde{x})}^{\m{sq2}{2}}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{pplus}{+} \m{ny2}{\sigma_X^2}\,\hl{\m{nx2}{(\tilde{z} - \tilde{x})}^{\m{sq2}{2}}}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{pplus}{+} \m{ny2}{\sigma_X^2}\m{lp}{(}{\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{vzu}{\tilde{z}\tilde{x}} \m{s2}{+} \m{vu2}{\tilde{x}^2}}\m{rp}{)}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{pplus}{+} \m{ny2}{\sigma_X^2}\m{lp}{(}{\phantom{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\phantom{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{s2}{+} \phantom{\sigma_X^2}\m{vu2}{\tilde{x}^2}}\m{rp}{)}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{pplus}{+} \phantom{\sigma_X^2}\m{lp}{(}{\arc{\m{ny2__1}{\sigma_X^2}}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\arc{\m{ny2__2}{\sigma_X^2}}\m{vzu}{\tilde{z}\tilde{x}} \m{s2}{+} \arc{\m{ny2__3}{\sigma_X^2}}\m{vu2}{\tilde{x}^2}}\m{rp}{)}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{s2}{+} \m{ny2__3}{\sigma_X^2}\m{vu2}{\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\hl{\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{s2}{+} \hl{\m{ny2__3}{\sigma_X^2}\m{vu2}{\tilde{x}^2}}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\phantom{-}\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \phantom{+\;\sigma_X^2\tilde{z}^2 - 2\sigma_X^2\tilde{z}\tilde{x}} \m{s2}{+} \m{ny2__3}{\sigma_X^2}\m{vu2}{\tilde{x}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_Y^2\,\tilde{x}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \phantom{+\;\sigma_X^2\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{s2}{+} \m{ny2__3}{\sigma_X^2}\m{vu2}{\tilde{x}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_Y^2\,\tilde{x}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \phantom{+\;\sigma_X^2\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpx}{\big(}\m{ny1}{\sigma_Y^2}\,\m{nx1}{\tilde{x}}^{\m{sq1}{2}} \m{s2}{+} \m{ny2__3}{\sigma_X^2}\m{vu2}{\tilde{x}^2}\m{rpx}{\big)} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_Y^2\,\tilde{x}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \phantom{+\;\sigma_X^2\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpx}{\big(}\m{ny1}{\sigma_Y^2}\,\phantom{\tilde{x}^2} \m{s2}{+} \m{ny2__3}{\sigma_X^2}\phantom{\tilde{x}^2}\m{rpx}{\big)}\mathrlap{\arc{\m{nx1}{\tilde{x}}^{\m{sq1}{2}}}}\arc{\m{vu2}{\tilde{x}^2}} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_Y^2\,\tilde{x}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \phantom{+\;\sigma_X^2\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpx}{\big(}\m{ny2__3}{\sigma_X^2} \m{s2}{+} \m{ny1}{\sigma_Y^2}\m{rpx}{\big)}\m{vu2}{\tilde{x}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_Y^2\,\tilde{x}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \phantom{+\;\sigma_X^2\tilde{x}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpx}{\big(}\m{ny2__3}{\sigma_X^2} \m{s2}{+} \m{ny1}{\sigma_Y^2}\m{rpx}{\big)}\m{vu2}{\tilde{x}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{(\sigma_X^2 + \sigma_Y^2)\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \arc{\m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lpx}{\big(}\m{ny2__3}{\sigma_X^2} \m{s2}{+} \m{ny1}{\sigma_Y^2}\m{rpx}{\big)}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\hl{\m{lpx}{\big(}\m{ny2__3}{\sigma_X^2} \m{s2}{+} \m{ny1}{\sigma_Y^2}\m{rpx}{\big)}}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vzu}{\tilde{z}\tilde{x}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lpg}{\Big(}\m{wss}{\sigma_S^2}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{ny2__2}{\sigma_X^2}\m{vz2}{\tilde{z}}\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lpg}{\Big(}\m{wss}{\sigma_S^2}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\genfrac{}{}{0pt}{}{\m{ny2__2}{\sigma_X^2}}{\phantom{\sigma_S^2}}\m{vz2}{\tilde{z}}\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{lpg}{\Big(}\m{wss}{\sigma_S^2}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\frac{\m{ny2__2}{\sigma_X^2}}{\phantom{\sigma_S^2}}\m{vz2}{\tilde{z}}\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\arc{\m{wss}{\sigma_S^2}}\m{lpg}{\Big(}\phantom{\sigma_S^2}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\frac{\m{ny2__2}{\sigma_X^2}}{\arc{\m{wss__2}{\sigma_S^2}}}\m{vz2}{\tilde{z}}\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}\phantom{\sigma_S^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\,\hl{\frac{\m{ny2__2}{\sigma_X^2}}{\m{wss__2}{\sigma_S^2}}\m{vz2}{\tilde{z}}}\,\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{mm}{m}\m{vxu}{\tilde{x}}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{mm}{m}\m{vxu}{\tilde{x}} \m{pm2}{+} \m{msqp}{m^2} \m{sm2}{-} \m{msq}{m^2}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\hl{\m{vu2}{\tilde{x}^2} \m{s1}{-} \m{v2}{2}\m{mm}{m}\m{vxu}{\tilde{x}} \m{pm2}{+} \m{msqp}{m^2}} \m{sm2}{-} \m{msq}{m^2}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \m{msq}{m^2}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss}{\sigma_S^2}\m{lpg}{\Big(}\phantom{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \phantom{\sigma_S^2}\m{msq}{m^2}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\phantom{\sigma_S^2}\m{lpg}{\Big(}\arc{\m{wss__1}{\sigma_S^2}}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \arc{\m{wss__2}{\sigma_S^2}}\m{msq}{m^2}\m{rpg}{\Big)} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \m{wss__2}{\sigma_S^2}\m{msq}{m^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \m{wss__2}{\sigma_S^2}\hl{\m{msq}{m^2}} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \m{wss__2}{\sigma_S^2}\mathrlap{\phantom{\frac{\sigma_X^4}{\sigma_S^4}}\mathclap{\hl{\m{msq}{m^2}}}}\phantom{\frac{\sigma_X^4}{\sigma_S^4}\tilde{z}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \m{wss__2}{\sigma_S^2}\frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^4}}\m{vz2b}{\tilde{z}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \hl{\m{wss__2}{\sigma_S^2}}\frac{\m{zx4}{\sigma_X^4}}{\hl{\m{zds}{\sigma_S^4}}}\m{vz2b}{\tilde{z}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{vz2b}{\tilde{z}^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \arc{\m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{vz2b}{\tilde{z}^2}}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{vz2b}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpz}{\Big(}\m{ny2__1}{\sigma_X^2}\m{vz}{\tilde{z}^2} \m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{vz2b}{\tilde{z}^2}\m{rpz}{\Big)} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\phantom{\tilde{z}^2}\m{lpz}{\Big(}\m{ny2__1}{\sigma_X^2}\phantom{\tilde{z}^2} \m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\phantom{\tilde{z}^2}\m{rpz}{\Big)}\mathrlap{\arc{\m{vz2b}{\tilde{z}^2}}}\arc{\m{vz}{\tilde{z}^2}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpz}{\Big(}\m{ny2__1}{\sigma_X^2} \m{sm2}{-} \frac{\m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{rpz}{\Big)}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lpz}{\Big(}\frac{\m{ny2__1}{\sigma_X^2}\m{zs1}{\sigma_S^2} \m{sm2}{-} \m{zx4}{\sigma_X^4}}{\m{zds}{\sigma_S^2}}\m{rpz}{\Big)}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\frac{\m{zlp}{(}\m{ny2__1}{\sigma_X^2}\m{zs1}{\sigma_S^2} \m{sm2}{-} \m{zx4}{\sigma_X^4}\m{zrp}{)}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\frac{\m{zlp}{(}\m{ny2__1}{\sigma_X^2}\m{zs1}{\sigma_S^2} \m{sm2}{-} \m{zx2a}{\sigma_X^2}\m{zx2}{\sigma_X^2}\m{zrp}{)}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\frac{\mathrlap{\arc{\m{zx2a}{\sigma_X^2}}}\arc{\m{ny2__1}{\sigma_X^2}}\m{zlp}{(}\phantom{\sigma_X^2}\m{zs1}{\sigma_S^2} \m{sm2}{-} \phantom{\sigma_X^2}\m{zx2}{\sigma_X^2}\m{zrp}{)}\phantom{\sigma_X^2}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphauto
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\frac{\m{ny2__1}{\sigma_X^2}\hl{\m{zlp}{(}\m{zs1}{\sigma_S^2} \m{sm2}{-} \m{zx2}{\sigma_X^2}\m{zrp}{)}}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\frac{\m{ny2__1}{\sigma_X^2}\m{zy2}{\sigma_Y^2}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \phantom{\frac{\sigma_X^2\sigma_Y^2}{\sigma_S^2}\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{gathered}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2} \m{pplus}{+} \frac{\m{ny2__1}{\sigma_X^2}\m{zy2}{\sigma_Y^2}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2}}{\mathrlap{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}} \m{pplus}{-} \dfrac{\frac{\m{ny2__1}{\sigma_X^2}\m{zy2}{\sigma_Y^2}}{\m{zds}{\sigma_S^2}}\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}} \m{pplus}{-} \dfrac{\m{ny2__1}{\sigma_X^2}\m{zy2}{\sigma_Y^2}\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}\m{zds}{\sigma_S^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}} \m{pplus}{-} \dfrac{\hl{\m{ny2__1}{\sigma_X^2}\m{zy2}{\sigma_Y^2}}\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\hl{\m{dxb}{\sigma_X^2}\m{dyb}{\sigma_Y^2}}\m{zds}{\sigma_S^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wss__1}{\sigma_S^2}\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\hl{\frac{\m{dxa}{\sigma_X^2}\m{dya}{\sigma_Y^2}}{\m{wss__1}{\sigma_S^2}}}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}} \\[14pt]
+      \m{m1}{-}\dfrac{\m{wsq}{(\tilde{x} - m)^2}}{\m{d2a}{2}\m{vsq}{v^2}} \m{pplus}{-} \dfrac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}
+    \end{aligned}
+    \morphstep
+    \begin{gathered}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} \m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\bbox{\m{ep1}{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}\,\m{ep2}{-\frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}}}}\,\m{dx}{dx} \\[14pt]
+      \vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}\m{exp1}{-\dfrac{(\tilde{x} - m)^2}{2v^2}} \m{exp2}{- \dfrac{\tilde{z}^2}{2\sigma_S^2}}
+    \end{gathered}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}\,\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}\,\m{dx}{dx} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \mathrlap{\m{eb2}{e}}\m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}\,\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}\,\m{dx}{d\tilde{x}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}}\,\m{eb2}{e}^{\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}\,\m{dx}{d\tilde{x}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{int}{\int_{-\infty}^{\infty}} \m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}}\,\hl{\m{eb2}{e}^{\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}}\,\m{dx}{d\tilde{x}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb2}{e}^{\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}\,\m{int}{\int_{-\infty}^{\infty}} \m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}}\,\m{dx}{d\tilde{x}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb2}{e}^{\m{exp2}{-\frac{\tilde{z}^2}{2\sigma_S^2}}}\,\hl{\m{int}{\int_{-\infty}^{\infty}} \m{eb1}{e}^{\m{exp1}{-\frac{(\tilde{x} - m)^2}{2v^2}}}\,\m{dx}{d\tilde{x}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \cdot \m{s2p}{\sqrt{2\pi}}\,\m{vv}{v} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \cdot \m{s2p}{\sqrt{2\pi}}\,\hl{\m{vv}{v}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\m{cpi}{\frac{1}{2\pi\sigma_X\sigma_Y}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \cdot \frac{\m{s2p}{\sqrt{2\pi}}\,\m{nxy}{\sigma_X\sigma_Y}}{\m{ds}{\sigma_S}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{d2p}{2\pi}\m{dxy}{\sigma_X\sigma_Y}} \cdot \arc{\frac{\m{s2p}{\sqrt{2\pi}}\,\m{nxy}{\sigma_X\sigma_Y}}{\m{ds}{\sigma_S}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\m{s2p}{\sqrt{2\pi}}\,\m{nxy}{\sigma_X\sigma_Y}}{\m{d2p}{2\pi}\m{dxy}{\sigma_X\sigma_Y}\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\m{s2p}{\sqrt{2\pi}}\,\hl{\m{nxy}{\sigma_X\sigma_Y}}}{\m{d2p}{2\pi}\hl{\m{dxy}{\sigma_X\sigma_Y}}\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\m{s2p}{\sqrt{2\pi}}}{\m{d2p}{2\pi}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\m{s2pn}{\sqrt{2\pi}}\,\m{s2p}{\sqrt{2\pi}}}{\m{s2pd}{\sqrt{2\pi}}\,\m{d2p}{2\pi}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\mathrlap{\m{s2pn}{\sqrt{2\pi}}}\m{s2p}{\sqrt{2\pi}}}{\m{s2pd}{\sqrt{2\pi}}\,\m{d2p}{2\pi}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{\hl{\m{s2p}{2\pi}}}{\m{s2pd}{\sqrt{2\pi}}\,\hl{\m{d2p}{2\pi}}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{ds}{\sigma_S}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\hl{\m{ds}{\sigma_S}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zds}{\sigma_S^2}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\hl{\m{zds}{\sigma_S^2}}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vz}{\tilde{z}^2}}{\m{d2b}{2}\m{zdss}{(\sigma_X^2+\sigma_Y^2)}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\m{lhs}{f_{X+Y}(z)} \m{eq}{=} &\,\frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\hl{\m{vz}{\tilde{z}^2}}}{\m{d2b}{2}\m{zdss}{(\sigma_X^2+\sigma_Y^2)}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphstep
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\fcolorbox{transparent}{transparent}{$\displaystyle \m{lhs}{f_{X+Y}(z)} \mathrel{\m{eq}{=}} \frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vzf}{(z - (\mu_X+\mu_Y))^2}}{\m{d2b}{2}\m{zdss}{(\sigma_X^2+\sigma_Y^2)}}}$} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+    \morphauto
+    \begin{aligned}
+      \vphantom{\int_{-\infty}^{\infty} e^{-\frac{(x-\mu_X)^2}{2\sigma_X^2}}}\boxed{\m{lhs}{f_{X+Y}(z)} \mathrel{\m{eq}{=}} \frac{1}{\m{s2pd}{\sqrt{2\pi}}\,\m{dss}{\sqrt{\sigma_X^2+\sigma_Y^2}}}\,\m{eb2}{e}^{\m{pplus}{-}\frac{\m{vzf}{(z - (\mu_X+\mu_Y))^2}}{\m{d2b}{2}\m{zdss}{(\sigma_X^2+\sigma_Y^2)}}}} \\[14pt]
+      &\vphantom{\dfrac{(\tilde{x}-m)^2}{2v^2}}
+    \end{aligned}
+  }
+  \eq[id=s6n_conv-def, size=16.5, color=#334155]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X \iff x = \tilde{x} + \mu_X, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X \iff x = \tilde{x} + \mu_X, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X \iff x = \tilde{x} + \mu_X, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X \iff x = \tilde{x} + \mu_X, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad d\tilde{x} = dx}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{x} = x - \mu_X, \quad \tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\sigma_S^2 = \sigma_X^2 + \sigma_Y^2, \quad m = \tfrac{\sigma_X^2}{\sigma_S^2}\tilde{z}, \quad v = \tfrac{\sigma_X\sigma_Y}{\sigma_S}}
+    \morphstep
+    \boxed{\tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \boxed{\tilde{z} = z - \mu_X - \mu_Y, \quad \sigma_S^2 = \sigma_X^2 + \sigma_Y^2}
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+  }
+  \text[id=s6n_conv-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
+    Start from the continuous convolution integral $f_{X+Y}(z) = \int_{-\infty}^{\infty} f_X(x)\,f_Y(z - x)\,dx$.
+    \morphstep
+    Substitute each general Gaussian PDF: $\mathcal{N}(\mu_X, \sigma_X^2)$ and $\mathcal{N}(\mu_Y, \sigma_Y^2)$.
+    \morphstep
+    Group the two normalizing constants $\frac{1}{\sqrt{2\pi}\sigma_X}$ and $\frac{1}{\sqrt{2\pi}\sigma_Y}$ together.
+    \morphstep
+    Multiply $\frac{1}{\sqrt{2\pi}\sigma_X} \cdot \frac{1}{\sqrt{2\pi}\sigma_Y} = \frac{1}{2\pi\sigma_X\sigma_Y}$.
+    \morphstep
+    Multiply $\frac{1}{\sqrt{2\pi}\sigma_X} \cdot \frac{1}{\sqrt{2\pi}\sigma_Y} = \frac{1}{2\pi\sigma_X\sigma_Y}$.
+    \morphstep
+    Factor the constant $\frac{1}{2\pi\sigma_X\sigma_Y}$ outside the integral over $x$.
+    \morphstep
+    Combine the two exponentials: powers rise \& add while both $e$ bases merge into one!
+    \morphstep
+    Combined into a single exponential over $x$.
+    \morphstep
+    Pull the exponent $-\frac{(x-\mu_X)^2}{2\sigma_X^2} - \frac{(z-x-\mu_Y)^2}{2\sigma_Y^2}$ down to work on it separately.
+    \morphstep
+    Focus on the exponent alone: fade out the integral and raise the exponent into center stage.
+    \morphstep
+    Highlight $(x - \mu_X)^2$ and $x$ — we will substitute $\tilde{x} = x - \mu_X \iff x = \tilde{x} + \mu_X$.
+    \morphstep
+    Let $\tilde{x} = x - \mu_X$ (so $x = \tilde{x} + \mu_X$) and substitute $x$ in the second term first: $z - x - \mu_Y = z - \tilde{x} - \mu_X - \mu_Y$.
+    \morphstep
+    Let $\tilde{x} = x - \mu_X$ (so $x = \tilde{x} + \mu_X$) and substitute $x$ in the second term first: $z - x - \mu_Y = z - \tilde{x} - \mu_X - \mu_Y$.
+    \morphstep
+    Let $\tilde{x} = x - \mu_X$ (so $x = \tilde{x} + \mu_X$) and substitute $x$ in the second term first: $z - x - \mu_Y = z - \tilde{x} - \mu_X - \mu_Y$.
+    \morphstep
+    Highlight $z$, $-\mu_X$, and $-\mu_Y$ — define $\tilde{z} = z - \mu_X - \mu_Y$ to combine them!
+    \morphstep
+    Now define $\tilde{z} = z - \mu_X - \mu_Y$ so the second numerator simplifies cleanly to $(\tilde{z} - \tilde{x})^2$!
+    \morphstep
+    \textbf{Step 1 — Common denominator:} Multiply the first term by $\frac{\sigma_Y^2}{\sigma_Y^2}$ and the second term by $\frac{\sigma_X^2}{\sigma_X^2}$.
+    \morphstep
+    Rearrange each numerator and denominator so both fractions share $2\sigma_X^2\sigma_Y^2$.
+    \morphstep
+    Join the fraction bar and merge both denominators into one $2\sigma_X^2\sigma_Y^2$.
+    \morphstep
+    Factor out the leading minus sign and prepare to expand $(\tilde{z} - \tilde{x})^2$.
+    \morphstep
+    Substitute $(\tilde{z} - \tilde{x})^2 = \tilde{z}^2 - 2\tilde{z}\tilde{x} + \tilde{x}^2$ while keeping the rest fixed.
+    \morphstep
+    Distribute $\sigma_X^2$ across $(\tilde{z}^2 - 2\tilde{z}\tilde{x} + \tilde{x}^2)$.
+    \morphstep
+    Distribute $\sigma_X^2$ across $(\tilde{z}^2 - 2\tilde{z}\tilde{x} + \tilde{x}^2)$.
+    \morphstep
+    Distribute $\sigma_X^2$ across $(\tilde{z}^2 - 2\tilde{z}\tilde{x} + \tilde{x}^2)$.
+    \morphstep
+    Highlight both $\tilde{x}^2$ terms ($\sigma_Y^2\tilde{x}^2$ and $\sigma_X^2\tilde{x}^2$) to collect them together.
+    \morphstep
+    Lift both $\tilde{x}^2$ terms straight up while keeping the rest of the numerator in place.
+    \morphstep
+    Move both $\tilde{x}^2$ terms together in the middle above the numerator.
+    \morphstep
+    Group them inside parentheses: $(\sigma_Y^2\tilde{x}^2 + \sigma_X^2\tilde{x}^2)$.
+    \morphstep
+    Factor out the common $\tilde{x}^2$ over the right parenthesis.
+    \morphstep
+    Tighten the parentheses to obtain $(\sigma_X^2 + \sigma_Y^2)\tilde{x}^2$.
+    \morphstep
+    Rearrange the remaining terms to $-2\sigma_X^2\tilde{z}\tilde{x} + \sigma_X^2\tilde{z}^2$ and open space in front.
+    \morphstep
+    Put $(\sigma_X^2 + \sigma_Y^2)\tilde{x}^2$ back into the numerator: $(\sigma_X^2 + \sigma_Y^2)\tilde{x}^2 - 2\sigma_X^2\tilde{z}\tilde{x} + \sigma_X^2\tilde{z}^2$.
+    \morphstep
+    Highlight $(\sigma_X^2 + \sigma_Y^2)$ to replace it with the sum-variance shorthand $\sigma_S^2$.
+    \morphstep
+    Introduce the shorthand $\sigma_S^2 = \sigma_X^2 + \sigma_Y^2$ for the sum variance.
+    \morphstep
+    Group the two $\tilde{x}$-terms together inside parentheses before factoring.
+    \morphstep
+    \textbf{Step 2 — Complete the square:} Factor $\sigma_S^2$ out of the parentheses and divide the second term by $\sigma_S^2$.
+    \morphstep
+    \textbf{Step 2 — Complete the square:} Factor $\sigma_S^2$ out of the parentheses and divide the second term by $\sigma_S^2$.
+    \morphstep
+    \textbf{Step 2 — Complete the square:} Factor $\sigma_S^2$ out of the parentheses and divide the second term by $\sigma_S^2$.
+    \morphstep
+    \textbf{Step 2 — Complete the square:} Tighten the parentheses around $\tilde{x}^2 - \frac{2\sigma_X^2}{\sigma_S^2}\tilde{z}\tilde{x}$.
+    \morphstep
+    Substitute $m = \frac{\sigma_X^2}{\sigma_S^2}\tilde{z}$ so the grouped expression simplifies to $\tilde{x}^2 - 2m\tilde{x}$.
+    \morphstep
+    Add and subtract $m^2$ inside the parentheses: $\tilde{x}^2 - 2m\tilde{x} + m^2 - m^2$.
+    \morphstep
+    Highlight the perfect square trinomial $\tilde{x}^2 - 2m\tilde{x} + m^2$.
+    \morphstep
+    Regroup the highlighted perfect square $\tilde{x}^2 - 2m\tilde{x} + m^2 = (\tilde{x} - m)^2$.
+    \morphstep
+    Distribute $\sigma_S^2$ across the parentheses to get $\sigma_S^2(\tilde{x} - m)^2 - \sigma_S^2 m^2$.
+    \morphstep
+    Distribute $\sigma_S^2$ across the parentheses to get $\sigma_S^2(\tilde{x} - m)^2 - \sigma_S^2 m^2$.
+    \morphstep
+    Distribute $\sigma_S^2$ across the parentheses to get $\sigma_S^2(\tilde{x} - m)^2 - \sigma_S^2 m^2$.
+    \morphstep
+    Highlight $m^2$ to substitute $m = \frac{\sigma_X^2}{\sigma_S^2}\tilde{z}$ back in.
+    \morphstep
+    Substitute $m = \frac{\sigma_X^2}{\sigma_S^2}\tilde{z}$ into $m^2$ to get $-\sigma_S^2\frac{\sigma_X^4}{\sigma_S^4}\tilde{z}^2$.
+    \morphstep
+    Substitute $m = \frac{\sigma_X^2}{\sigma_S^2}\tilde{z}$ into $m^2$ to get $-\sigma_S^2\frac{\sigma_X^4}{\sigma_S^4}\tilde{z}^2$.
+    \morphstep
+    Highlight $\sigma_S^2$ and $\sigma_S^4$ before canceling.
+    \morphstep
+    Cancel $\sigma_S^2$ with $\sigma_S^4$ in the denominator to simplify to $-\frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Rearrange the two $\tilde{z}^2$ terms as $+\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Lift the two $\tilde{z}^2$ terms up to simplify them separately: $\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Group the two $\tilde{z}^2$ terms in parentheses before factoring: $\big(\sigma_X^2\tilde{z}^2 - \frac{\sigma_X^4}{\sigma_S^2}\tilde{z}^2\big)$.
+    \morphstep
+    Factor out the common $\tilde{z}^2$ over the right parenthesis while keeping the parentheses in place.
+    \morphstep
+    Tighten the parentheses to obtain $\big(\sigma_X^2 - \frac{\sigma_X^4}{\sigma_S^2}\big)\tilde{z}^2$.
+    \morphstep
+    Find a common denominator $\sigma_S^2$: $\big(\frac{\sigma_X^2\sigma_S^2 - \sigma_X^4}{\sigma_S^2}\big)\tilde{z}^2$.
+    \morphstep
+    Group the numerator in parentheses before factoring: $\frac{(\sigma_X^2\sigma_S^2 - \sigma_X^4)}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Split $\sigma_X^4 = \sigma_X^2\sigma_X^2$ so both terms visibly share the common factor $\sigma_X^2$.
+    \morphstep
+    Factor out $\sigma_X^2$ over the left parenthesis while keeping the parentheses in place.
+    \morphstep
+    Tighten the parentheses to obtain $\frac{\sigma_X^2(\sigma_S^2 - \sigma_X^2)}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Apply the variance definition $\sigma_S^2 - \sigma_X^2 = \sigma_Y^2$ to obtain $\frac{\sigma_X^2\sigma_Y^2}{\sigma_S^2}\tilde{z}^2$.
+    \morphstep
+    Substitute $\frac{\sigma_X^2\sigma_Y^2}{\sigma_S^2}\tilde{z}^2$ back into the original expression!
+    \morphstep
+    Split the fraction into two separate terms over $2\sigma_X^2\sigma_Y^2$ (distributing the leading minus sign).
+    \morphstep
+    Move $\sigma_S^2$ into the denominator of the second fraction: $-\frac{\sigma_X^2\sigma_Y^2\tilde{z}^2}{2\sigma_X^2\sigma_Y^2\sigma_S^2}$.
+    \morphstep
+    Highlight the matching $\sigma_X^2\sigma_Y^2$ factor in the numerator and denominator of the second fraction.
+    \morphstep
+    Cancel $\sigma_X^2\sigma_Y^2$ in the second fraction to simplify it to $-\frac{\tilde{z}^2}{2\sigma_S^2}$.
+    \morphstep
+    Move $\sigma_S^2$ into the denominator of the first fraction: $\frac{\sigma_X^2\sigma_Y^2}{\sigma_S^2}$.
+    \morphstep
+    Define $v = \frac{\sigma_X\sigma_Y}{\sigma_S}$ (so $v^2 = \frac{\sigma_X^2\sigma_Y^2}{\sigma_S^2}$) to get $-\frac{(\tilde{x}-m)^2}{2v^2} - \frac{\tilde{z}^2}{2\sigma_S^2}$.
+    \morphstep
+    Move the simplified exponent down and bring back the original integral to substitute it in!
+    \morphstep
+    \textbf{Step 3 — Substitute back:} Replace the exponent with $-\frac{(\tilde{x} - m)^2}{2v^2} - \frac{\tilde{z}^2}{2\sigma_S^2}$ inside the exponential.
+    \morphstep
+    Since $\tilde{x} = x - \mu_X$, substitute $dx = d\tilde{x}$ (the integration limits stay $-\infty$ to $\infty$).
+    \morphstep
+    Split into two factors: $e^{-(\tilde{x}-m)^2/(2v^2)}$ ($\tilde{x}$-Gaussian) $\times\; e^{-\tilde{z}^2/(2\sigma_S^2)}$ ($\tilde{z}$-only Gaussian).
+    \morphstep
+    Because $e^{-\tilde{z}^2/(2\sigma_S^2)}$ depends only on $z$, it is \textbf{constant} w.r.t. $\int d\tilde{x}$ — pull it outside!
+    \morphstep
+    Pulled $e^{-\tilde{z}^2/(2\sigma_S^2)}$ outside the integral; only the shifted $\tilde{x}$-Gaussian remains inside.
+    \morphstep
+    Shifting the Gaussian center to $m$ does \textbf{not} change its total area: $\int_{-\infty}^{\infty} e^{-(\tilde{x}-m)^2/(2v^2)}\,d\tilde{x} = \sqrt{2\pi}\,v = \frac{\sqrt{2\pi}\,\sigma_X\sigma_Y}{\sigma_S}$.
+    \morphstep
+    Evaluate the shifted Gaussian integral: $\int_{-\infty}^{\infty} e^{-(\tilde{x}-m)^2/(2v^2)}\,d\tilde{x} = \sqrt{2\pi}\,v$.
+    \morphstep
+    Highlight $v$ to substitute $v = \frac{\sigma_X\sigma_Y}{\sigma_S}$.
+    \morphstep
+    Substitute $v = \frac{\sigma_X\sigma_Y}{\sigma_S}$ to get $\frac{\sqrt{2\pi}\,\sigma_X\sigma_Y}{\sigma_S}$.
+    \morphstep
+    Move $\frac{\sqrt{2\pi}\,\sigma_X\sigma_Y}{\sigma_S}$ next to $\frac{1}{2\pi\sigma_X\sigma_Y}$ in front of the exponential.
+    \morphstep
+    Merge the two fractions into $\frac{\sqrt{2\pi}\,\sigma_X\sigma_Y}{2\pi\sigma_X\sigma_Y\sigma_S}$.
+    \morphstep
+    Highlight the matching $\sigma_X\sigma_Y$ factor in the numerator and denominator before canceling.
+    \morphstep
+    Cancel $\sigma_X\sigma_Y$ to leave $\frac{\sqrt{2\pi}}{2\pi\,\sigma_S}$.
+    \morphstep
+    Multiply both numerator and denominator by $\sqrt{2\pi}$.
+    \morphstep
+    Merge $\sqrt{2\pi}\,\sqrt{2\pi} = 2\pi$ in the numerator.
+    \morphstep
+    Highlight both $2\pi$ factors in the numerator and denominator before canceling.
+    \morphstep
+    Cancel $2\pi$ in the numerator and denominator to obtain $\frac{1}{\sqrt{2\pi}\,\sigma_S}$!
+    \morphstep
+    Highlight $\sigma_S$ in the normalizing constant to restore $\sigma_S = \sqrt{\sigma_X^2 + \sigma_Y^2}$.
+    \morphstep
+    Substitute $\sigma_S = \sqrt{\sigma_X^2 + \sigma_Y^2}$ in the normalizing constant.
+    \morphstep
+    Highlight $\sigma_S^2$ in the exponent to restore $\sigma_S^2 = \sigma_X^2 + \sigma_Y^2$.
+    \morphstep
+    Substitute $\sigma_S^2 = \sigma_X^2 + \sigma_Y^2$ in the exponent.
+    \morphstep
+    Highlight $\tilde{z}^2$ to restore $\tilde{z} = z - (\mu_X + \mu_Y)$.
+    \morphstep
+    \textbf{Result:} Substituting $\tilde{z} = z - (\mu_X + \mu_Y)$ gives $X + Y \sim \mathcal{N}(\mu_X + \mu_Y,\, \sigma_X^2 + \sigma_Y^2)$!
+    \morphstep
+    \textbf{Result:} Convolution proves $X + Y \sim \mathcal{N}(\mu_X + \mu_Y,\, \sigma_X^2 + \sigma_Y^2)$ — but took heavy algebra. Now watch the CF proof!
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s6n_conv-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s6n_conv-def, effect=morph, trigger=with-previous, duration=550]
+    \anim[id=a3, target=s6n_conv-hint, effect=morph, trigger=with-previous, duration=450]
+  \end{animations}
+\end{slide}
+
+\begin{slide}[id=s6n_cf, title={Insight: Sum of Normals is Normal — Approach 2: Characteristic Function}, bg=#ffffff, layout=flow]
+  \text[id=s6n_cf-title, size=25.5, color=#0f172a, bold=true]{Insight: Sum of Normals is Normal — Approach 2: Characteristic Function}
+  \text[id=s6n_cf-sub, size=16.5, color=#475569]{For independent $X \sim \mathcal{N}(\mu_X, \sigma_X^2)$ and $Y \sim \mathcal{N}(\mu_Y, \sigma_Y^2)$ with $\varphi(t) = \exp\!\big(i\mu t - \tfrac{1}{2}\sigma^2 t^2\big)$:}
+  \vspace[id=s6n_cf-v1, h=2]
+  \eq[id=s6n_cf-eq, size=24, color=#1d4ed8]{
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \m{phix}{\varphi_X(t)}\,\m{phiy}{\varphi_Y(t)}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \hl{\m{phix}{\varphi_X(t)}}\,\hl{\m{phiy}{\varphi_Y(t)}}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \m{ex}{\exp\!\Big(i\mu_X t - \tfrac{1}{2}\sigma_X^2 t^2\Big)}\,\m{ey}{\exp\!\Big(i\mu_Y t - \tfrac{1}{2}\sigma_Y^2 t^2\Big)}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \hl{\m{ex}{\exp\!\Big(i\mu_X t - \tfrac{1}{2}\sigma_X^2 t^2\Big)}\,\m{ey}{\exp\!\Big(i\mu_Y t - \tfrac{1}{2}\sigma_Y^2 t^2\Big)}}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \m{exp}{\exp}\!\m{lp}{\Big(}\m{imux}{i\mu_X t} \m{m1}{-} \m{s1}{\tfrac{1}{2}\sigma_X^2 t^2} \m{pl}{+} \m{imuy}{i\mu_Y t} \m{m2}{-} \m{s2}{\tfrac{1}{2}\sigma_Y^2 t^2}\m{rp}{\Big)}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \m{exp}{\exp}\!\m{lp}{\Big(}\hl{\m{imux}{i\mu_X t}} \m{m1}{-} \m{s1}{\tfrac{1}{2}\sigma_X^2 t^2} \m{pl}{+} \hl{\m{imuy}{i\mu_Y t}} \m{m2}{-} \m{s2}{\tfrac{1}{2}\sigma_Y^2 t^2}\m{rp}{\Big)}
+    \morphstep
+    \m{lhs}{\varphi_{X+Y}(t)} \m{eq}{=} \m{exp}{\exp}\!\m{lp}{\Big(}\m{mu}{i(\mu_X + \mu_Y)t} \m{m1}{-} \hl{\m{s1}{\tfrac{1}{2}\sigma_X^2 t^2} \m{m2}{-} \m{s2}{\tfrac{1}{2}\sigma_Y^2 t^2}}\m{rp}{\Big)}
+    \morphstep
+    \fcolorbox{transparent}{transparent}{$\displaystyle \m{lhs}{\varphi_{X+Y}(t)} \mathrel{\m{eq}{=}} \m{exp}{\exp}\!\m{lp}{\Big(}\m{mu}{i(\mu_X + \mu_Y)t} \m{m1}{-} \m{sig}{\tfrac{1}{2}(\sigma_X^2 + \sigma_Y^2)t^2}\m{rp}{\Big)}$}
+    \morphauto
+    \boxed{\m{lhs}{\varphi_{X+Y}(t)} \mathrel{\m{eq}{=}} \m{exp}{\exp}\!\m{lp}{\Big(}\m{mu}{i(\mu_X + \mu_Y)t} \m{m1}{-} \m{sig}{\tfrac{1}{2}(\sigma_X^2 + \sigma_Y^2)t^2}\m{rp}{\Big)}}
+  }
+  \vspace[id=s6n_cf-v2, h=1]
+  \eq[id=s6n_cf-eq2, size=20, color=#065f46]{
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \hide
+    \morphstep
+    \text{Recognize a Gaussian CF} \;\;\Longrightarrow\;\; X + Y \sim \mathcal{N}\!\big(\mu_X + \mu_Y,\;\sigma_X^2 + \sigma_Y^2\big)
+    \morphstep
+    \text{Recognize a Gaussian CF} \;\;\Longrightarrow\;\; X + Y \sim \mathcal{N}\!\big(\mu_X + \mu_Y,\;\sigma_X^2 + \sigma_Y^2\big)
+  }
+  \vspace[id=s6n_cf-v3, h=1]
+  \text[id=s6n_cf-hint, size=17.5, color=#065f46, bg=#ecfdf5, align=center]{
+    By the Convolution Theorem (previous slide), adding independent RVs simply \textbf{multiplies} their CFs!
+    \morphstep
+    Substitute the Gaussian characteristic functions $\varphi_X(t)$ and $\varphi_Y(t)$ — works for arbitrary means $\mu_X, \mu_Y$ immediately.
+    \morphstep
+    Multiply the two exponentials: $e^A \cdot e^B = e^{A + B}$ — \textbf{no integrals at all!}
+    \morphstep
+    Adding exponents directly gives a single exponential.
+    \morphstep
+    Notice the linear $i\mu t$ terms and quadratic $-\tfrac{1}{2}\sigma^2 t^2$ terms.
+    \morphstep
+    Combine the linear terms: $i\mu_X t + i\mu_Y t = i(\mu_X + \mu_Y)t$.
+    \morphstep
+    Combine the quadratic terms: $-\tfrac{1}{2}\sigma_X^2 t^2 - \tfrac{1}{2}\sigma_Y^2 t^2 = -\tfrac{1}{2}(\sigma_X^2 + \sigma_Y^2)t^2$.
+    \morphstep
+    This is \textbf{exact Gaussian CF form} with mean $\mu_X + \mu_Y$ and variance $\sigma_X^2 + \sigma_Y^2$!
+    \morphstep
+    \textbf{Key Insight:} Normal distributions are \textbf{closed under independent addition} — and in the Fourier domain, the proof is 3 lines of algebra!
+  }
+
+  \begin{animations}
+    \anim[id=a1, target=s6n_cf-eq, effect=morph, trigger=on-click, duration=850]
+    \anim[id=a2, target=s6n_cf-eq2, effect=morph, trigger=with-previous, duration=600]
+    \anim[id=a3, target=s6n_cf-hint, effect=morph, trigger=with-previous, duration=450]
   \end{animations}
 \end{slide}
 

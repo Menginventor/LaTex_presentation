@@ -42,6 +42,7 @@ const EQUATION_TEMPLATES = [
 const ACTION_SNIPPETS = [
   { label: '\\m{k}{…}', code: '\\m{k}{x}', wrap: ['\\m{k}{', '}'] as [string, string] },
   { label: '\\hl{…}', code: '\\hl{x}', wrap: ['\\hl{', '}'] as [string, string] },
+  { label: '\\bbox{…}', code: '\\bbox{x}', wrap: ['\\bbox{', '}'] as [string, string] },
   { label: '\\arc{…}', code: '\\arc{x}', wrap: ['\\arc{', '}'] as [string, string] },
   { label: '\\phantom{…}', code: '\\phantom{x}', wrap: ['\\phantom{', '}'] as [string, string] },
   { label: '\\mathclap{…}', code: '\\mathclap{x}', wrap: ['\\mathclap{', '}'] as [string, string] },

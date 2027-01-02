@@ -442,14 +442,25 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         // Measure exiting vs entering spans to choreograph:
         // - Expanding substitution (new wider than old): Expand neighbors FIRST -> Drop in replacement
         // - Shrinking substitution (new narrower than old, or deletion): Drop in replacement FIRST -> Shrink neighbors LATER
-        const exitingSnaps: MorphTokenSnapshot[] = [];
-        firstRects.forEach((prevSnap, keyClass) => {
-          if (!nextKeys.has(keyClass) && !distributedParents.has(keyClass) && prevSnap.isTopLevel) {
-            exitingSnaps.push(prevSnap);
+        // Detect exiting tokens that were already merged on top of a surviving token (e.g. via \mathrlap)
+        // so they disappear immediately in place before surviving tokens begin their next move.
+        const isMergedOverlap = (snap: MorphTokenSnapshot): boolean => {
+          const cx = snap.left + snap.width * 0.5;
+          const cy = snap.top + snap.height * 0.5;
+          for (const survKey of nextKeys) {
+            const s = firstRects.get(survKey);
+            if (!s) continue;
+            if (
+              cx >= s.left - 2 &&
+              cx <= s.left + s.width + 2 &&
+              cy >= s.top - 2 &&
+              cy <= s.top + s.height + 2
+            ) {
+              return true;
+            }
           }
-        });
-        const hasExitingGhosts = exitingSnaps.length > 0;
-        const hasDistributedClones = distributedParents.size > 0;
+          return false;
+        };
 
         const enteringNodes: HTMLElement[] = [];
         tokens.forEach((node) => {
@@ -460,7 +471,74 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             enteringNodes.push(node);
           }
         });
-        const hasEnteringTokens = enteringNodes.length > 0;
+
+        // Detect tokens rewrapped in place (many->1 or 1->many with identical text & bounding box)
+        // so switching between granular and atomic keys at the same spot never drops or blinks.
+        const rewrappedEnteringKeys = new Set<string>();
+        const rewrappedExitingKeys = new Set<string>();
+        const rawExitingEntries: [string, MorphTokenSnapshot][] = [];
+        firstRects.forEach((fs, fKey) => {
+          if (!nextKeys.has(fKey) && !distributedParents.has(fKey) && fs.isTopLevel) {
+            rawExitingEntries.push([fKey, fs]);
+          }
+        });
+        // Many exiting -> 1 entering
+        enteringNodes.forEach((node) => {
+          const enterKey = Array.from(node.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
+          if (!enterKey) return;
+          const lr = nextStageRects.get(enterKey);
+          if (!lr || !lr.text) return;
+          const covered = rawExitingEntries.filter(([, fs]) => {
+            const cx = fs.left + fs.width * 0.5;
+            const cy = fs.top + fs.height * 0.5;
+            return cx >= lr.left - 3 && cx <= lr.left + lr.width + 3 && cy >= lr.top - 3 && cy <= lr.top + lr.height + 3;
+          });
+          if (covered.length > 0 && covered.map(([, fs]) => fs.text).join('') === lr.text) {
+            rewrappedEnteringKeys.add(enterKey);
+            covered.forEach(([k]) => rewrappedExitingKeys.add(k));
+          }
+        });
+        // 1 exiting -> many entering
+        rawExitingEntries.forEach(([fKey, fs]) => {
+          if (!fs.text || rewrappedExitingKeys.has(fKey)) return;
+          const covered = enteringNodes
+            .map((node) => {
+              const ek = Array.from(node.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
+              return ek ? ([ek, nextStageRects.get(ek)] as const) : null;
+            })
+            .filter((item): item is readonly [string, MorphTokenSnapshot] => {
+              if (!item || !item[1]) return false;
+              const lr = item[1];
+              const cx = lr.left + lr.width * 0.5;
+              const cy = lr.top + lr.height * 0.5;
+              return cx >= fs.left - 3 && cx <= fs.left + fs.width + 3 && cy >= fs.top - 3 && cy <= fs.top + fs.height + 3;
+            });
+          if (covered.length > 0 && covered.map(([, lr]) => lr.text).join('') === fs.text) {
+            rewrappedExitingKeys.add(fKey);
+            covered.forEach(([ek]) => rewrappedEnteringKeys.add(ek));
+          }
+        });
+
+        const exitingSnaps: MorphTokenSnapshot[] = [];
+        firstRects.forEach((prevSnap, keyClass) => {
+          if (
+            !nextKeys.has(keyClass) &&
+            !distributedParents.has(keyClass) &&
+            prevSnap.isTopLevel &&
+            !isMergedOverlap(prevSnap) &&
+            !rewrappedExitingKeys.has(keyClass)
+          ) {
+            exitingSnaps.push(prevSnap);
+          }
+        });
+        const hasExitingGhosts = exitingSnaps.length > 0;
+        const hasDistributedClones = distributedParents.size > 0;
+
+        const realEnteringNodes = enteringNodes.filter((node) => {
+          const ek = Array.from(node.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
+          return !(ek && rewrappedEnteringKeys.has(ek));
+        });
+        const hasEnteringTokens = realEnteringNodes.length > 0;
 
         let exitMinL = Infinity;
         let exitMaxR = -Infinity;
@@ -607,6 +685,13 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
             distributedParents.forEach((pKey) => {
               const pSnap = firstRects.get(pKey);
               if (!pSnap || nextKeys.has(pKey)) return;
+              // If the distributed clones jump via \arc{...}, hide the original immediately as they launch
+              const clonesArc = tokens.some(
+                (t) =>
+                  Array.from(t.classList).some((c) => c.startsWith(`${pKey}__`)) &&
+                  Boolean(t.closest('.m-arc'))
+              );
+              if (clonesArc) return;
               const pGhost = document.createElement('span');
               pGhost.className = 'm-tok-ghost';
               pGhost.style.left = `${pSnap.relLeft.toFixed(1)}px`;
@@ -898,33 +983,59 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               const scaleStart = sizeChanged ? ` scale(${sx.toFixed(3)}, ${sy.toFixed(3)})` : '';
               const scaleEnd = sizeChanged ? ' scale(1, 1)' : '';
               if (isDistClone) {
-                node.animate(
-                  [
-                    {
-                      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)${scaleStart}`,
-                      offset: 0,
-                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                    },
-                    {
-                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
-                      offset: 0.52,
-                      easing: 'linear',
-                    },
-                    {
-                      transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
-                      offset: 0.56,
-                      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                    },
-                    {
-                      transform: `translate(0px, 0px)${scaleEnd}`,
-                      offset: 1,
-                    },
-                  ],
-                  {
-                    duration: distTotalDur,
-                    fill: 'both',
+                if (node.closest('.m-arc')) {
+                  const steps = 14;
+                  const arcH = Math.min(48, Math.max(24, Math.abs(dx - distTermShiftX) * 0.28));
+                  const distFrames: Keyframe[] = [];
+                  for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const u = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                    const cx = dx + (distTermShiftX - dx) * u;
+                    const cy = dy * (1 - u) - arcH * 4 * u * (1 - u);
+                    distFrames.push({
+                      transform: `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)${s === 0 ? scaleStart : scaleEnd}`,
+                      offset: t * 0.52,
+                    });
                   }
-                );
+                  distFrames.push({
+                    transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
+                    offset: 0.56,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                  });
+                  distFrames.push({
+                    transform: `translate(0px, 0px)${scaleEnd}`,
+                    offset: 1,
+                  });
+                  node.animate(distFrames, { duration: distTotalDur, fill: 'both' });
+                } else {
+                  node.animate(
+                    [
+                      {
+                        transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)${scaleStart}`,
+                        offset: 0,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                      },
+                      {
+                        transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
+                        offset: 0.52,
+                        easing: 'linear',
+                      },
+                      {
+                        transform: `translate(${distTermShiftX.toFixed(1)}px, 0px)${scaleEnd}`,
+                        offset: 0.56,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                      },
+                      {
+                        transform: `translate(0px, 0px)${scaleEnd}`,
+                        offset: 1,
+                      },
+                    ],
+                    {
+                      duration: distTotalDur,
+                      fill: 'both',
+                    }
+                  );
+                }
               } else if (node.closest('.m-arc') && Math.abs(dx) > 3) {
                 const steps = 16;
                 const arcH = Math.min(54, Math.max(26, Math.abs(dx) * 0.32));
@@ -970,6 +1081,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               node.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
               animated.push(node);
             }
+          } else if (keyClass && rewrappedEnteringKeys.has(keyClass)) {
+            // Rewrapped in place at identical position/text: stay solid with zero drop
           } else if (typeof node.animate === 'function') {
             if (hasSymbolMorph && !hasExitingGhosts) {
               node.animate(
@@ -1010,13 +1123,20 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
         // Also animate KaTeX .frac-line elements so fraction bars NEVER appear statically or teleport:
         // - If all tokens inside .mfrac are entering: drop the fraction bar vertically with them.
         // - If a token inside .mfrac is surviving (e.g. \frac{\m{n__2}{n}}{\m{d2}{2}}): glide the bar in lockstep!
-        const enteringSet = new Set(enteringNodes);
+        const enteringSet = new Set(realEnteringNodes);
         inner.querySelectorAll<HTMLElement>('.mfrac').forEach((mfrac) => {
-          const innerToks = Array.from(mfrac.querySelectorAll<HTMLElement>('.m-tok'));
-          if (innerToks.length === 0) return;
+          const directLines = Array.from(mfrac.querySelectorAll<HTMLElement>('.frac-line')).filter(
+            (line) => line.closest('.mfrac') === mfrac
+          );
+          if (directLines.length === 0) return;
 
-          if (innerToks.every((t) => enteringSet.has(t))) {
-            mfrac.querySelectorAll<HTMLElement>('.frac-line').forEach((line) => {
+          const allToks = Array.from(mfrac.querySelectorAll<HTMLElement>('.m-tok'));
+          if (allToks.length === 0) return;
+          const directToks = allToks.filter((t) => t.closest('.mfrac') === mfrac);
+          const candidateToks = directToks.length > 0 ? directToks : allToks;
+
+          if (candidateToks.every((t) => enteringSet.has(t))) {
+            directLines.forEach((line) => {
               line.style.display = 'inline-block';
               if (typeof line.animate === 'function') {
                 line.animate(
@@ -1034,26 +1154,56 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
               }
             });
           } else {
-            // Find a surviving (non-distributed-clone) token inside this .mfrac to match its horizontal glide
-            const survivingTok = innerToks.find((t) => {
+            // Find the surviving (non-distributed-clone) direct token inside this .mfrac with the
+            // smallest vertical jump so a token moving across the bar never drags the bar off-axis.
+            let bestDx = 0;
+            let bestDy = Infinity;
+            let found = false;
+            candidateToks.forEach((t) => {
               const kc = Array.from(t.classList).find((c) => c.startsWith('m-tok-') && c !== 'm-tok');
-              return Boolean(kc && firstRects.has(kc));
+              if (!kc || !firstRects.has(kc)) return;
+              const f = firstRects.get(kc);
+              const l = nextStageRects.get(kc);
+              if (!f || !l) return;
+              const dx = f.left + f.width / 2 - (l.left + l.width / 2);
+              const rawDy = f.top + f.height / 2 - (l.top + l.height / 2);
+              if (!found || Math.abs(rawDy) < Math.abs(bestDy)) {
+                bestDx = dx;
+                bestDy = rawDy;
+                found = true;
+              }
             });
-            if (survivingTok) {
-              const kc = Array.from(survivingTok.classList).find(
-                (c) => c.startsWith('m-tok-') && c !== 'm-tok'
-              );
-              const f = kc ? firstRects.get(kc) : undefined;
-              const l = kc ? nextStageRects.get(kc) : undefined;
-              if (f && l) {
-                const fracDx = f.left + f.width / 2 - (l.left + l.width / 2);
-                if (Math.abs(fracDx) > 0.5) {
-                  mfrac.querySelectorAll<HTMLElement>('.frac-line').forEach((line) => {
-                    line.style.display = 'inline-block';
-                    if (typeof line.animate === 'function') {
+            if (found) {
+              const fracDx = bestDx;
+              const fracDy = Math.abs(bestDy) < 28 ? 0 : bestDy;
+              if (Math.abs(fracDx) > 0.5 || Math.abs(fracDy) > 0.5) {
+                directLines.forEach((line) => {
+                  line.style.display = 'inline-block';
+                  if (typeof line.animate === 'function') {
+                    if (mfrac.closest('.m-arc') && Math.abs(fracDx) > 3) {
+                      const steps = 16;
+                      const arcH = Math.min(54, Math.max(26, Math.abs(fracDx) * 0.32));
+                      const arcFrames: Keyframe[] = [];
+                      for (let s = 0; s <= steps; s++) {
+                        const t = s / steps;
+                        const u = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                        const cx = fracDx * (1 - u);
+                        const cy = fracDy * (1 - u) - arcH * 4 * u * (1 - u);
+                        arcFrames.push({
+                          transform: `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`,
+                          offset: t,
+                        });
+                      }
+                      line.animate(arcFrames, {
+                        duration: Math.max(520, Math.min(680, neighborDur)),
+                        delay: 0,
+                        easing: 'linear',
+                        fill: 'both',
+                      });
+                    } else {
                       line.animate(
                         [
-                          { transform: `translate(${fracDx.toFixed(1)}px, 0px)` },
+                          { transform: `translate(${fracDx.toFixed(1)}px, ${fracDy.toFixed(1)}px)` },
                           { transform: 'translate(0px, 0px)' },
                         ],
                         {
@@ -1064,8 +1214,8 @@ export const SlideElementView: React.FC<SlideElementViewProps> = ({
                         }
                       );
                     }
-                  });
-                }
+                  }
+                });
               }
             }
           }

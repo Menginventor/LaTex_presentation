@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Continuous CDF Region X + Y ≤ z</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent;
+      color: #0f172a;
+      user-select: none;
+    }
+    .card {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 12px 10px;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .plot-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    svg.plot {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 7px 12px;
+    }
+    .z-badge {
+      flex: 0 0 auto;
+      min-width: 78px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
+      font-family: "Cambria Math", Georgia, serif;
+    }
+    .slider-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slider-bound {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      flex: 1 1 auto;
+      accent-color: #2563eb;
+      height: 6px;
+      cursor: pointer;
+    }
+    .eq-pill {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="plot-wrap">
+      <svg id="plot" class="plot" viewBox="0 0 460 252" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="controls">
+      <div class="z-badge" id="zBadge">z = 1.40</div>
+      <div class="slider-wrap">
+        <span class="slider-bound">−2</span>
+        <input id="zSlider" type="range" min="-2.0" max="3.0" step="0.05" value="1.40" aria-label="Slide z" />
+        <span class="slider-bound">+3</span>
+      </div>
+      <div class="eq-pill" id="slicePill">y ≤ 1.40 − x</div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', ' ', 'PageDown', 'PageUp', 'Escape'].includes(e.key)) {
+        // Let left/right adjust slider only if slider is focused and Shift is held; otherwise forward to presenter
+        if (document.activeElement === zSlider && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+        e.preventDefault();
+        window.parent.postMessage({ type: 'presenter-key', key: e.key }, '*');
+      }
+    });
+
+    const svg = document.getElementById('plot');
+    const zSlider = document.getElementById('zSlider');
+    const zBadge = document.getElementById('zBadge');
+    const slicePill = document.getElementById('slicePill');
+
+    // Plot box & coordinate mapping
+    const PL = 14, PR = 446, PT = 10, PB = 228;
+    const OX = 216, OY = 132, S = 44; // pixels per unit
+    const px = (x) => OX + x * S;
+    const py = (y) => OY - y * S;
+
+    const XMIN = (PL - OX) / S, XMAX = (PR - OX) / S;
+    const YMIN = (OY - PB) / S, YMAX = (OY - PT) / S;
+
+    let zVal = 1.40;
+
+    // Clip rectangle polygon against half-plane x + y <= z
+    function clipHalfPlane(z) {
+      const poly = [
+        [XMIN, YMIN], [XMAX, YMIN], [XMAX, YMAX], [XMIN, YMAX],
+      ];
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i];
+        const b = poly[(i + 1) % poly.length];
+        const da = a[0] + a[1] - z;
+        const db = b[0] + b[1] - z;
+        const inA = da <= 0;
+        const inB = db <= 0;
+        if (inA && inB) {
+          out.push(b);
+        } else if (inA && !inB) {
+          const t = da / (da - db);
+          out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+        } else if (!inA && inB) {
+          const t = da / (da - db);
+          out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+          out.push(b);
+        }
+      }
+      return out;
+    }
+
+    function fmtNum(v) {
+      const s = v.toFixed(2);
+      return v < 0 ? `−${Math.abs(v).toFixed(2)}` : s;
+    }
+
+    function render() {
+      const z = zVal;
+
+      // Line x + y = z endpoints across extended plot
+      const xTop = z - YMAX;
+      const xBot = z - YMIN;
+
+      const regionPts = clipHalfPlane(z)
+        .map(([mx, my]) => `${px(mx).toFixed(1)},${py(my).toFixed(1)}`)
+        .join(' ');
+
+      // Grid lines every 1 unit
+      let grid = '';
+      for (let gx = Math.ceil(XMIN); gx <= Math.floor(XMAX); gx++) {
+        if (gx === 0) continue;
+        const xPix = px(gx);
+        grid += `<line x1="${xPix.toFixed(1)}" y1="${PT}" x2="${xPix.toFixed(1)}" y2="${PB}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+      for (let gy = Math.ceil(YMIN); gy <= Math.floor(YMAX); gy++) {
+        if (gy === 0) continue;
+        const yPix = py(gy);
+        grid += `<line x1="${PL}" y1="${yPix.toFixed(1)}" x2="${PR}" y2="${yPix.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+      }
+
+      // Intercept positions (z, 0) and (0, z)
+      const zPxX = px(z);
+      const zPxY = py(z);
+      const showXInt = zPxX > PL + 12 && zPxX < PR - 14;
+      const showYInt = zPxY > PT + 12 && zPxY < PB - 12;
+
+      // Label along diagonal line (choose a point clearly inside plot)
+      const lxMath = Math.max(XMIN + 1.2, Math.min(XMAX - 1.6, z * 0.5 + 0.65));
+      const lyMath = z - lxMath;
+      const lxPix = Math.max(PL + 60, Math.min(PR - 85, px(lxMath) + 12));
+      const lyPix = Math.max(PT + 22, Math.min(PB - 30, py(lyMath) - 10));
+
+      let h = `
+        <defs>
+          <clipPath id="pclip">
+            <rect x="${PL}" y="${PT}" width="${PR - PL}" height="${PB - PT}" rx="8"/>
+          </clipPath>
+          <marker id="arr-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+          </marker>
+        </defs>
+
+        <g clip-path="url(#pclip)">
+          <rect x="${PL}" y="${PT}" width="${PR - PL}" height="${PB - PT}" fill="#f8fafc"/>
+          ${grid}
+          ${regionPts ? `<polygon points="${regionPts}" fill="#bfdbfe" fill-opacity="0.62"/>` : ''}
+
+          <!-- Diagonal boundary line x + y = z -->
+          <line x1="${px(xTop).toFixed(1)}" y1="${PT}" x2="${px(xBot).toFixed(1)}" y2="${PB}" stroke="#1d4ed8" stroke-width="2.8" stroke-linecap="round"/>
+
+          <!-- Axes -->
+          <line x1="${PL + 6}" y1="${OY}" x2="${PR - 6}" y2="${OY}" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-axis)"/>
+          <line x1="${OX}" y1="${PB - 4}" x2="${OX}" y2="${PT + 6}" stroke="#334155" stroke-width="1.6" marker-end="url(#arr-axis)"/>
+
+          <!-- Intercept dots -->
+          ${showXInt ? `<circle cx="${zPxX.toFixed(1)}" cy="${OY}" r="4" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>` : ''}
+          ${showYInt ? `<circle cx="${OX}" cy="${zPxY.toFixed(1)}" r="4" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>` : ''}
+        </g>
+
+        <!-- Plot frame -->
+        <rect x="${PL}" y="${PT}" width="${PR - PL}" height="${PB - PT}" rx="8" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>
+
+        <!-- Axis labels -->
+        <text x="${PR - 8}" y="${OY + 16}" text-anchor="end" font-size="13.5" font-style="italic" font-weight="700" fill="#334155">X</text>
+        <text x="${OX - 10}" y="${PT + 18}" text-anchor="end" font-size="13.5" font-style="italic" font-weight="700" fill="#334155">Y</text>
+        <text x="${OX - 7}" y="${OY + 14}" text-anchor="end" font-size="11" fill="#64748b">0</text>
+
+        <!-- Intercept labels -->
+        ${showXInt && Math.abs(z) > 0.28 ? `<text x="${(zPxX + 4).toFixed(1)}" y="${OY + 16}" font-size="11.5" font-weight="800" fill="#1d4ed8">z=${fmtNum(z)}</text>` : ''}
+        ${showYInt && Math.abs(z) > 0.28 ? `<text x="${OX - 8}" y="${(zPxY + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="800" fill="#1d4ed8">z=${fmtNum(z)}</text>` : ''}
+
+        <!-- Boundary line callout -->
+        <rect x="${(lxPix - 4).toFixed(1)}" y="${(lyPix - 14).toFixed(1)}" width="84" height="31" rx="6" fill="#ffffff" fill-opacity="0.90" stroke="#bfdbfe" stroke-width="1"/>
+        <text x="${(lxPix + 38).toFixed(1)}" y="${(lyPix - 1).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1d4ed8">x + y = ${fmtNum(z)}</text>
+        <text x="${(lxPix + 38).toFixed(1)}" y="${(lyPix + 12).toFixed(1)}" text-anchor="middle" font-size="10" fill="#1e40af">(y = z − x)</text>
+
+        <!-- Shaded region badge -->
+        <rect x="24" y="176" width="114" height="40" rx="7" fill="#eff6ff" fill-opacity="0.93" stroke="#93c5fd" stroke-width="1"/>
+        <text x="81" y="193" text-anchor="middle" font-size="13" font-weight="800" fill="#1e3a8a">X + Y ≤ ${fmtNum(z)}</text>
+        <text x="81" y="208" text-anchor="middle" font-size="10" fill="#1e40af">Shaded CDF region</text>
+
+        <!-- Footer caption inside SVG -->
+        <text x="230" y="246" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Slide z to shift the boundary line x + y = z and shaded region X + Y ≤ z</text>
+      `;
+
+      svg.innerHTML = h;
+      zBadge.textContent = `z = ${fmtNum(z)}`;
+      slicePill.textContent = `y ≤ ${fmtNum(z)} − x`;
+    }
+
+    zSlider.addEventListener('input', () => {
+      zVal = parseFloat(zSlider.value);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

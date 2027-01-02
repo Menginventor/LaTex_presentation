@@ -176,6 +176,7 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
   const [stage, setStage] = useState<StageId>(1);
   const [baseDist, setBaseDist] = useState<BaseDist>('uniform');
   const [nValue, setNValue] = useState<number>(4);
+  const [meanShift, setMeanShift] = useState<number>(0);
 
   const meta = STAGES[stage - 1];
 
@@ -212,7 +213,7 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
     const steps = 400;
     for (let i = 0; i <= steps; i++) {
       const x = xMin + (i / steps) * (xMax - xMin);
-      const y = evalStagePDF(stage, baseDist, x);
+      const y = evalStagePDF(stage, baseDist, x - meanShift);
       pdfPts.push(`${mapX(x).toFixed(1)},${mapPdfY(y).toFixed(1)}`);
     }
     const baseY = mapPdfY(0).toFixed(1);
@@ -243,7 +244,13 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
 
     for (let i = 0; i <= steps; i++) {
       const t = tMin + (i / steps) * (tMax - tMin);
-      const val = evalStageCF(stage, baseDist, nValue, t);
+      const baseVal = evalStageCF(stage, baseDist, nValue, t);
+      const cosM = Math.cos(meanShift * t);
+      const sinM = Math.sin(meanShift * t);
+      const val: Complex = {
+        re: baseVal.re * cosM - baseVal.im * sinM,
+        im: baseVal.re * sinM + baseVal.im * cosM,
+      };
       rePts.push(`${mapT(t).toFixed(1)},${mapCfY(val.re).toFixed(1)}`);
       imPts.push(`${mapT(t).toFixed(1)},${mapCfY(val.im).toFixed(1)}`);
       const g = Math.exp(-0.5 * t * t);
@@ -271,14 +278,16 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
       cfGridY,
       cfZeroY: mapCfY(0),
     };
-  }, [stage, baseDist, nValue]);
+  }, [stage, baseDist, nValue, meanShift]);
 
   const stopAll = (e: React.SyntheticEvent) => {
     e.stopPropagation();
   };
 
-  const showImag = stage === 3 || (stage === 5 && baseDist === 'exponential');
+  const hasMeanShift = Math.abs(meanShift) > 1e-6;
+  const showImag = stage === 3 || (stage === 5 && baseDist === 'exponential') || hasMeanShift;
   const fontScale = Math.max(0.18, scale);
+  const effectiveCfLatex = hasMeanShift ? `e^{i\\mu t}\\,${meta.cfLatex.replace(/^\\varphi(_\{Z_n\})?\(t\)\s*=\s*/, '')}` : meta.cfLatex;
 
   return (
     <div
@@ -313,48 +322,77 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
         })}
       </div>
 
-      {/* Stage 5 interactive controls: Base distribution + n slider */}
-      {stage === 5 && (
-        <div
-          className="cf-clt-controls"
-          style={{
-            padding: `${5 * fontScale}px ${10 * fontScale}px`,
-            fontSize: `${12 * fontScale}px`,
-          }}
-        >
-          <div className="cf-base-group">
-            <span className="cf-ctrl-label">Base PDF:</span>
-            {(['uniform', 'blocks', 'exponential'] as BaseDist[]).map((b) => (
-              <button
-                key={b}
-                type="button"
-                className={`cf-mini-btn ${baseDist === b ? 'active' : ''}`}
-                style={{
-                  padding: `${2.5 * fontScale}px ${8 * fontScale}px`,
-                  fontSize: `${11.5 * fontScale}px`,
-                }}
-                onClick={() => setBaseDist(b)}
-              >
-                {b === 'uniform' ? 'Uniform' : b === 'blocks' ? 'Two Blocks' : 'Exponential'}
-              </button>
-            ))}
-          </div>
-
-          <div className="cf-slider-group">
-            <span className="cf-ctrl-label">
-              n = <strong>{nValue}</strong>
-            </span>
-            <input
-              type="range"
-              min={1}
-              max={40}
-              step={1}
-              value={nValue}
-              onChange={(e) => setNValue(Number(e.target.value))}
-            />
-          </div>
+      {/* Interactive Controls Bar: Mean shift slider + Stage 5 CLT controls */}
+      <div
+        className="cf-clt-controls"
+        style={{
+          padding: `${5 * fontScale}px ${10 * fontScale}px`,
+          fontSize: `${12 * fontScale}px`,
+        }}
+      >
+        <div className="cf-slider-group">
+          <span className="cf-ctrl-label">
+            Mean μ = <strong>{meanShift >= 0 ? `+${meanShift.toFixed(1)}` : meanShift.toFixed(1)}</strong>
+          </span>
+          <input
+            type="range"
+            min={-2.5}
+            max={2.5}
+            step={0.1}
+            value={meanShift}
+            onChange={(e) => setMeanShift(Number(e.target.value))}
+          />
+          {hasMeanShift && (
+            <button
+              type="button"
+              className="cf-mini-btn"
+              style={{
+                padding: `${2 * fontScale}px ${6 * fontScale}px`,
+                fontSize: `${11 * fontScale}px`,
+              }}
+              onClick={() => setMeanShift(0)}
+            >
+              Reset
+            </button>
+          )}
         </div>
-      )}
+
+        {stage === 5 && (
+          <>
+            <div className="cf-base-group">
+              <span className="cf-ctrl-label">Base PDF:</span>
+              {(['uniform', 'blocks', 'exponential'] as BaseDist[]).map((b) => (
+                <button
+                  key={b}
+                  type="button"
+                  className={`cf-mini-btn ${baseDist === b ? 'active' : ''}`}
+                  style={{
+                    padding: `${2.5 * fontScale}px ${8 * fontScale}px`,
+                    fontSize: `${11.5 * fontScale}px`,
+                  }}
+                  onClick={() => setBaseDist(b)}
+                >
+                  {b === 'uniform' ? 'Uniform' : b === 'blocks' ? 'Two Blocks' : 'Exponential'}
+                </button>
+              ))}
+            </div>
+
+            <div className="cf-slider-group">
+              <span className="cf-ctrl-label">
+                n = <strong>{nValue}</strong>
+              </span>
+              <input
+                type="range"
+                min={1}
+                max={40}
+                step={1}
+                value={nValue}
+                onChange={(e) => setNValue(Number(e.target.value))}
+              />
+            </div>
+          </>
+        )}
+      </div>
 
       {/* Dual Interactive Graphs */}
       <div className="cf-charts-grid">
@@ -420,7 +458,11 @@ export const CharacteristicFunctionExplorer: React.FC<CharacteristicFunctionExpl
             <span>CF: {meta.cfLabel}</span>
             <span
               className="cf-inline-eq"
-              dangerouslySetInnerHTML={{ __html: renderKatexInline(meta.cfLatex) }}
+              dangerouslySetInnerHTML={{
+                __html: renderKatexInline(
+                  hasMeanShift ? `\\varphi(t) = ${effectiveCfLatex}` : meta.cfLatex
+                ),
+              }}
             />
           </div>
           <svg viewBox="0 0 320 175" className="cf-svg" preserveAspectRatio="xMidYMid meet">
