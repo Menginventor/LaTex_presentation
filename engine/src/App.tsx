@@ -9,6 +9,8 @@ import {
   CopyPlus,
   Download,
   FileText,
+  FolderOpen,
+  Home,
   Image as ImageIcon,
   Layers,
   MoveVertical,
@@ -16,6 +18,7 @@ import {
   PanelRight,
   Play,
   PlayCircle,
+  Plus,
   Redo2,
   Save,
   Scissors,
@@ -43,12 +46,17 @@ import {
   getSlideLineCounts,
 } from './engine/animationEngine';
 import {
+  createNewDeck,
   detectServerStatus,
   downloadTexFile,
-  loadInitialDeckTex,
+  listDecks,
+  loadDeckTex,
   saveDeckTex,
+  setActiveDeckId,
+  type DeckMeta,
   type ServerStatus,
 } from './services/contentStorage';
+import { DeckGallery } from './components/DeckGallery';
 import { SlideSidebar } from './components/SlideSidebar';
 import { SlideCanvas } from './components/SlideCanvas';
 import { PropertiesPanel } from './components/PropertiesPanel';
@@ -60,6 +68,16 @@ import { EquationEditorModal } from './components/EquationEditorModal';
 import { GoogleDriveModal } from './components/GoogleDriveModal';
 
 type ViewMode = 'visual' | 'split' | 'code';
+
+function getDeckIdFromUrl(): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get('deck');
+    return raw && raw.trim().length > 0 ? raw.trim() : null;
+  } catch {
+    return null;
+  }
+}
 
 function getSlideIndexFromUrl(totalSlides: number): number {
   try {
@@ -86,6 +104,10 @@ export const App: React.FC = () => {
     mode: 'static-web',
     canSaveToDisk: false,
   });
+  const [decks, setDecks] = useState<DeckMeta[]>([]);
+  const [decksLoading, setDecksLoading] = useState<boolean>(true);
+  const [activeDeckId, setActiveDeckIdState] = useState<string | null>(() => getDeckIdFromUrl());
+  const [deckLoading, setDeckLoading] = useState<boolean>(false);
   const [deck, setDeck] = useState<PresentationDeck | null>(null);
   const [texSource, setTexSource] = useState<string>('');
   const [parseWarnings, setParseWarnings] = useState<string[]>([]);
@@ -101,16 +123,24 @@ export const App: React.FC = () => {
   const [showDriveModal, setShowDriveModal] = useState(false);
   const [fileMenuOpen, setFileMenuOpen] = useState(false);
   const fileMenuRef = useRef<HTMLDivElement | null>(null);
+  const [deckMenuOpen, setDeckMenuOpen] = useState(false);
+  const deckMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!fileMenuOpen) return;
+    if (!fileMenuOpen && !deckMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (fileMenuRef.current && !fileMenuRef.current.contains(e.target as Node)) {
+      if (fileMenuOpen && fileMenuRef.current && !fileMenuRef.current.contains(e.target as Node)) {
         setFileMenuOpen(false);
+      }
+      if (deckMenuOpen && deckMenuRef.current && !deckMenuRef.current.contains(e.target as Node)) {
+        setDeckMenuOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setFileMenuOpen(false);
+      if (e.key === 'Escape') {
+        setFileMenuOpen(false);
+        setDeckMenuOpen(false);
+      }
     };
     window.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -118,7 +148,7 @@ export const App: React.FC = () => {
       window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [fileMenuOpen]);
+  }, [fileMenuOpen, deckMenuOpen]);
 
   const [previewStep, setPreviewStep] = useState<number | null>(null);
   const [playTransition, setPlayTransition] = useState(false);
@@ -279,36 +309,123 @@ export const App: React.FC = () => {
     []
   );
 
-  // Load initial deck from content/presentation.tex
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      const status = await detectServerStatus();
-      const loaded = await loadInitialDeckTex(status);
-      if (!mounted) return;
-      setServerStatus(status);
+  const openDeckById = useCallback(
+    async (
+      deckId: string,
+      statusOverride?: ServerStatus,
+      opts?: { presentImmediately?: boolean; preserveSlideFromUrl?: boolean }
+    ) => {
+      const effectiveStatus = statusOverride ?? serverStatus;
+      setDeckLoading(true);
+      setActiveDeckId(deckId);
+      setActiveDeckIdState(deckId);
+      setSelectedElementId(null);
+      setPreviewStep(null);
+      setPast([]);
+      setFuture([]);
+
+      const loaded = await loadDeckTex(deckId, effectiveStatus);
       const parsed = parseTexDeck(loaded.tex);
       setDeck(parsed.deck);
       setTexSource(loaded.tex);
       setParseWarnings(parsed.warnings);
-      setActiveSlideIndex(getSlideIndexFromUrl(parsed.deck.slides.length));
+      const startIdx = opts?.preserveSlideFromUrl
+        ? getSlideIndexFromUrl(parsed.deck.slides.length)
+        : 0;
+      setActiveSlideIndex(startIdx);
+      setDeckLoading(false);
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('deck', deckId);
+        url.searchParams.set('slide', String(startIdx + 1));
+        window.history.replaceState(null, '', url.toString());
+      } catch {
+        // ignore if history API is unavailable
+      }
+
+      if (opts?.presentImmediately) {
+        setPresentStartIndex(startIdx);
+        setIsPresenting(true);
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        }
+      }
+    },
+    [serverStatus]
+  );
+
+  const handleGoHome = useCallback(async () => {
+    setActiveDeckId(null);
+    setActiveDeckIdState(null);
+    setDeck(null);
+    setTexSource('');
+    setSelectedElementId(null);
+    setPreviewStep(null);
+    setIsPresenting(false);
+    setDeckMenuOpen(false);
+    setFileMenuOpen(false);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('deck');
+      url.searchParams.delete('slide');
+      window.history.replaceState(null, '', url.toString());
+    } catch {
+      // ignore
+    }
+    const refreshed = await listDecks(serverStatus);
+    setDecks(refreshed);
+  }, [serverStatus]);
+
+  const handleCreateNewDeck = useCallback(
+    async (title: string, theme: 'light' | 'dark') => {
+      const res = await createNewDeck(title, theme, serverStatus);
+      if (!res.ok || !res.deck) {
+        showToast(`Create error: ${res.error || 'Unknown error'}`);
+        return;
+      }
+      const refreshed = await listDecks(serverStatus);
+      setDecks(refreshed);
+      await openDeckById(res.deck.id, serverStatus, { presentImmediately: false });
+      showToast(`Created content/${res.deck.id}/`);
+    },
+    [serverStatus, openDeckById, showToast]
+  );
+
+  // Initial startup: detect server status, load deck catalog, and open ?deck=<id> if specified
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const status = await detectServerStatus();
+      const catalog = await listDecks(status);
+      if (!mounted) return;
+      setServerStatus(status);
+      setDecks(catalog);
+      setDecksLoading(false);
+
+      const urlDeckId = getDeckIdFromUrl();
+      if (urlDeckId) {
+        await openDeckById(urlDeckId, status, { preserveSlideFromUrl: true });
+      }
     })();
     return () => {
       mounted = false;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep ?slide=<1-based> synced in the URL so refresh stays on the current slide
+  // Keep ?deck=<id>&slide=<1-based> synced in the URL while a deck is open
   useEffect(() => {
-    if (!deck) return;
+    if (!deck || !activeDeckId) return;
     try {
       const url = new URL(window.location.href);
+      url.searchParams.set('deck', activeDeckId);
       url.searchParams.set('slide', String(activeSlideIndex + 1));
       window.history.replaceState(null, '', url.toString());
     } catch {
       // ignore if history API is unavailable
     }
-  }, [activeSlideIndex, deck]);
+  }, [activeSlideIndex, activeDeckId, deck]);
 
   const commitTex = useCallback(
     (
@@ -414,16 +531,21 @@ export const App: React.FC = () => {
   );
 
   const handleSave = useCallback(async () => {
-    if (!texSource) return;
-    const res = await saveDeckTex(texSource, serverStatus);
+    if (!texSource || !activeDeckId) return;
+    const res = await saveDeckTex(activeDeckId, texSource, serverStatus);
     if (res.ok) {
       showToast(
-        res.target === 'disk' ? 'Saved to content/presentation.tex' : 'Saved draft in browser'
+        res.target === 'disk'
+          ? `Saved to content/${activeDeckId}/presentation.tex`
+          : 'Saved draft in browser'
       );
+      if (res.target === 'disk') {
+        listDecks(serverStatus).then(setDecks).catch(() => {});
+      }
     } else {
       showToast(`Save error: ${res.error}`);
     }
-  }, [texSource, serverStatus, showToast]);
+  }, [activeDeckId, texSource, serverStatus, showToast]);
 
   // Global Ctrl+S, file-level Ctrl+Z / Ctrl+Y (Undo/Redo), & Delete key for selected element
   useEffect(() => {
@@ -853,8 +975,29 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('contextmenu', onContextMenu);
   }, [commitDeck, copyElementById, readClipboardText, showToast, writeClipboardText]);
 
-  if (!deck) {
-    return <div className="loading-screen">Loading LaTeX Presentation Studio…</div>;
+  if (!activeDeckId) {
+    return (
+      <>
+        <DeckGallery
+          decks={decks}
+          loading={decksLoading}
+          serverStatus={serverStatus}
+          onOpenDeck={(deckId, presentImmediately) => {
+            openDeckById(deckId, undefined, { presentImmediately });
+          }}
+          onCreateDeck={handleCreateNewDeck}
+        />
+        {saveMessage && (
+          <div className="save-toast" role="status" aria-live="polite">
+            {saveMessage}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  if (deckLoading || !deck) {
+    return <div className="loading-screen">Loading presentation…</div>;
   }
 
   const activeSlide = deck.slides[activeSlideIndex] || deck.slides[0];
@@ -1224,7 +1367,70 @@ export const App: React.FC = () => {
       <header className="topbar">
         <div className="topbar-left">
           <div className="brand">
-            <span className="brand-badge">TeX</span>
+            <button
+              className="brand-badge brand-badge-btn"
+              onClick={handleGoHome}
+              title="Back to Presentations Home"
+            >
+              TeX
+            </button>
+            <div className="topbar-dropdown" ref={deckMenuRef}>
+              <button
+                className={`btn-deck-switcher ${deckMenuOpen ? 'active' : ''}`}
+                onClick={() => setDeckMenuOpen((v) => !v)}
+                aria-expanded={deckMenuOpen}
+                aria-haspopup="menu"
+                title="Switch presentation or return to Home Gallery"
+              >
+                <FolderOpen size={13} /> <ChevronDown size={12} />
+              </button>
+              {deckMenuOpen && (
+                <div className="topbar-dropdown-menu deck-switcher-menu" role="menu">
+                  <button
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={handleGoHome}
+                  >
+                    <span className="dropdown-item-left"><Home size={14} /> All Presentations (Home)</span>
+                  </button>
+                  <div className="dropdown-divider" />
+                  <div className="dropdown-section-label">Switch Deck</div>
+                  {decks.map((d) => (
+                    <button
+                      key={d.id}
+                      className={`dropdown-item ${d.id === activeDeckId ? 'is-current' : ''}`}
+                      role="menuitem"
+                      onClick={() => {
+                        setDeckMenuOpen(false);
+                        if (d.id !== activeDeckId) {
+                          openDeckById(d.id);
+                        }
+                      }}
+                    >
+                      <span className="dropdown-item-left">
+                        <FolderOpen size={13} /> {d.title}
+                      </span>
+                      <span className="dropdown-kbd">{d.slideCount}s</span>
+                    </button>
+                  ))}
+                  {serverStatus.canSaveToDisk && (
+                    <>
+                      <div className="dropdown-divider" />
+                      <button
+                        className="dropdown-item"
+                        role="menuitem"
+                        onClick={() => {
+                          setDeckMenuOpen(false);
+                          handleGoHome();
+                        }}
+                      >
+                        <span className="dropdown-item-left"><Plus size={14} /> New Presentation…</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
             <input
               className="deck-title-input"
               value={deck.title}
@@ -1236,7 +1442,7 @@ export const App: React.FC = () => {
             className={`mode-pill ${serverStatus.canSaveToDisk ? 'local' : 'static'}`}
             title={
               serverStatus.canSaveToDisk
-                ? 'Connected to local dev server: Save writes directly to content/presentation.tex'
+                ? `Connected to local dev server: Save writes directly to content/${activeDeckId}/presentation.tex`
                 : 'Static web mode (GitHub Pages compatible): Save stores draft locally or Export .tex'
             }
           >
@@ -1503,6 +1709,7 @@ export const App: React.FC = () => {
 
           {viewMode !== 'visual' && (
             <CodeEditorPanel
+              deckId={activeDeckId}
               texSource={texSource}
               warnings={parseWarnings}
               onApplyTex={handleApplyTex}

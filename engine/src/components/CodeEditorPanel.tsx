@@ -2,12 +2,14 @@ import React, { useEffect, useState } from 'react';
 import { Check, AlertTriangle } from 'lucide-react';
 
 interface CodeEditorPanelProps {
+  deckId?: string | null;
   texSource: string;
   warnings: string[];
   onApplyTex: (newTex: string) => void;
 }
 
 export const CodeEditorPanel: React.FC<CodeEditorPanelProps> = ({
+  deckId,
   texSource,
   warnings,
   onApplyTex,
@@ -30,7 +32,7 @@ export const CodeEditorPanel: React.FC<CodeEditorPanelProps> = ({
   return (
     <div className="code-editor-panel">
       <div className="code-editor-header">
-        <span>content/presentation.tex</span>
+        <span>{deckId ? `content/${deckId}/presentation.tex` : 'content/presentation.tex'}</span>
         <div className="code-status">
           {warnings.length > 0 ? (
             <span className="status-warn" title={warnings.join('\n')}>
